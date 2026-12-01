@@ -1,0 +1,27 @@
+/* 图片处理：源图/成品预览定高，离屏画布留在视口内但透明置底（移出视口真机不渲染，会导出空白图） */
+.src-img, .out-img {
+  display: block;
+  width: 100%;
+  height: 360rpx;
+  background: #F4F6FA;
+  border-radius: 16rpx;
+  margin-bottom: 18rpx;
+}
+.out-meta { font-size: 24rpx; font-weight: 700; color: #242A3C; margin-bottom: 8rpx; }
+.duo { display: flex; gap: 14rpx; }
+.duo .ipt { flex: 1; }
+
+/* 分段选择器与后续内容之间留足呼吸空间，避免按钮与文字挤在一起 */
+.seg + .card-sub { margin-top: 22rpx; }
+.seg + .note-box { margin-top: 22rpx; }
+.panel.card .btn-row { margin-top: 8rpx; }
+.panel.card .desc + .seg { margin-top: 6rpx; }
+
+.offscreen-canvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  z-index: -1;
+  pointer-events: none;
+}

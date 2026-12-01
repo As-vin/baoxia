@@ -1,0 +1,76 @@
+/* ASCII 工具特有样式（公共基础见 app.wxss） */
+
+/* 横向分类标签：scroll-view 必须 width:100%，外层 .card 已 overflow:hidden（规范 2.2） */
+.cat-scroll { width: 100%; overflow: hidden; white-space: nowrap; margin-bottom: 16rpx; }
+.cat-row { display: inline-flex; gap: 12rpx; }
+.cat-item { font-size: 22rpx; color: #57606F; background: #F1F3F7; border-radius: 999rpx; padding: 8rpx 22rpx; }
+.cat-item.on { background: #242A3C; color: #FFFFFF; }
+.copy-btn.active { background: #242A3C; color: #FFFFFF; }
+
+/* 过滤输入框 + 右侧清除叉 */
+.search-row { display: flex; align-items: center; gap: 12rpx; }
+.search-ipt { flex: 1; min-width: 0; }
+.clear-x { flex-shrink: 0; width: 56rpx; height: 56rpx; line-height: 54rpx; text-align: center; border-radius: 50%; background: #EFF1F5; color: #57606F; font-size: 30rpx; margin-bottom: 16rpx; }
+
+/* 整串互转结果：一种写法一行，行尾直接带复制 */
+.fmt-row { display: flex; align-items: flex-start; gap: 12rpx; padding: 10rpx 0; border-bottom: 1rpx solid #EEF0F4; }
+.fmt-row:first-child { padding-top: 2rpx; }
+.fmt-tag { flex: 0 0 96rpx; font-size: 20rpx; color: #98A0AE; }
+.fmt-val { flex: 1; min-width: 0; font-size: 24rpx; color: #1C2130; word-break: break-all; line-height: 1.6; }
+
+/* 逐字对照表 */
+.tbl-head, .tbl-row { display: flex; align-items: center; gap: 8rpx; }
+.tbl-head { padding: 16rpx 0 8rpx; border-bottom: 1rpx solid #EEF0F4; color: #98A0AE; font-size: 20rpx; }
+.tbl-row { padding: 12rpx 0; border-bottom: 1rpx solid #F2F4F7; font-size: 23rpx; color: #1C2130; }
+.tbl-row.out { color: #57606F; background: #FAFBFD; }
+.tc-a { flex: 0 0 84rpx; }
+.tc-b { flex: 0 0 96rpx; text-align: right; }
+.tc-c { flex: 0 0 88rpx; text-align: right; }
+.tc-d { flex: 1; text-align: right; }
+.tbl-more { padding-top: 12rpx; font-size: 20rpx; color: #98A0AE; }
+
+/* 结果前置：结果块在输入框上方，边输边看，不被键盘遮挡（故去掉通用下间距） */
+.result-box.pre { margin-top: 0; margin-bottom: 16rpx; }
+.output-placeholder.pre-out { padding: 2rpx 0 16rpx; line-height: 1.6; }
+.err.pre-err { margin-top: 0; margin-bottom: 16rpx; }
+.detail.pre { margin-top: 0; margin-bottom: 16rpx; }
+.ipt.end { margin-bottom: 0; }
+
+/* 固定高度的结果预览区（跳动感修复）：逐字对照每输一个字就多一行，
+   不锁住高度就会把下面的输入框一路往下推，键盘弹着时页面跟着自动滚——看着就是“一跳一跳”。
+   空态与有结果共用同一块高度，连第一次输入那一下的跳动也一并消掉。 */
+.res-zone { height: 400rpx; box-sizing: border-box; }
+.res-zone.short { height: 160rpx; }
+.res-zone.mid { height: 420rpx; }
+.res-empty { padding: 40rpx 26rpx; font-size: 22rpx; color: #98A0AE; line-height: 1.7;
+  background: #F7F8FA; border: 1rpx dashed #E2E6EE; border-radius: 14rpx; }
+
+/* 单字符详情：大字居左 + 右侧类别与说明 */
+.detail { margin-top: 16rpx; }
+.detail-top { display: flex; align-items: flex-start; gap: 20rpx; }
+.dt-ch { flex-shrink: 0; min-width: 132rpx; padding: 18rpx 20rpx; text-align: center; font-size: 56rpx; font-weight: 700; color: #1C2130; background: #E8EDF3; border-radius: 16rpx; line-height: 1.2; }
+.dt-ch.out { background: #EFF1F5; color: #57606F; font-size: 40rpx; }
+.dt-meta { flex: 1; min-width: 0; padding-top: 6rpx; }
+.dt-cat { font-size: 22rpx; font-weight: 700; color: #2E5478; }
+.dt-desc { font-size: 21rpx; color: #79818F; line-height: 1.6; margin-top: 6rpx; }
+/* 一个字符的全部写法：两列并排，省得来回换算 */
+.dt-vals { display: flex; flex-wrap: wrap; margin-top: 16rpx; }
+.dt-item { width: 50%; box-sizing: border-box; display: flex; flex-direction: column; gap: 2rpx; padding: 10rpx 12rpx 10rpx 0; }
+.dt-k { font-size: 20rpx; color: #98A0AE; }
+.dt-v { font-size: 24rpx; color: #1C2130; word-break: break-all; }
+
+/* 码表网格：改为页面滚动 + 下滑分批（不再用内层 scroll-view 套滚动） */
+.table-grid { display: flex; flex-wrap: wrap; }
+.grid-cell { width: 25%; box-sizing: border-box; padding: 8rpx; }
+.cell-code { font-size: 20rpx; color: #98A0AE; text-align: center; }
+.cell-ch { font-size: 26rpx; color: #1C2130; text-align: center; background: #FFFFFF; border: 1rpx solid #E7EAEF; border-radius: 10rpx; padding: 14rpx 0; margin-top: 4rpx; }
+.cell-ch.is-name { font-size: 18rpx; color: #2E5478; }
+.cell-desc { display: none; }
+/* 「控制」分类整行铺开：码值 / 缩写名 / 中文含义三段一行，光看缩写猜不出用途的问题在这里解决 */
+.table-grid.wide .grid-cell { width: 100%; display: flex; align-items: baseline; gap: 16rpx; padding: 12rpx 4rpx; border-bottom: 1rpx solid #EEF0F4; }
+.table-grid.wide .cell-code { flex: 0 0 110rpx; text-align: left; }
+.table-grid.wide .cell-ch { flex: 0 0 96rpx; background: none; border: 0; padding: 0; margin: 0; text-align: left; font-weight: 700; }
+.table-grid.wide .cell-desc { display: block; flex: 1; font-size: 20rpx; color: #79818F; line-height: 1.6; }
+
+/* 分批渲染提示行 */
+.list-more { font-size: 21rpx; color: #9AA1B1; text-align: center; padding: 10rpx 0 2rpx; margin-bottom: 12rpx; }

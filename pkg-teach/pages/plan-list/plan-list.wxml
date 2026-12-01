@@ -1,0 +1,88 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">课程表生成工具</view>
+      <view class="tool-subtitle">先配「几天几节、几位老师、各科权重与下限」，一键生成动态课表；按住课程可扣出来换位交换，确认无误后锁定。课表包发给同事，导入就能用。所有数据只存本机。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '★ 已收藏' : '☆ 收藏'}}</view>
+  </view>
+
+  <!-- 四个数字都是入口：点哪就跳到管那块的地方，不让人在白板上找按钮 -->
+  <view class="stat-bar">
+    <view class="sb-item" bindtap="openPlans"><text class="sb-n">{{stats.plans}}</text><text class="sb-l">课表模板</text><text class="sb-go">{{stats.plans ? '打开最近一份' : '点这里新建'}}</text></view>
+    <view class="sb-item" bindtap="openTeachers"><text class="sb-n">{{stats.teachers}}</text><text class="sb-l">老师</text><text class="sb-go">去录档案</text></view>
+    <view class="sb-item" bindtap="openClasses"><text class="sb-n">{{stats.classes}}</text><text class="sb-l">班级</text><text class="sb-go">切班 / 新建</text></view>
+    <view class="sb-item" bindtap="openStudents"><text class="sb-n">{{stats.students}}</text><text class="sb-l">学生</text><text class="sb-go">名单 / CSV</text></view>
+  </view>
+
+  <view class="btn-row eq top-row">
+    <view class="primary-btn" bindtap="newPlan">新建课表</view>
+    <view class="secondary-btn" bindtap="importPack">{{busy === 'import' ? '读取中…' : '导入课表包'}}</view>
+    <view class="secondary-btn" bindtap="openStudents">学生名单</view>
+  </view>
+
+  <view wx:if="{{!plans.length}}" class="guide-card">
+    <view class="guide-title">三步开始</view>
+    <view class="guide-step"><view class="guide-num">1</view><view class="guide-text">点「新建课表」填班级名，配置每天几节课、每周上几天、几位老师教什么。</view></view>
+    <view class="guide-step"><view class="guide-num">2</view><view class="guide-text">给每门科目挑一个格子颜色、设权重与「每天/每周不少于几节」，生成后可按住课程拖到别的格子交换。</view></view>
+    <view class="guide-step"><view class="guide-num">3</view><view class="guide-text">确认无误点「锁定」，再把课表包发到群里，同事导入后不用重录一遍。</view></view>
+    <view class="guide-note">时段可以一键载入小学 / 初中 / 高中的学校作息，节次名称与时间都能再改。收到同事的课表包就点上方「导入课表包」，选了文件又不想导，直接返回即可。</view>
+  </view>
+
+  <view wx:for="{{plans}}" wx:key="id" class="card plan-card {{item.temp ? 'tmp' : ''}}" data-id="{{item.id}}" bindtap="openBoard">
+    <view class="plan-head">
+      <view class="plan-name">{{item.name}}</view>
+      <view wx:if="{{item.temp}}" class="tag tmp">临时</view>
+      <view wx:if="{{item.locked}}" class="tag lock">已锁定</view>
+      <view class="plan-when">{{item.when}}</view>
+    </view>
+
+    <!-- 课表缩略预览：整周铺开，格子按科目身份色上色，一眼看出排得满不满、颜色散不散 -->
+    <view class="pv">
+      <view class="pv-side">
+        <view wx:for="{{item.grid}}" wx:for-item="row" wx:key="u" class="pv-lb">{{row.u + 1}}</view>
+      </view>
+      <view class="pv-body">
+        <view wx:for="{{item.grid}}" wx:for-item="row" wx:key="u" class="pv-row">
+          <view wx:for="{{row.cells}}" wx:for-item="c" wx:key="u"
+                class="pv-cell {{c.g ? 'gap' : ''}}"
+                style="{{c.g ? '' : 'background: ' + c.bg + '; color: ' + c.ink}}">{{c.g ? '' : c.nm}}</view>
+        </view>
+        <view class="pv-days"><text class="pv-day">{{item.dLabel}}</text><text class="pv-day">{{item.pvNote}}</text></view>
+      </view>
+    </view>
+
+    <!-- 科目色标：带本周节数，颜色与格子里一致 -->
+    <view class="lg-row" wx:if="{{item.legend.length}}">
+      <view wx:for="{{item.legend}}" wx:for-item="g" wx:key="id" class="lg-chip" style="background: {{g.bg}}; color: {{g.ink}}">
+        <text class="lg-nm">{{g.nm}}</text><text class="lg-n">{{g.n}}</text>
+      </view>
+      <view wx:if="{{item.courses > item.legend.length}}" class="lg-more">另 {{item.courses - item.legend.length}} 科</view>
+    </view>
+    <view wx:else class="lg-empty">这份课表还没排。点卡片进课表页可先生成一版，或去「配置」补科目。</view>
+
+    <view class="plan-foot">
+      <view class="fill-line">
+        <view class="fl-bar"><view class="fl-fill" style="width: {{item.percent}}%"></view></view>
+        <text class="fl-txt">已排 {{item.fill}}/{{item.total}}</text>
+      </view>
+      <text class="plan-meta">{{item.meta}} · {{item.ruleName}}{{item.className ? ' · ' + item.className : ''}}</text>
+    </view>
+
+    <view class="btn-row eq act-row" catchtap="noop">
+      <view class="primary-btn" data-id="{{item.id}}" bindtap="openBoard">打开课表</view>
+      <view class="secondary-btn" data-id="{{item.id}}" bindtap="openSetup">配置</view>
+    </view>
+    <view class="mini-row" catchtap="noop">
+      <view class="mini-btn" data-id="{{item.id}}" bindtap="tryTemp">临时试排</view>
+      <view class="mini-btn" data-id="{{item.id}}" bindtap="exportPack">{{busyId === item.id ? '导出中…' : '导出课表包'}}</view>
+      <view class="mini-btn" data-id="{{item.id}}" bindtap="exportText">复制文本</view>
+      <view wx:if="{{item.temp}}" class="mini-btn go" data-id="{{item.id}}" bindtap="promote">转正</view>
+      <view class="mini-btn" data-id="{{item.id}}" bindtap="duplicate">复制模板</view>
+      <view class="mini-btn" data-id="{{item.id}}" bindtap="rename">重命名</view>
+      <view class="mini-btn del" data-id="{{item.id}}" bindtap="remove">删除</view>
+    </view>
+  </view>
+
+  <view class="tip-line">点卡片任意空白处即可打开课表；模板与名单都存在这台手机上，卸载小程序即清空，导出文件由你主动分享。</view>
+</view>

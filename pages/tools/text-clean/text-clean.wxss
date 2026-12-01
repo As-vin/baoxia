@@ -1,0 +1,15 @@
+/* 中文排版清洗特有样式（公共基础见 app.wxss） */
+/* chip 视觉语言与行处理工具保持一致：未选白底描边 + 灰✓，选中墨色渐变 + 白✓ */
+.chip-row { gap: 16rpx; }
+.chip { display: flex; align-items: center; gap: 10rpx; font-size: 22rpx; padding: 12rpx 22rpx; background: #FFFFFF; border: 1rpx solid #E6E9F2; color: #5B6373; border-radius: 999rpx; }
+.chip::before { content: '✓'; flex-shrink: 0; width: 30rpx; height: 30rpx; line-height: 30rpx; text-align: center; font-size: 18rpx; border-radius: 50%; background: #EEF0F5; color: #B7BCC9; }
+.chip.on { background: linear-gradient(135deg, #242A3C, #4A5B78); border-color: #242A3C; color: #FFFFFF; font-weight: 600; box-shadow: 0 6rpx 16rpx rgba(46, 84, 120, 0.25); }
+.chip.on::before { background: rgba(255, 255, 255, 0.3); color: #FFFFFF; }
+.chip:active { opacity: 0.85; }
+.seg .seg-item.on { font-weight: 700; }
+
+/* 结果区固定高度、内部滚动：空态与有结果同高，逐字输入不推高页面（规范 5.5） */
+.result-scroll { height: 360rpx; background: #F3F5F8; border-radius: 14rpx; padding: 18rpx 20rpx; }
+.result-body { white-space: pre-wrap; word-break: break-all; line-height: 1.7; font-size: 24rpx; color: #1C2130; }
+.applied-line { color: #7B8497; font-size: 20rpx; margin-top: 10rpx; }
+.end-row { margin-top: 16rpx; justify-content: flex-end; }

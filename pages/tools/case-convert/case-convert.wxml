@@ -1,0 +1,35 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">命名转换</view>
+      <view class="tool-subtitle">大驼峰/小驼峰/蛇形/短横线/大小写互转，支持多行。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">目标风格</view></view>
+    <view class="chip-row">
+      <view wx:for="{{styles}}" wx:key="id" class="chip {{style === item.id ? 'on' : ''}}" data-style="{{item.id}}" bindtap="setStyle">{{item.name}}</view>
+    </view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">输入（每行一个）</view></view>
+    <textarea class="ipt mono area" value="{{input}}" bindinput="onInput" placeholder="输入要转换的文本" maxlength="-1" auto-height="{{false}}" />
+    <view class="btn-row">
+      <view class="copy-btn" bindtap="loadExample">示例</view>
+      <view class="copy-btn" bindtap="clearAll">清空</view>
+    </view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">结果</view>
+      <view class="heading-tools"><view class="copy-btn {{output ? '' : 'disabled'}}" bindtap="copyOutput">{{copied ? '已复制 ✓' : '复制'}}</view></view>
+    </view>
+    <view class="result-box mono break">{{output || '输入后自动出结果，默认大驼峰'}}</view>
+  </view>
+
+  <view class="tip-line">转换均在本机完成，文本不会上传。</view>
+</view>

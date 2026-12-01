@@ -1,0 +1,62 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">待办提醒</view>
+      <view class="tool-subtitle">随手记下要做的事，可设截止日期；逾期 / 今天到期自动高亮，完成后转入已办。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 新增 -->
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">新增待办</view><view class="card-hint">截止日期可选</view></view>
+    <input class="ipt" value="{{text}}" bindinput="onInput" bindconfirm="addTodo" confirm-type="done" placeholder="要做什么？例如：提交周报" />
+    <view class="due-row">
+      <picker class="due-picker" mode="date" value="{{due}}" start="{{today}}" bindchange="onDue">
+        <view class="picker-val due-val {{due ? 'has' : ''}}">{{due ? '截止 ' + due : '＋ 选择截止日期'}}</view>
+      </picker>
+      <view wx:if="{{due}}" class="due-clear" bindtap="clearDue">×</view>
+      <button class="primary-btn add-btn" bindtap="addTodo">添加</button>
+    </view>
+  </view>
+
+  <!-- 待办 / 已办 切换 -->
+  <view class="seg">
+    <view class="seg-item {{tab === 'todo' ? 'on' : ''}}" data-tab="todo" bindtap="switchTab">待办 {{todoList.length}}</view>
+    <view class="seg-item {{tab === 'done' ? 'on' : ''}}" data-tab="done" bindtap="switchTab">已办 {{doneList.length}}</view>
+  </view>
+
+  <!-- 待办列表 -->
+  <block wx:if="{{tab === 'todo'}}">
+    <view wx:for="{{todoList}}" wx:key="id" class="todo-item panel st-{{item.status}}" data-text="{{item.text}}" bindlongpress="copyItem">
+      <view class="todo-check" data-id="{{item.id}}" catchtap="toggleDone"></view>
+      <view class="todo-body">
+        <view class="todo-text">{{item.text}}</view>
+        <view wx:if="{{item.dueLabel}}" class="todo-due st-{{item.status}}">{{item.dueLabel}}</view>
+      </view>
+      <view class="todo-del" data-id="{{item.id}}" catchtap="removeItem">删除</view>
+    </view>
+    <view wx:if="{{!todoList.length}}" class="empty-state panel">
+      <view class="empty-title">待办清单是空的</view>
+      <view class="muted">在上方输入框写下要做的事，点「添加」即可。</view>
+    </view>
+  </block>
+
+  <!-- 已办列表 -->
+  <block wx:else>
+    <view wx:for="{{doneList}}" wx:key="id" class="todo-item panel is-done" data-text="{{item.text}}" bindlongpress="copyItem">
+      <view class="todo-check checked" data-id="{{item.id}}" catchtap="toggleDone">✓</view>
+      <view class="todo-body">
+        <view class="todo-text strike">{{item.text}}</view>
+      </view>
+      <view class="todo-del" data-id="{{item.id}}" catchtap="removeItem">删除</view>
+    </view>
+    <view wx:if="{{!doneList.length}}" class="empty-state panel">
+      <view class="empty-title">还没有已完成事项</view>
+      <view class="muted">在「待办」里点左侧圆圈即可标记完成。</view>
+    </view>
+    <view wx:if="{{doneList.length}}" class="clear-done" bindtap="clearDone">清空全部已办</view>
+  </block>
+
+  <view class="tip-line">数据仅保存在本机，卸载或清除小程序数据会丢失；长按条目可复制内容。</view>
+</view>

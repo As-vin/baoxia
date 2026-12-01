@@ -1,0 +1,87 @@
+/* 数独特有样式（公共 .card/.seg/.btn-row 见 app.wxss） */
+
+/* 单屏布局：页面整高 flex 列，舞台区 flex:1 吃剩余高度，
+   盘面边长 = min(舞台宽, 舞台高) 由 layoutFit 实测后置入 --bsz；
+   头部面板压成配角（难度+操作同行、状态一行），键盘收紧两行，盘面最大化且不出滚动条 */
+.pageS { display: flex; flex-direction: column; min-height: 100vh; box-sizing: border-box; }
+.pageS .tool-header { margin: 0 0 12rpx; }
+.pageS .card { margin-bottom: 12rpx; }
+.pageS .seg { margin-bottom: 0; }
+.stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+.fit-zone { flex-shrink: 0; }
+
+/* 难度 + 迷你操作按钮同行 */
+.top-row { display: flex; align-items: center; gap: 16rpx; margin-bottom: 14rpx; }
+.top-row .seg.tight { flex: 1; min-width: 0; }
+.top-row .seg.tight .seg-item { padding: 10rpx 0; }
+.mini-btns { display: flex; gap: 10rpx; flex-shrink: 0; }
+.mini-btn { padding: 10rpx 18rpx; font-size: 22rpx; border-radius: 999rpx; background: #F3F5F8; color: #57606F; border: 1rpx solid #E2E6EE; }
+.mini-btn.go { background: #242A3C; color: #FFFFFF; border-color: #242A3C; }
+.mini-btn:active { opacity: 0.8; }
+
+.stat-row { display: flex; }
+.stat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4rpx; }
+.stat + .stat { border-left: 1rpx solid #EEF0F4; }
+.stat-num { font-size: 28rpx; font-weight: 800; color: #2E5478; }
+.stat-num.small { font-size: 22rpx; color: #57606F; }
+.stat-label { font-size: 18rpx; color: #98A0AE; }
+
+/* 盘面：9×9，粗线分隔 3×3 宫；尺寸由 var(--bsz) 给定，内部全部相对单位 */
+.sudoku {
+  display: grid; grid-template-columns: repeat(9, 1fr);
+  border: 3rpx solid #2A3040; border-radius: 8rpx; overflow: hidden;
+  background: #FFFFFF;
+}
+.sc { position: relative; display: flex; align-items: center; justify-content: center; border: 1rpx solid #D4D8E0; }
+.sc::before { content: ''; display: block; padding-bottom: 100%; }
+.sc text { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: calc(max(11px, var(--bsz) / 16)); color: #2E5478; }
+.sc.given text { color: #23273A; font-weight: 800; }
+.sc.bad { background: #FBE7E4; }
+.sc.bad text, .cbad { color: #B4453A !important; }
+.sc.same { background: #EAF1F7; }
+/* 选中格的同行/列/宫联动高亮（比 same 更浅，不抢数字高亮） */
+.sc.peer { background: #F1F5FA; }
+.sc.sel { background: #D6E4F0; }
+/* 便签候选：3 个一行的小字阵 */
+.notes { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; align-content: flex-start; padding: 3rpx 4rpx; }
+.notes text { width: 33.3%; font-size: 16rpx; color: #8A93A5; line-height: 1.35; }
+/* 填错红闪抖动 */
+.sc.sc-shake { animation: scShake .42s ease; background: #FBE7E4; }
+@keyframes scShake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-5rpx); } 45% { transform: translateX(5rpx); } 70% { transform: translateX(-3rpx); } }
+/* 胜利：全盘按行×列错峰波浪 pop（animation-delay 由行内 style 给出） */
+.sc.sc-wave text { animation: scWave .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes scWave { 0% { transform: scale(0.4); opacity: 0.2; } 60% { transform: scale(1.18); opacity: 1; } 100% { transform: scale(1); } }
+/* 3×3 宫粗分隔线 */
+.sc:nth-child(9n+3), .sc:nth-child(9n+6) { border-right: 3rpx solid #2A3040; }
+.sc:nth-child(n+19):nth-child(-n+27), .sc:nth-child(n+46):nth-child(-n+54) { border-bottom: 3rpx solid #2A3040; }
+.sc:active { background: #EDF0F5; }
+
+/* 便签/撤销工具行 */
+.pad-head { display: flex; align-items: center; gap: 14rpx; margin-bottom: 10rpx; }
+.note-btn, .undo-btn {
+  padding: 10rpx 28rpx; font-size: 24rpx; border-radius: 999rpx;
+  background: #F3F5F8; color: #79818F; border: 2rpx solid #E2E6EE;
+}
+.note-btn.on { background: #2E7D5B; color: #FFFFFF; border-color: #2E7D5B; }
+.undo-btn.dim { opacity: 0.5; }
+.note-btn:active, .undo-btn:active { opacity: 0.82; }
+
+/* 数字键盘：9 + 删除收紧为 5 列 2 行，每键右下标剩余个数，归零置灰 */
+.numpad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10rpx; }
+.num {
+  height: 84rpx; border-radius: 14rpx; background: #242A3C; color: #FFFFFF;
+  display: flex; align-items: center; justify-content: center; gap: 4rpx; position: relative;
+}
+.n-main { font-size: 38rpx; font-weight: 700; }
+.n-left { font-size: 18rpx; color: rgba(255, 255, 255, 0.55); align-self: flex-end; margin-bottom: 12rpx; }
+.num.er { background: #6B7382; }
+.num.off { opacity: 0.32; }
+.num:active { opacity: 0.82; }
+
+.mask { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(28, 33, 48, 0.5); display: flex; align-items: center; justify-content: center; z-index: 30; }
+.mask-card { width: 74%; background: #FFFFFF; border-radius: 28rpx; padding: 48rpx 40rpx; text-align: center; animation: winPop .3s cubic-bezier(.34,1.56,.64,1); }
+.mask-card.win { background: #EAF3EC; }
+.mask-emoji { font-size: 88rpx; }
+.mask-title { font-size: 36rpx; font-weight: 800; margin: 14rpx 0 8rpx; }
+.mask-sub { font-size: 24rpx; color: #79818F; margin-bottom: 32rpx; }
+@keyframes winPop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }

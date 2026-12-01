@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">开发速查</view>
+      <view class="tool-subtitle">Linux/Git/Docker/Redis 命令与 HTTP 状态码、MIME、端口对照速查入口合集。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <block wx:for="{{groups}}" wx:for-item="group" wx:key="name">
+    <view class="hub-group">
+      <text class="hub-group-name">{{group.name}}</text>
+      <text class="hub-group-count">{{group.items.length}} 项</text>
+    </view>
+    <view class="hub-list">
+      <view wx:for="{{group.items}}" wx:for-item="item" wx:key="path"
+        class="hub-item" data-path="{{item.path}}" bindtap="openItem">
+        <tool-icon icon-key="{{item.iconKey}}" size="{{88}}" />
+        <view class="hub-text">
+          <view class="hub-name">{{item.name}}</view>
+          <view class="hub-desc">{{item.desc}}</view>
+        </view>
+        <view class="hub-count">{{item.count}} 条</view>
+        <view class="hub-arrow">›</view>
+      </view>
+    </view>
+  </block>
+
+  <view class="tip-line">共 {{total}} 个速查入口，命令内容仅供快速参考，执行前请确认所在目录与目标环境。</view>
+</view>

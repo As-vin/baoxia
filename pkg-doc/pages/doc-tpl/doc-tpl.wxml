@@ -1,0 +1,161 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">常用文书生成</view>
+      <view class="tool-subtitle">12 类常用文书，填几项就成文：措辞、落款、金额大写自动补齐，并告诉你还差哪几项、哪些要件不办等于白写。发票抬头可多套保存。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="chip-row">
+    <view class="chip {{tab === 'paper' ? 'on' : ''}}" data-tab="paper" bindtap="setTab">常用文书</view>
+    <view class="chip {{tab === 'invoice' ? 'on' : ''}}" data-tab="invoice" bindtap="setTab">发票抬头簿</view>
+  </view>
+
+  <!-- ============ 常用文书 ============ -->
+  <block wx:if="{{tab === 'paper'}}">
+    <view class="panel card">
+      <view class="card-heading">
+        <view class="card-title">选文书</view>
+        <view class="card-hint">{{activeCat}} · {{docList.length}} 种</view>
+      </view>
+      <view class="chip-row">
+        <view wx:for="{{cats}}" wx:key="*this" class="chip {{activeCat === item ? 'on' : ''}}" data-cat="{{item}}" bindtap="setCat">{{item}}</view>
+      </view>
+      <view class="subject-grid two">
+        <view wx:for="{{docList}}" wx:key="id" class="subject-cell {{docId === item.id ? 'active' : ''}}" data-id="{{item.id}}" bindtap="pickDoc">
+          <view class="subject-name">{{item.name}}</view>
+          <view class="subject-n doc-use">{{item.use}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{doc}}" class="panel card">
+      <view class="card-heading">
+        <view class="card-title">{{doc.name}}要素</view>
+        <view class="heading-tools">
+          <view class="copy-btn" bindtap="fillExample">填示例</view>
+          <view class="copy-btn del" bindtap="clearDoc">清空</view>
+        </view>
+      </view>
+      <view wx:for="{{doc.fields}}" wx:key="k" class="f-item">
+        <view class="f-label">{{item.l}}<text wx:if="{{item.r}}" class="req">必填</text></view>
+        <input class="ipt" value="{{item.v}}" data-k="{{item.k}}" bindinput="onField" placeholder="{{item.p}}" />
+        <view wx:if="{{item.chips.length}}" class="chip-row opt">
+          <view wx:for="{{item.chips}}" wx:for-item="c" wx:key="*this" class="chip mini {{item.v === c ? 'on' : ''}}" data-k="{{item.k}}" data-val="{{c}}" bindtap="useChip">{{c}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{out}}" class="panel card">
+      <view class="card-heading">
+        <view class="card-title">生成正文</view>
+        <view class="heading-tools"><view class="copy-btn" bindtap="copyDoc">{{copiedDoc ? '已复制 ✓' : '复制全文'}}</view></view>
+      </view>
+      <view class="hero-line {{out.hero.state}}">
+        <text class="hero-big">{{out.hero.big}}</text>
+        <text class="hero-label">{{out.hero.label}}</text>
+      </view>
+      <view wx:if="{{out.miss.length}}" class="chip-row">
+        <view wx:for="{{out.miss}}" wx:key="*this" class="chip mini warn-chip">待填 · {{item}}</view>
+      </view>
+      <view class="doc-body">
+        <view wx:for="{{out.rows}}" wx:key="index" class="doc-line {{item.c}}" user-select>{{item.t}}</view>
+      </view>
+      <view wx:if="{{out.note}}" class="note-box"><text class="note-text">{{out.note}}</text></view>
+    </view>
+
+    <view wx:if="{{doc}}" class="panel card">
+      <view class="card-heading">
+        <view class="card-title">生效要件</view>
+        <view class="card-hint">少一项可能白写</view>
+      </view>
+      <view wx:for="{{doc.checks}}" wx:key="*this" class="check-item">
+        <text class="check-mark">!</text>
+        <text class="check-text">{{item}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- ============ 发票抬头簿 ============ -->
+  <block wx:if="{{tab === 'invoice'}}">
+    <view class="panel card">
+      <view class="card-heading">
+        <view class="card-title">抬头信息</view>
+        <view class="heading-tools">
+          <view class="copy-btn" bindtap="saveInvoice">存入抬头簿</view>
+          <view class="copy-btn" bindtap="copyInvoice">{{copiedInv ? '已复制 ✓' : '复制'}}</view>
+          <view class="copy-btn del" bindtap="clearInvAll">一键清除</view>
+        </view>
+      </view>
+      <view class="seg">
+        <view class="seg-item {{invType === 'company' ? 'on' : ''}}" data-type="company" bindtap="setInvType">企业 / 单位</view>
+        <view class="seg-item {{invType === 'person' ? 'on' : ''}}" data-type="person" bindtap="setInvType">个人 / 非企业</view>
+      </view>
+      <view class="f-item">
+        <view class="f-label">备注名<text class="opt-tip">列表里好认</text></view>
+        <input class="ipt" value="{{inv.alias}}" data-k="alias" bindinput="onInv" placeholder="如：总公司 / 客户 A / 自己" />
+      </view>
+      <view class="f-item">
+        <view class="f-label">发票抬头<text class="req">必填</text></view>
+        <input class="ipt" value="{{inv.name}}" data-k="name" bindinput="onInv" placeholder="{{invType === 'company' ? '单位全称（与营业执照一致）' : '姓名'}}" />
+      </view>
+      <block wx:if="{{invType === 'company'}}">
+        <view class="f-item">
+          <view class="f-label">纳税人识别号<text class="req">必填</text></view>
+          <input class="ipt mono" value="{{inv.tax}}" data-k="tax" bindinput="onInv" placeholder="18 位统一社会信用代码" />
+        </view>
+        <view class="f-item">
+          <view class="f-label">注册地址及电话</view>
+          <input class="ipt" value="{{inv.addr}}" data-k="addr" bindinput="onInv" placeholder="开专票必填，与执照地址一致" />
+        </view>
+        <view class="f-item">
+          <view class="f-label">开户行及账号</view>
+          <input class="ipt" value="{{inv.bank}}" data-k="bank" bindinput="onInv" placeholder="开专票必填" />
+        </view>
+        <view class="f-item">
+          <view class="f-label">接收邮箱</view>
+          <input class="ipt" value="{{inv.mail}}" data-k="mail" bindinput="onInv" placeholder="电子发票接收邮箱（选填）" />
+        </view>
+      </block>
+    </view>
+
+    <view wx:if="{{invHero}}" class="panel card">
+      <view class="card-heading">
+        <view class="card-title">能不能开</view>
+        <view class="heading-tools">
+          <view class="copy-btn {{invMode === 'full' ? 'on' : ''}}" data-mode="full" bindtap="setInvMode">四行版</view>
+          <view class="copy-btn {{invMode === 'line' ? 'on' : ''}}" data-mode="line" bindtap="setInvMode">一行版</view>
+        </view>
+      </view>
+      <view class="hero-line {{invHero.state}}">
+        <text class="hero-big">{{invHero.big}}</text>
+        <text class="hero-label">{{invHero.label}}</text>
+      </view>
+      <view class="doc-body">
+        <view class="doc-line" user-select>{{invPreview}}</view>
+      </view>
+      <view class="note-box"><text class="note-text">{{invNote}}</text></view>
+    </view>
+
+    <view wx:if="{{invoices.length}}" class="panel card">
+      <view class="card-heading">
+        <view class="card-title">已存抬头（{{invoices.length}}）</view>
+        <view class="card-hint">点载入，按复制直接发</view>
+      </view>
+      <view wx:for="{{invoices}}" wx:key="id" class="tpl-row">
+        <view class="tpl-main" data-id="{{item.id}}" bindtap="useInvoice">
+          <view class="tpl-name">{{item.alias}}</view>
+          <view class="tpl-sub">{{item.name}}</view>
+          <view class="tpl-sub mono">{{item.tax || '无税号（普票）'}}</view>
+        </view>
+        <view class="tpl-ops">
+          <text class="op-copy" data-id="{{item.id}}" bindtap="copyOne">{{copiedOne === item.id ? '已复制 ✓' : '复制'}}</text>
+          <text class="op-del" data-id="{{item.id}}" bindtap="delInvoice">删除</text>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <view class="tip-line">模板措辞按通行写法整理，仅供起稿参考；涉及金额、权利义务请以正式合同与法律意见为准。</view>
+</view>

@@ -1,0 +1,94 @@
+/* 记账单独有样式（公共 .card/.seg/.chip/.ipt/.field/.btn-row 见 app.wxss） */
+
+/* 汇总三格：收=钢蓝、送=琥珀、净=按正负取色，数字大号居中 */
+.sum-card { padding: 8rpx 0; }
+.sum-grid { display: flex; align-items: stretch; }
+.sum-cell { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6rpx; padding: 22rpx 0; }
+.sum-cell + .sum-cell { border-left: 1rpx solid #EEF0F4; }
+.sum-num { font-size: 34rpx; font-weight: 800; font-family: monospace; letter-spacing: -0.5rpx; }
+.sum-label { font-size: 20rpx; color: #98A0AE; }
+.sum-cell.in .sum-num { color: #2E5478; }
+.sum-cell.out .sum-num { color: #8C6B1F; }
+.sum-cell.net.pos .sum-num { color: #2E7D5B; }
+.sum-cell.net.neg .sum-num { color: #B4453A; }
+
+/* 表单内联小分段（视图切换）与日期选择器 */
+.seg-inline { flex: 1; margin-bottom: 0; max-width: 340rpx; }
+.date-picker { flex: 1; }
+.date-picker .picker-val { margin-bottom: 0; }
+
+/* 往来明细行：左侧收/送竖标，右侧金额与操作 */
+.rec { display: flex; align-items: center; gap: 16rpx; padding: 20rpx 0; border-top: 1rpx solid #EEF0F4; }
+.rec:first-of-type { border-top: 0; }
+.rec-tag { flex-shrink: 0; width: 48rpx; height: 48rpx; line-height: 48rpx; text-align: center; border-radius: 12rpx; font-size: 24rpx; font-weight: 700; }
+.rec-tag.in { background: #EAF1F7; color: #2E5478; }
+.rec-tag.out { background: #F7F0E4; color: #8C6B1F; }
+.rec-main { flex: 1; min-width: 0; }
+.rec-top { display: flex; align-items: center; gap: 12rpx; }
+.rec-person { font-size: 27rpx; font-weight: 700; color: #23273A; }
+.rec-occ { font-size: 18rpx; color: #2E5478; background: #EFF1F6; border-radius: 8rpx; padding: 3rpx 10rpx; }
+.rec-sub { color: #8A92A5; font-size: 20rpx; margin-top: 6rpx; }
+.rec-right { flex-shrink: 0; text-align: right; }
+.rec-amt { font-size: 30rpx; font-weight: 800; font-family: monospace; }
+.rec-amt.in { color: #2E7D5B; }
+.rec-amt.out { color: #B4453A; }
+.rec-ops { margin-top: 8rpx; display: flex; gap: 18rpx; justify-content: flex-end; }
+.op-btn { font-size: 20rpx; color: #6F7890; }
+.op-btn.del { color: #B4453A; }
+
+/* 按人头归集 */
+.per { padding: 18rpx 0; border-top: 1rpx solid #EEF0F4; }
+.per:first-of-type { border-top: 0; }
+.per-main { display: flex; align-items: baseline; justify-content: space-between; }
+.per-name { font-size: 26rpx; font-weight: 700; color: #23273A; }
+.per-cnt { font-size: 19rpx; color: #98A0AE; }
+.per-nums { display: flex; gap: 24rpx; margin-top: 8rpx; font-size: 22rpx; }
+.per-in { color: #2E5478; }
+.per-out { color: #8C6B1F; }
+.per-net { margin-left: auto; }
+.per-net.pos { color: #2E7D5B; }
+.per-net.neg { color: #B4453A; }
+
+/* 空态与危险操作 */
+.empty { text-align: center; padding: 48rpx 20rpx; margin-bottom: 22rpx; }
+.empty-title { font-size: 27rpx; font-weight: 700; margin-bottom: 10rpx; }
+.btn-row.end { margin-top: 4rpx; }
+.copy-btn.danger { color: #B4453A; background: #FBF0EF; }
+
+/* 全屏账单入口 */
+.bill-entry {
+  margin: 8rpx 28rpx 12rpx; padding: 18rpx 0; text-align: center;
+  background: #2E5478; color: #FFFFFF; font-size: 25rpx; font-weight: 700; border-radius: 14rpx;
+}
+.bill-entry:active { opacity: 0.85; }
+
+/* 全屏账单浮层：fixed 占满，内部纵向 flex，列表区 flex:1 + min-height:0 才能真滚动 */
+.bill-mask { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(28, 33, 48, 0.5); z-index: 60; display: flex; }
+.bill {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0;
+  background: #F6F7FB; padding: 24rpx 28rpx 0; animation: billIn .22s ease-out;
+}
+@keyframes billIn { from { transform: translateY(40rpx); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
+.bill-head { display: flex; align-items: center; justify-content: space-between; }
+.bill-title { font-size: 32rpx; font-weight: 800; color: #23273A; }
+.bill-close { font-size: 24rpx; color: #6F7890; padding: 8rpx 20rpx; background: #EAEDF3; border-radius: 999rpx; }
+.bill-sum { font-size: 23rpx; color: #2E5478; margin: 16rpx 0 12rpx; }
+/* 单行 input 对齐全局 .ipt 基线（min-height 88rpx + 行高 1.5），否则默认高度过矮、输入内容被竖向裁剪 */
+.bill-search {
+  background: #FFFFFF; border-radius: 14rpx; padding: 22rpx 24rpx; font-size: 28rpx; line-height: 1.5;
+  min-height: 88rpx; box-sizing: border-box;
+  border: 2rpx solid #E2E6EE; margin-bottom: 12rpx;
+}
+.chip-row.tight { gap: 12rpx; margin: 4rpx 0 12rpx; }
+.range-row { display: flex; align-items: center; gap: 16rpx; margin-bottom: 12rpx; }
+.range-val { font-size: 23rpx; color: #23273A; background: #FFFFFF; border: 2rpx solid #E2E6EE; border-radius: 12rpx; padding: 10rpx 20rpx; }
+.range-to { font-size: 22rpx; color: #98A0AE; }
+.range-reset { margin-left: auto; font-size: 22rpx; color: #B4453A; padding: 10rpx 16rpx; }
+.bill-tabs { display: flex; align-items: center; gap: 16rpx; margin-bottom: 8rpx; }
+.seg-inline.grow { max-width: none; flex: 1; margin-bottom: 0; }
+.sort-row { display: flex; gap: 10rpx; flex-shrink: 0; }
+.sort-btn { font-size: 21rpx; color: #57606F; background: #EAEDF3; border-radius: 999rpx; padding: 8rpx 18rpx; }
+.sort-btn.on { background: #2E5478; color: #FFFFFF; }
+.bill-body { flex: 1 1 auto; min-height: 0; }
+.bill-empty { text-align: center; color: #98A0AE; font-size: 24rpx; padding: 60rpx 0; }
+.per-drill { margin-left: auto; font-size: 20rpx; color: #2E5478; }

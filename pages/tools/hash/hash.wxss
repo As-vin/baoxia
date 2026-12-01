@@ -1,0 +1,6 @@
+/* 哈希工具特有样式（公共基础见 app.wxss） */
+.file-info { margin-top: 14rpx; font-size: 22rpx; color: #555D73; word-break: break-all; }
+.hash-row { display: flex; flex-direction: column; gap: 6rpx; padding: 14rpx 0; border-bottom: 1rpx solid #EEF0F5; }
+.hash-row:last-child { border-bottom: none; }
+.hash-algo { font-size: 20rpx; color: #9AA1B1; }
+.hash-val { font-size: 23rpx; color: #1C2130; word-break: break-all; background: #F4F5F8; border-radius: 10rpx; padding: 12rpx 16rpx; }

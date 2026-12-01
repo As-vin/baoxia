@@ -1,0 +1,67 @@
+<view class="page pageS" style="--bsz: {{boardSize ? boardSize + 'px' : '92vw'}};">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">数独</view>
+      <view class="tool-subtitle">点空格选格，键盘填数自动跳下一格；「笔」模式记候选。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 头部面板压成单屏配角：难度 + 操作按钮同一行，状态一行，盘面才是主角 -->
+  <view class="panel card">
+    <view class="top-row">
+      <view class="seg tight">
+        <view wx:for="{{diffs}}" wx:key="key" class="seg-item {{diff === item.key ? 'on' : ''}}" data-diff="{{item.key}}" bindtap="setDiff">{{item.name}}</view>
+      </view>
+      <view class="mini-btns">
+        <view class="mini-btn" bindtap="check">检查</view>
+        <view class="mini-btn" bindtap="hint">提示</view>
+        <view class="mini-btn" bindtap="reveal">答案</view>
+        <view class="mini-btn go" bindtap="setDiff" data-diff="{{diff}}">新题</view>
+      </view>
+    </view>
+    <view class="stat-row">
+      <view class="stat"><text class="stat-num mono">{{timeText}}</text><text class="stat-label">用时</text></view>
+      <view class="stat"><text class="stat-num mono">{{leftCount}}</text><text class="stat-label">待填格</text></view>
+      <view class="stat"><text class="stat-num mono small">{{bestText}}</text><text class="stat-label">最佳</text></view>
+    </view>
+  </view>
+
+  <!-- 舞台区 flex:1 吃掉单屏剩余高度，盘面居中以实测边长铺开（layoutFit） -->
+  <view class="stage">
+    <view class="sudoku" style="width: var(--bsz); height: var(--bsz);">
+      <view wx:for="{{cells}}" wx:key="index"
+        class="sc {{item.given ? 'given' : ''}} {{item.conflict ? 'bad' : ''}} {{sel === index ? 'sel' : ''}} {{item.peer ? 'peer' : ''}} {{item.v && sel>=0 && cells[sel].v==item.v ? 'same' : ''}} {{item.fx === 'sc-shake' ? 'sc-shake' : ''}} {{item.fx === 'sc-wave' ? 'sc-wave' : ''}}"
+        style="{{item.fx === 'sc-wave' ? 'animation-delay:' + item.di + 's;' : ''}}"
+        data-index="{{index}}" bindtap="select">
+        <text wx:if="{{item.v}}" class="mono {{item.conflict ? 'cbad' : ''}}">{{item.v}}</text>
+        <view wx:else class="notes">
+          <text wx:for="{{item.notes}}" wx:for-item="nn" wx:key="*this">{{nn}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 控制区（fit-zone 整体供 layoutFit 测高）：便签/撤销 + 数字键盘（操作按钮已上移头部面板） -->
+  <view class="fit-zone">
+    <view class="pad-head">
+      <view class="note-btn {{noteMode ? 'on' : ''}}" bindtap="toggleNote">{{noteMode ? '✎ 便签中' : '✎ 便签'}}</view>
+      <view class="undo-btn {{noteMode ? 'dim' : ''}}" bindtap="undo">↩ 撤销</view>
+    </view>
+    <view class="numpad">
+      <view wx:for="{{numLeft}}" wx:key="n" class="num {{(sel<0||cells[sel].given||item.left<=0) ? 'off' : ''}}" data-n="{{item.n}}" bindtap="input">
+        <text class="n-main">{{item.n}}</text><text class="n-left">{{item.left}}</text>
+      </view>
+      <view class="num er {{sel<0||cells[sel].given ? 'off' : ''}}" data-n="0" bindtap="input">⌫</view>
+    </view>
+  </view>
+
+  <view wx:if="{{status === 'win'}}" class="mask">
+    <view class="mask-card win">
+      <view class="mask-emoji">🧩</view>
+      <view class="mask-title">数独完成！</view>
+      <view class="mask-sub">用时 {{timeText}} · {{diff === 'easy' ? '简单' : (diff === 'medium' ? '中等' : '困难')}}局 · 最佳 {{bestText}}</view>
+      <button class="primary-btn btn-wide" bindtap="setDiff" data-diff="{{diff}}">再来一局</button>
+    </view>
+  </view>
+</view>

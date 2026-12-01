@@ -1,0 +1,221 @@
+/* SQL 语法大全页面样式：搜索栏 sticky 固定，每个 SQL 块独立复制按钮 */
+
+/* ====== 页面容器：必须显式覆盖 overflow，否则 sticky 失效 ====== */
+/* 注意：app.wxss 中 .page 设置了 overflow: hidden，会让 sticky 创建滚动容器而失效 */
+/* 这里改为 visible 让 sticky 基于视口生效；横向溢出由内部 scroll-view 自行处理 */
+.page-scroll {
+  height: 100vh;
+  width: 100%;
+}
+.page-inner {
+  padding: 32rpx;
+  overflow: visible;
+  width: 100%;
+  min-height: 100vh;
+}
+
+/* ====== 页面头部（与 JSON/Excel 工具统一结构） ====== */
+.tool-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 8rpx 0 20rpx;
+}
+
+.title-wrap { flex: 1; min-width: 0; }
+.tool-title { font-size: 38rpx; font-weight: 800; }
+.tool-subtitle { color: #7B8497; font-size: 22rpx; line-height: 1.55; margin-top: 10rpx; }
+
+.favorite-btn {
+  flex-shrink: 0; padding: 13rpx 16rpx; border-radius: 999rpx;
+  background: #FFFFFF; color: #6F7890; border: 1rpx solid #E7EAF2; font-size: 21rpx;
+}
+.favorite-btn.favorited { background: #F6EEF0; color: #B4485C; border-color: #F0DFE5; }
+
+/* ====== 使用提示卡片 ====== */
+.notice {
+  padding: 20rpx 24rpx; margin-bottom: 18rpx;
+  border: 1rpx solid #E4E7EE; background: #EFF1F6;
+}
+.notice-title { color: #2E5478; font-size: 24rpx; font-weight: 750; margin-bottom: 6rpx; }
+.notice-text { color: #555D79; font-size: 21rpx; line-height: 1.6; }
+
+/* ====== 固定搜索区：sticky 到页面顶部 ====== */
+/* 负边距让 sticky 背景横向铺满视口（与 .page padding 对齐） */
+/* 不显式设置 width，依赖 auto 计算 = .page content width + 64rpx */
+.sticky-search-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #F4F5F7;
+  margin: 0 -32rpx;
+  padding: 8rpx 32rpx 0;
+  box-sizing: border-box;
+}
+
+/* sticky 激活后添加阴影和背景，区分层次感 */
+.sticky-search-wrap.is-sticky {
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+/* ====== 搜索框：左侧 picker + 搜索图标 + 输入 + 清空 ====== */
+.search-box {
+  display: flex; align-items: center; height: 84rpx;
+  padding: 0 16rpx 0 0; margin-bottom: 12rpx;
+  border: 1rpx solid #E7EAEF;
+}
+
+/* 数据库下拉筛选 picker */
+.db-picker {
+  display: flex; align-items: center; gap: 6rpx;
+  margin-left: 8rpx; margin-right: 4rpx;
+  padding: 10rpx 14rpx;
+  background: #F3F4F9;
+  border-radius: 12rpx;
+  border: 1rpx solid #E7EAEF;
+  max-width: 220rpx;
+}
+.db-picker.active {
+  background: #EFF1F6;
+  border-color: #C7CBFF;
+}
+.db-picker-text {
+  font-size: 22rpx;
+  color: #2E5478;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 160rpx;
+}
+.db-picker-arrow {
+  font-size: 22rpx;
+  color: #6F7890;
+}
+
+.search-symbol { color: #8A92A5; font-size: 36rpx; margin-right: 10rpx; margin-left: 8rpx; }
+.search-box input { flex: 1; min-width: 0; font-size: 23rpx; }
+.clear-search { font-size: 34rpx; color: #8A92A5; padding: 0 6rpx; }
+
+/* ====== 分类标签栏（横向滚动） ====== */
+.category-scroll {
+  white-space: nowrap; width: 100%; max-width: 100%;
+  margin: 0; overflow: hidden;
+}
+.category-row { display: inline-flex; padding: 0 0 12rpx; gap: 12rpx; }
+.category-chip {
+  display: inline-flex; align-items: center; padding: 15rpx 22rpx;
+  background: #FFFFFF; color: #697287; border: 1rpx solid #E7EAEF;
+  border-radius: 999rpx; font-size: 22rpx;
+}
+.category-chip.active { color: #FFFFFF; background: #242A3C; border-color: #242A3C; }
+
+/* ====== 列表头部 ====== */
+.list-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 20rpx 2rpx 14rpx;
+}
+.list-title { font-size: 29rpx; font-weight: 800; }
+.list-count { color: #2E5478; font-size: 22rpx; }
+
+/* ====== SQL 语句卡片 ====== */
+.sql-card {
+  margin-bottom: 18rpx; padding: 24rpx 22rpx 18rpx; overflow: hidden;
+}
+.sql-card-heading {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10rpx;
+}
+
+/* ====== 数据库语言标签 ====== */
+/* OMKD 四色是数据库身份色（语义色），不参与全站降饱和：小至 36rpx 的字母徽标必须一眼分出橙/蓝/红/紫，
+   否则四个深灰块看上去一模一样，标签筛选就失去了意义。 */
+.db-tags { display: flex; align-items: center; gap: 6rpx; margin-right: 4rpx; }
+.db-tag {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 36rpx; height: 36rpx; border-radius: 8rpx;
+  font-size: 20rpx; font-weight: 800; line-height: 1;
+}
+.db-tag-O { background: #F08A12; color: #FFFFFF; }  /* Oracle 橙色 */
+.db-tag-M { background: #2C74C8; color: #FFFFFF; }  /* MySQL 蓝色 */
+.db-tag-K { background: #D2372C; color: #FFFFFF; }  /* 金仓 红色 */
+.db-tag-D { background: #7D4BC8; color: #FFFFFF; }  /* 达梦 紫色 */
+
+.sql-title { font-size: 26rpx; font-weight: 750; }
+.sql-category {
+  padding: 5rpx 12rpx; border-radius: 8rpx;
+  background: #EFF1F6; color: #2E5478; font-size: 18rpx;
+}
+.sql-desc { color: #7B8497; font-size: 21rpx; line-height: 1.55; margin-top: 10rpx; }
+
+/* ====== SQL 代码块 ====== */
+.sql-code-wrap {
+  margin-top: 18rpx; padding: 18rpx; border-radius: 14rpx;
+  background: #202638; overflow: hidden; width: 100%;
+}
+.sql-code-scroll { width: 100%; white-space: pre; overflow: hidden; }
+.sql-code {
+  color: #E5EAF7; font-family: monospace; font-size: 21rpx;
+  line-height: 1.65; white-space: pre;
+}
+
+/* 每个 SQL 代码块下方的复制按钮（右下角） */
+.sql-code-footer {
+  display: flex; align-items: center; justify-content: flex-end;
+  margin-top: 10rpx; padding: 0 4rpx;
+}
+
+.copy-inline-btn {
+  margin: 0; padding: 0 18rpx;
+  color: #2E5478; background: #EFF1F6;
+  border-radius: 10rpx; font-size: 21rpx; line-height: 52rpx;
+}
+
+/* ====== 其他数据库 SQL 区块 ====== */
+.db-alts-section {
+  margin-top: 18rpx;
+  padding-top: 14rpx;
+  border-top: 1rpx dashed #E7EAEF;
+}
+
+.db-alt-block {
+  margin-bottom: 14rpx;
+}
+
+.db-alt-header {
+  display: flex; align-items: center; gap: 10rpx; margin-bottom: 4rpx;
+}
+
+.db-alt-db-name {
+  font-size: 21rpx; font-weight: 700; color: #555D79;
+}
+
+/* 替代 SQL 代码块：与主代码块视觉一致但稍浅 */
+.alt-code-wrap {
+  margin-top: 0;
+  background: #2A3048;
+}
+
+/* ====== 空状态 ====== */
+.empty-state { text-align: center; padding: 48rpx 20rpx; margin-top: 20rpx; }
+.empty-title { font-size: 27rpx; font-weight: 700; margin-bottom: 12rpx; }
+
+/* ====== 回到顶部按钮：固定在页面右下角 ====== */
+.back-to-top-btn {
+  position: fixed; right: 48rpx; bottom: 120rpx;
+  background: #242A3C; color: #FFFFFF; font-size: 22rpx;
+  padding: 14rpx 28rpx; border-radius: 999rpx;
+  box-shadow: 0 6rpx 20rpx rgba(46, 84, 120, 0.35); z-index: 20;
+}
+
+/* ====== 分批渲染提示：还有未加载语句时出现在列表尾部 ====== */
+.list-more {
+  font-size: 21rpx; color: #9AA1B1; text-align: center;
+  padding: 10rpx 0 2rpx; margin-bottom: 12rpx;
+}
+
+/* ====== 底部提示 ====== */
+.tip-line {
+  color: #A0A7B7; text-align: center; font-size: 20rpx;
+  line-height: 1.6; padding: 24rpx 0 30rpx;
+}

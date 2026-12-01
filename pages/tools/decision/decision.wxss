@@ -1,0 +1,123 @@
+/* 决策器特有样式（公共基础见 app.wxss）：四种玩法各自的真实动画舞台 */
+
+/* 舞台固定高度：空态/动画/定格同高，切模式与出结果都不跳动（规范 5.5） */
+.stage {
+  min-height: 520rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 24rpx 0 16rpx;
+  padding: 24rpx 20rpx;
+  background: #F3F5F8;
+  border-radius: 20rpx;
+  position: relative;
+}
+.stage-idle { font-size: 28rpx; color: #B0B7C4; }
+
+/* ===== 硬币：金属币 3D 翻转 ===== */
+.coin {
+  width: 230rpx; height: 230rpx;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 1.6s cubic-bezier(0.3, 0.6, 0.25, 1);
+}
+.coin-face {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 0 10rpx rgba(255, 255, 255, 0.35), 0 10rpx 24rpx rgba(28, 33, 48, 0.18);
+}
+.coin-front { background: radial-gradient(circle at 35% 30%, #F8DE8B, #DFA83E 70%); }
+.coin-back { background: radial-gradient(circle at 35% 30%, #E8EBF2, #A9B2C3 70%); transform: rotateX(180deg); }
+.coin-glyph { font-size: 84rpx; font-weight: 800; color: rgba(90, 62, 10, 0.75); }
+.coin-back .coin-glyph { color: rgba(52, 62, 78, 0.8); }
+
+/* ===== 骰子：CSS 3D 立方体，六面点阵，多圈旋转落在目标面 ===== */
+.dice-stage { display: flex; flex-wrap: wrap; gap: 36rpx; justify-content: center; align-items: center; }
+.die3d { width: 128rpx; height: 128rpx; perspective: 900rpx; }
+.cube {
+  width: 100%; height: 100%; position: relative;
+  transform-style: preserve-3d;
+  transition: transform 1.1s cubic-bezier(0.25, 0.75, 0.3, 1);
+}
+.face {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(145deg, #FFFFFF, #EEF1F6);
+  border: 2rpx solid #E2E6EE; border-radius: 18rpx;
+  backface-visibility: hidden;
+  box-shadow: inset 0 0 12rpx rgba(255, 255, 255, 0.8);
+}
+.f-front  { transform: rotateY(0deg) translateZ(64rpx); }
+.f-back   { transform: rotateY(180deg) translateZ(64rpx); }
+.f-right  { transform: rotateY(90deg) translateZ(64rpx); }
+.f-left   { transform: rotateY(-90deg) translateZ(64rpx); }
+.f-top    { transform: rotateX(90deg) translateZ(64rpx); }
+.f-bottom { transform: rotateX(-90deg) translateZ(64rpx); }
+.die-grid {
+  width: 100%; height: 100%;
+  display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr);
+  align-items: center; justify-items: center;
+}
+.die-dot { width: 22rpx; height: 22rpx; border-radius: 50%; background: transparent; }
+.die-dot.on { background: radial-gradient(circle at 35% 30%, #3A4358, #1B2030); }
+
+/* ===== 转盘：Canvas 扇区 + 顶部指针 ===== */
+.wheel-wrap { position: relative; width: 480rpx; height: 480rpx; }
+.wheel-cv { width: 480rpx; height: 480rpx; border-radius: 50%; box-shadow: 0 10rpx 28rpx rgba(28, 33, 48, 0.2); }
+.wheel-ptr {
+  position: absolute; top: -14rpx; left: 50%; margin-left: -16rpx; z-index: 5;
+  width: 0; height: 0;
+  border-left: 16rpx solid transparent; border-right: 16rpx solid transparent;
+  border-top: 34rpx solid #242A3C;
+  filter: drop-shadow(0 4rpx 6rpx rgba(28, 33, 48, 0.3));
+}
+.wheel-hint {
+  position: absolute; left: 0; right: 0; bottom: -44rpx; text-align: center;
+  font-size: 22rpx; color: #98A0AE;
+}
+
+/* ===== 答案之书：封面翻开 → 闪页 → 落定 ===== */
+.book { width: 420rpx; height: 300rpx; position: relative; perspective: 1200rpx; }
+.book-page {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: #FFFDF6; border: 2rpx solid #E5DFC9; border-radius: 10rpx 18rpx 18rpx 10rpx;
+  display: flex; align-items: center; justify-content: center; padding: 30rpx 36rpx;
+  box-shadow: inset 12rpx 0 24rpx rgba(120, 100, 40, 0.08);
+}
+.book-text { font-size: 30rpx; line-height: 1.6; text-align: center; color: #2A3040; word-break: break-all; }
+.book-text.flick { opacity: 0.55; color: #79818F; font-size: 26rpx; }
+.book-text.reveal { font-weight: 800; font-size: 34rpx; color: #1C2130; animation: bookReveal 0.4s ease both; }
+@keyframes bookReveal { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+.book-idle { font-size: 26rpx; color: #B0A888; }
+.book-cover {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  transform-origin: left center; transform: rotateY(0deg);
+  background: linear-gradient(135deg, #2E5478, #1C2C44);
+  border-radius: 10rpx 18rpx 18rpx 10rpx;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14rpx;
+  backface-visibility: hidden;
+  box-shadow: 0 10rpx 26rpx rgba(28, 33, 48, 0.3);
+  transition: transform 0.55s cubic-bezier(0.3, 0.6, 0.3, 1);
+  z-index: 3;
+}
+.cover-title { font-size: 40rpx; font-weight: 800; color: #F3D98F; letter-spacing: 6rpx; }
+.cover-mark { font-size: 30rpx; color: rgba(243, 217, 143, 0.7); }
+/* 翻开后封面转出视距，露出内页；合卷/落定回位由 stage 切换驱动 */
+.book.opening .book-cover, .book.flipping .book-cover, .book.shown .book-cover { transform: rotateY(-150deg); }
+
+/* ===== 结果行与专属控件 ===== */
+.res-line { display: flex; align-items: baseline; justify-content: center; gap: 16rpx; margin: 10rpx 0 18rpx; }
+.res-label { font-size: 22rpx; color: #98A0AE; }
+.res-val { font-size: 34rpx; font-weight: 800; color: #1C2130; word-break: break-all; }
+
+.sub-field { display: flex; align-items: center; gap: 16rpx; margin-bottom: 16rpx; }
+.sub-label { font-size: 24rpx; color: #57606F; flex-shrink: 0; }
+.sub-ipt { width: 120rpx; background: #F7F8FA; border: 1rpx solid #E6E9EF; border-radius: 14rpx; padding: 12rpx 16rpx; font-size: 28rpx; text-align: center; min-height: 64rpx; }
+.sub-hint { font-size: 20rpx; color: #98A0AE; }
+.opt-field { margin-bottom: 8rpx; }
+.tpl-row { display: flex; flex-wrap: wrap; gap: 12rpx; margin-bottom: 14rpx; }
+.opt-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10rpx; }
+.end-row { margin-top: 12rpx; justify-content: flex-end; }
+.act-btn { margin-top: 8rpx; }
+.result-val.big { font-size: 40rpx; color: #2E5478; font-weight: 800; }

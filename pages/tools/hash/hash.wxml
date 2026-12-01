@@ -1,0 +1,56 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">哈希计算</view>
+      <view class="tool-subtitle">文本与文件的 MD5 / SHA-1 / SHA-256 摘要。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="seg">
+    <view class="seg-item {{source === 'text' ? 'on' : ''}}" data-source="text" bindtap="setSource">文本</view>
+    <view class="seg-item {{source === 'file' ? 'on' : ''}}" data-source="file" bindtap="setSource">文件</view>
+  </view>
+
+  <view wx:if="{{source === 'text'}}" class="panel card">
+    <view class="card-heading">
+      <view class="card-title">输入文本</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="loadExample">示例</view></view>
+    </view>
+    <textarea class="ipt mono area" value="{{input}}" bindinput="onInput" placeholder="输入要计算哈希的文本" maxlength="-1" auto-height="{{false}}" />
+    <button class="primary-btn btn-wide" bindtap="calcText">计算摘要</button>
+  </view>
+
+  <block wx:else>
+    <view class="upload-area panel" bindtap="chooseFile">
+      <view class="upload-icon">🔢</view>
+      <view class="upload-title">点击选择文件计算摘要</view>
+      <view class="upload-hint">读取原始字节计算 MD5/SHA-1/SHA-256，文件仅在本机处理，不超过 10MB</view>
+      <view class="primary-btn upload-btn">选择文件</view>
+    </view>
+    <view class="guide-card panel">
+      <view class="guide-title">💡 如何选择文件？</view>
+      <view class="guide-step"><view class="guide-num">1</view><view class="guide-text">先把文件发送给「文件传输助手」或任意微信联系人</view></view>
+      <view class="guide-step"><view class="guide-num">2</view><view class="guide-text">回到本页，点击「选择文件」按钮</view></view>
+      <view class="guide-step"><view class="guide-num">3</view><view class="guide-text">在弹出的会话列表中选择对应会话，即可选中文件</view></view>
+      <view class="guide-note">选中后自动计算三种摘要，结果展示在下方。</view>
+    </view>
+    <view wx:if="{{fileName}}" class="file-info mono">{{fileName}}（{{fileNote}}）</view>
+  </block>
+
+  <view wx:if="{{results.length}}" class="panel card">
+    <view class="card-heading">
+      <view class="card-title">摘要结果</view>
+      <view class="heading-tools">
+        <view class="copy-btn" bindtap="toggleCase">{{upper ? '大写' : '小写'}}</view>
+        <view class="copy-btn" bindtap="copyAll">{{copiedAll ? '已复制 ✓' : '复制全部'}}</view>
+      </view>
+    </view>
+    <view wx:for="{{results}}" wx:key="name" class="hash-row">
+      <view class="hash-algo">{{item.name}}</view>
+      <view class="hash-val mono" data-value="{{item.value}}" bindtap="copyOne">{{copiedItem === item.value ? '已复制 ✓' : item.value}}</view>
+    </view>
+  </view>
+
+  <view class="tip-line">摘要均在本机计算，文本与文件内容不会上传。</view>
+</view>

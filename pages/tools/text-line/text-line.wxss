@@ -1,0 +1,17 @@
+/* 行处理工具特有样式（公共基础见 app.wxss） */
+/* 处理选项 chip 美化：未选白底描边 + 灰色✓圆徽；选中淡紫渐变 + 白色✓ + 轻阴影，状态一目了然 */
+.chip-row { gap: 16rpx; }
+.chip { display: flex; align-items: center; gap: 10rpx; font-size: 22rpx; padding: 12rpx 22rpx; background: #FFFFFF; border: 1rpx solid #E6E9F2; color: #5B6373; border-radius: 999rpx; }
+.chip::before { content: '✓'; flex-shrink: 0; width: 30rpx; height: 30rpx; line-height: 30rpx; text-align: center; font-size: 18rpx; border-radius: 50%; background: #EEF0F5; color: #B7BCC9; }
+.chip.on { background: linear-gradient(135deg, #242A3C, #4A5B78); border-color: #242A3C; color: #FFFFFF; font-weight: 600; box-shadow: 0 6rpx 16rpx rgba(46, 84, 120, 0.25); }
+.chip.on::before { background: rgba(255, 255, 255, 0.3); color: #FFFFFF; }
+.chip:active { opacity: 0.85; }
+/* 排序分段：选中态加粗，与 chip 视觉语言统一 */
+.seg .seg-item.on { font-weight: 700; }
+.break { word-break: break-all; white-space: pre-wrap; line-height: 1.7; }
+.pf-row { display: flex; gap: 12rpx; }
+.pf-input { flex: 1; min-width: 0; margin-bottom: 16rpx; }
+.end-row { margin-top: 16rpx; justify-content: flex-end; }
+.result-box { min-height: 60rpx; }
+/* 已应用操作摘要：紧跟结果框下方的小字流水线 */
+.applied-line { color: #7B8497; font-size: 20rpx; margin-top: 10rpx; }

@@ -1,0 +1,179 @@
+/* Redis 命令速查页面样式：终端风格命令卡片 + 搜索栏 sticky 固定（与 Linux/Git 速查一致） */
+
+/* ====== 页面容器：必须显式覆盖 overflow，否则 sticky 失效 ====== */
+/* app.wxss 中 .page 设置了 overflow: hidden，会让 sticky 基于自身滚动而失效 */
+/* 这里改为 visible 让 sticky 基于视口生效；横向溢出由内部 scroll-view 处理 */
+.page-scroll {
+  height: 100vh;
+  width: 100%;
+}
+.page-inner {
+  padding: 32rpx;
+  overflow: visible;
+  width: 100%;
+}
+
+/* ====== 页面头部（与 JSON/SQL/Excel 工具统一结构） ====== */
+.tool-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16rpx;
+  margin: 8rpx 0 20rpx;
+}
+
+.title-wrap { flex: 1; min-width: 0; }
+.tool-title { font-size: 38rpx; font-weight: 800; }
+.tool-subtitle { color: #7B8497; font-size: 22rpx; line-height: 1.55; margin-top: 10rpx; }
+
+.favorite-btn {
+  flex-shrink: 0; padding: 13rpx 16rpx; border-radius: 999rpx;
+  background: #FFFFFF; color: #6F7890; border: 1rpx solid #E7EAF2; font-size: 21rpx;
+}
+.favorite-btn.favorited { background: #F6EEF0; color: #B4485C; border-color: #F0DFE5; }
+
+/* ====== 使用提示卡片 ====== */
+.notice {
+  padding: 20rpx 24rpx; margin-bottom: 18rpx;
+  border: 1rpx solid #E4E7EE; background: #EFF1F6;
+}
+.notice-title { color: #2E5478; font-size: 24rpx; font-weight: 750; margin-bottom: 6rpx; }
+.notice-text { color: #555D79; font-size: 21rpx; line-height: 1.6; }
+
+/* ====== 固定搜索区：sticky 到页面顶部 ====== */
+/* 负边距让 sticky 背景横向铺满视口（与 .page padding 对齐） */
+.sticky-search-wrap {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: #F4F5F7;
+  margin: 0 -32rpx;
+  padding: 8rpx 32rpx 0;
+  box-sizing: border-box;
+}
+
+/* sticky 激活后添加阴影，区分层次感 */
+.sticky-search-wrap.is-sticky {
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
+}
+
+/* ====== 搜索框 ====== */
+.search-box {
+  display: flex; align-items: center; height: 84rpx;
+  padding: 0 16rpx; margin-bottom: 12rpx;
+  border: 1rpx solid #E7EAEF;
+}
+.search-symbol { color: #8A92A5; font-size: 36rpx; margin-right: 10rpx; }
+.search-box input { flex: 1; min-width: 0; font-size: 23rpx; }
+.clear-search { font-size: 34rpx; color: #8A92A5; padding: 0 6rpx; }
+
+/* ====== 分类标签栏（横向滚动） ====== */
+.category-scroll {
+  white-space: nowrap; width: 100%; max-width: 100%;
+  margin: 0; overflow: hidden;
+}
+.category-row { display: inline-flex; padding: 0 0 12rpx; gap: 12rpx; }
+.category-chip {
+  display: inline-flex; align-items: center; padding: 15rpx 22rpx;
+  background: #FFFFFF; color: #697287; border: 1rpx solid #E7EAEF;
+  border-radius: 999rpx; font-size: 22rpx;
+}
+.category-chip.active { color: #FFFFFF; background: #242A3C; border-color: #242A3C; }
+
+/* ====== 列表头部 ====== */
+.list-heading {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 20rpx 2rpx 14rpx;
+}
+.list-title { font-size: 29rpx; font-weight: 800; }
+.list-count { color: #2E5478; font-size: 22rpx; }
+/* 分批渲染提示行：还有未加载条目时出现在列表上方 */
+.list-more { font-size: 21rpx; color: #9AA1B1; text-align: center; padding: 10rpx 0 2rpx; margin-bottom: 12rpx; }
+
+/* ====== 命令卡片：标题在上、终端居中、复制按钮在右下角 ====== */
+.cmd-card {
+  margin-bottom: 18rpx; padding: 24rpx 22rpx 18rpx;
+  border: 1rpx solid #E7EAEF; overflow: hidden;
+}
+.cmd-card-heading {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10rpx;
+}
+.cmd-title { font-size: 27rpx; font-weight: 750; }
+.cmd-category {
+  padding: 5rpx 12rpx; border-radius: 8rpx;
+  background: #EFF1F6; color: #2E5478; font-size: 18rpx;
+}
+.cmd-desc { color: #7B8497; font-size: 21rpx; line-height: 1.55; margin-top: 10rpx; }
+
+/* ====== 终端窗口：模拟真实终端的深色命令行区域 ====== */
+.terminal {
+  margin-top: 18rpx; border-radius: 14rpx; overflow: hidden;
+  background: #1B202E; width: 100%;
+}
+
+/* 终端标题栏：红黄绿三点 + 会话名称 */
+.terminal-bar {
+  display: flex; align-items: center; gap: 12rpx;
+  padding: 12rpx 18rpx; background: #262C3D;
+}
+.terminal-dots { display: flex; align-items: center; gap: 8rpx; }
+.dot { width: 16rpx; height: 16rpx; border-radius: 50%; display: inline-block; }
+.dot-red { background: #FF5F57; }
+.dot-yellow { background: #FEBC2E; }
+.dot-green { background: #28C840; }
+.terminal-name {
+  flex: 1; text-align: center; margin-right: 64rpx;
+  color: #8A92A8; font-size: 19rpx; font-family: monospace;
+}
+
+/* 终端内容区：等宽字体、保留空格对齐、超长时横向滚动 */
+.terminal-scroll { width: 100%; white-space: nowrap; overflow: hidden; }
+.terminal-body { padding: 16rpx 18rpx; display: inline-block; min-width: 100%; }
+.terminal-line {
+  display: block; white-space: pre;
+  font-family: monospace; font-size: 21rpx; line-height: 1.7;
+}
+.line-prompt { color: #7EE787; }   /* 输入的命令：终端绿 */
+.line-comment { color: #8A92A8; }  /* 说明注释：灰色 */
+.line-echo { color: #C9D1D9; }     /* 系统回显：浅灰 */
+
+/* 右下角复制按钮 */
+.cmd-card-footer {
+  display: flex; align-items: center; justify-content: flex-end;
+  margin-top: 6rpx; padding: 0 4rpx;
+}
+/* 复制按钮：弱化胶囊——实色浅底 + 描边（不用 backdrop-filter，避免长列表滚动卡顿） */
+.copy-inline-btn {
+  display: flex; align-items: center;
+  margin: 0; padding: 6rpx 16rpx;
+  color: #7B8497;
+  background: #F7F8FC;
+  border: 2rpx solid rgba(28, 33, 48, 0.18);
+  border-radius: 999rpx;
+  box-shadow: 0 2rpx 10rpx rgba(28, 33, 48, 0.06), inset 0 1rpx 2rpx rgba(255, 255, 255, 0.8);
+  font-size: 20rpx; line-height: 1.4; font-weight: 400;
+}
+/* 按压时玻璃变实：描边转主色，背景加深并下沉一点，给出可点确认感 */
+.copy-inline-btn:active {
+  color: #2E5478; background: #EFF1F6;
+  border-color: rgba(36, 42, 60, 0.45);
+  box-shadow: 0 1rpx 4rpx rgba(36, 42, 60, 0.15), inset 0 1rpx 2rpx rgba(255, 255, 255, 0.9);
+}
+
+/* ====== 空状态 ====== */
+.empty-state { text-align: center; padding: 48rpx 20rpx; margin-top: 20rpx; }
+.empty-title { font-size: 27rpx; font-weight: 700; margin-bottom: 12rpx; }
+
+/* ====== 回到顶部按钮：固定在页面右下角 ====== */
+.back-to-top-btn {
+  position: fixed; right: 48rpx; bottom: 120rpx;
+  background: #242A3C; color: #FFFFFF; font-size: 22rpx;
+  padding: 14rpx 28rpx; border-radius: 999rpx;
+  box-shadow: 0 6rpx 20rpx rgba(46, 84, 120, 0.35); z-index: 20;
+}
+
+/* ====== 底部提示 ====== */
+.tip-line {
+  color: #A0A7B7; text-align: center; font-size: 20rpx;
+  line-height: 1.6; padding: 24rpx 0 30rpx;
+}

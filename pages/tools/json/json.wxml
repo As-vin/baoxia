@@ -1,0 +1,82 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">JSON 格式化</view>
+      <view class="tool-subtitle">校验结构，整理数据，让 JSON 更清晰。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="editor-card panel">
+    <view class="card-heading">
+      <view class="card-title">输入 JSON</view>
+      <view class="card-hint">支持粘贴原始内容</view>
+    </view>
+    <textarea class="json-input" value="{{inputText}}" bindinput="onInput" placeholder="输入 JSON，或点击「载入示例」体验" maxlength="-1" auto-height="{{false}}" />
+    <view class="inline-actions">
+      <button class="text-btn" bindtap="loadExample">载入示例</button>
+      <button class="text-btn danger" bindtap="clearAll">清空</button>
+    </view>
+  </view>
+
+  <!-- 三个动作同一行，视觉顺序：格式化 → 压缩JSON → 格式校验（WXML 声明顺序配合 flex order 调整） -->
+  <view class="action-grid">
+    <button class="secondary-btn action-validate" bindtap="validateJson">格式校验</button>
+    <button class="secondary-btn" bindtap="minifyJson">压缩JSON</button>
+    <button class="primary-btn" bindtap="formatJson">格式化</button>
+  </view>
+
+  <!-- 错误与校验结果均以 Toast/弹窗即时反馈，不占用页面消息条 -->
+
+  <!-- 统计信息条：只要有结果（格式化/压缩）就展示，帮助用户感知数据规模 -->
+  <view wx:if="{{stats}}" class="stats-bar">
+    <view class="stat-item">
+      <text class="stat-value">{{stats.sizeText}}</text>
+      <text class="stat-label">大小</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.nodes}}</text>
+      <text class="stat-label">节点</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.pairs}}</text>
+      <text class="stat-label">键值对</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.items}}</text>
+      <text class="stat-label">数组元素</text>
+    </view>
+    <view class="stat-divider"></view>
+    <view class="stat-item">
+      <text class="stat-value">{{stats.depth}}</text>
+      <text class="stat-label">层级</text>
+    </view>
+  </view>
+
+  <view class="editor-card panel output-card">
+    <view class="card-heading">
+      <view class="card-title">处理结果</view>
+      <view class="heading-tools">
+        <!-- 折叠操作按钮：放在复制左侧；压缩模式不存在折叠语义，置灰不可点 -->
+        <view class="fold-btn {{mode === 'compact' ? 'disabled' : ''}}" bindtap="expandAll">全部展开</view>
+        <view class="fold-btn {{mode === 'compact' ? 'disabled' : ''}}" bindtap="collapseAll">一级折叠</view>
+        <view class="copy-btn" bindtap="copyOutput">{{copied ? '已复制 ✓' : '复制'}}</view>
+      </view>
+    </view>
+    <view wx:if="{{treeTruncated}}" class="truncate-hint">内容较多，仅渲染前 2000 行，可用「复制」获取完整内容。</view>
+    <!-- 可折叠树视图（格式化模式）：容器行带 ▶/▼ 箭头，点击整行折叠，折叠后行内显示条目摘要；行内节点紧凑书写，避免源码换行被渲染成多余空格 -->
+    <scroll-view wx:if="{{mode === 'pretty'}}" scroll-y enhanced class="output-scroll">
+      <view wx:if="{{!treeLines.length}}" class="output-placeholder">处理后的内容将显示在这里</view>
+      <view wx:for="{{treeLines}}" wx:key="index" wx:if="{{!item.hidden}}" class="tree-line indent-{{item.indent}}" data-index="{{index}}" bindtap="onToggleNode"><text wx:if="{{item.container}}" class="tree-arrow">{{collapsed[index] ? '▶' : '▼'}}</text><block wx:for="{{item.tokens}}" wx:for-item="tok" wx:key="index"><text class="tok tok-{{tok.t}}">{{tok.s}}</text></block><text wx:if="{{collapsed[index]}}" class="tree-summary">{{item.summary}}</text></view>
+    </scroll-view>
+    <!-- 高亮文本视图（压缩模式）：单行紧凑内容，token 逐段着色 -->
+    <scroll-view wx:if="{{mode === 'compact'}}" scroll-y enhanced class="output-scroll">
+      <view wx:for="{{textLines}}" wx:key="index" class="code-line" style="padding-left: {{item.indent * 8}}rpx;"><block wx:for="{{item.parts}}" wx:for-item="part" wx:key="index"><text selectable="{{true}}" class="tok tok-{{part.cls}}">{{part.lead}}{{part.text}}</text></block></view>
+    </scroll-view>
+  </view>
+
+  <view class="tip-line">所有处理均在本机完成，内容不会上传到服务器。</view>
+</view>

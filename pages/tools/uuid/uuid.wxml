@@ -1,0 +1,73 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">UUID / 随机串</view>
+      <view class="tool-subtitle">批量生成 UUID、随机密码与数字串。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 模式切换：UUID / 密码 / 数字 -->
+  <view class="seg">
+    <view class="seg-item {{mode === 'uuid' ? 'on' : ''}}" data-mode="uuid" bindtap="setMode">UUID</view>
+    <view class="seg-item {{mode === 'pwd' ? 'on' : ''}}" data-mode="pwd" bindtap="setMode">随机密码</view>
+    <view class="seg-item {{mode === 'num' ? 'on' : ''}}" data-mode="num" bindtap="setMode">数字串</view>
+  </view>
+
+  <view class="panel card">
+    <!-- UUID 版本选择 -->
+    <view wx:if="{{mode === 'uuid'}}">
+      <view class="card-heading"><view class="card-title">UUID 版本</view></view>
+      <view class="seg">
+        <view class="seg-item {{uuidVersion === '1' ? 'on' : ''}}" data-ver="1" bindtap="setVersion">v1 时间</view>
+        <view class="seg-item {{uuidVersion === '4' ? 'on' : ''}}" data-ver="4" bindtap="setVersion">v4 随机</view>
+        <view class="seg-item {{uuidVersion === '7' ? 'on' : ''}}" data-ver="7" bindtap="setVersion">v7 有序</view>
+      </view>
+      <view class="card-sub">字母大小写</view>
+      <view class="seg">
+        <view class="seg-item {{uuidCase === 'lower' ? 'on' : ''}}" data-c="lower" bindtap="setCase">小写</view>
+        <view class="seg-item {{uuidCase === 'upper' ? 'on' : ''}}" data-c="upper" bindtap="setCase">大写</view>
+      </view>
+      <view class="card-sub">连字符（-）</view>
+      <view class="seg">
+        <view class="seg-item {{uuidHyphen ? 'on' : ''}}" data-h="1" bindtap="setHyphen">带短线</view>
+        <view class="seg-item {{!uuidHyphen ? 'on' : ''}}" data-h="0" bindtap="setHyphen">无短线</view>
+      </view>
+    </view>
+    <!-- 密码选项 -->
+    <block wx:if="{{mode === 'pwd'}}">
+      <view class="card-heading"><view class="card-title">密码长度</view><view class="card-hint">{{pwdLen}} 位</view></view>
+      <slider min="4" max="64" value="{{pwdLen}}" show-value bindchange="onPwdLenInput" />
+      <view class="card-sub">自定义字符集（含易混淆字符由你决定）</view>
+      <input class="ipt mono" value="{{pwdCharset}}" bindinput="onCharsetInput" placeholder="字符集..." />
+    </block>
+    <!-- 数字选项 -->
+    <block wx:if="{{mode === 'num'}}">
+      <view class="card-heading"><view class="card-title">数字串长度</view><view class="card-hint">{{numLen}} 位</view></view>
+      <slider min="4" max="64" value="{{numLen}}" show-value bindchange="onNumLenInput" />
+    </block>
+
+    <view class="card-sub">生成数量</view>
+    <input class="ipt mono" type="number" value="{{count}}" bindinput="onCountInput" placeholder="数量" />
+    <button class="primary-btn btn-wide" bindtap="generate">生成</button>
+  </view>
+
+  <!-- 结果列表 -->
+  <view wx:if="{{results.length}}" class="panel card">
+    <view class="card-heading">
+      <view class="card-title">生成结果（{{results.length}}）</view>
+      <view class="heading-tools">
+        <view class="copy-btn" bindtap="copyAll">{{copiedAll ? '已复制 ✓' : '复制全部'}}</view>
+        <view class="copy-btn" bindtap="clear">清空</view>
+      </view>
+    </view>
+    <scroll-view scroll-y enhanced class="result-scroll">
+      <view wx:for="{{results}}" wx:key="index" class="result-item" data-text="{{item}}" bindtap="copyOne">
+        <text class="mono">{{item}}</text>
+        <text class="item-copy">{{copiedOne === item ? '已复制 ✓' : '复制'}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="tip-line">随机源为本机伪随机，适合一般占位与测试，不建议用于高安全场景。</view>
+</view>

@@ -1,0 +1,40 @@
+/* 正则工具特有样式（公共基础样式见 app.wxss） */
+/* 测试文本区：高度收敛到公共 .ipt.area 的五分之三左右，把空间让给匹配结果区 */
+.ipt.area { min-height: 180rpx; height: 180rpx; }
+/* 修饰符标签可能换行排列，下方附一行含义说明。 */
+/* 标志区：3 列网格，字母徽章 + 短名/释义纵向，选中态整格描边高亮 */
+.flag-grid { display: flex; flex-wrap: wrap; gap: 12rpx; margin-bottom: 16rpx; }
+.flag-cell { flex: 0 0 calc((100% - 24rpx) / 3); box-sizing: border-box; display: flex; align-items: flex-start; gap: 10rpx; padding: 14rpx 12rpx; background: #F8F9FC; border: 1rpx solid #E7EAEF; border-radius: 14rpx; }
+.flag-cell.on { background: #EEF1FF; border-color: #AEB8C6; }
+.flag-letter { flex-shrink: 0; width: 40rpx; height: 40rpx; display: flex; align-items: center; justify-content: center; border-radius: 10rpx; background: #64748B; color: #FFFFFF; font-size: 24rpx; font-weight: 800; font-family: monospace; }
+.flag-cell.on .flag-letter { background: #242A3C; }
+.flag-meta { display: flex; flex-direction: column; min-width: 0; }
+.flag-name { font-size: 21rpx; font-weight: 700; color: #23273A; }
+.flag-desc { font-size: 18rpx; color: #8A90A0; line-height: 1.45; margin-top: 4rpx; }
+.hl-scroll { max-height: 460rpx; background: #F8F9FC; border-radius: 14rpx; padding: 20rpx; overflow: hidden; }
+
+/* 匹配位置轴：全文缩为一条轨道，命中块按百分比位置叠放，错峰淡入像扫描到落点 */
+.pos-axis { margin-top: 16rpx; }
+.pos-label { font-size: 20rpx; color: #8A90A0; margin-bottom: 8rpx; }
+.pos-track { position: relative; height: 36rpx; background: #F1F3F8; border-radius: 8rpx; overflow: hidden; }
+.pos-hit { position: absolute; top: 8rpx; height: 20rpx; background: #8E4A62; opacity: .82; border-radius: 4rpx; animation: posIn .3s ease-out both; }
+@keyframes posIn { from { opacity: 0; transform: scaleY(.2); } to { opacity: .82; transform: scaleY(1); } }
+.hl-box { font-family: monospace; font-size: 24rpx; line-height: 1.8; white-space: pre-wrap; word-break: break-all; }
+.hl-plain { color: #1C2130; }
+.hl-hit { color: #8E4A62; background: #FFE1EF; border-radius: 4rpx; }
+
+.match-item { padding: 14rpx 0; border-bottom: 1rpx solid #EEF0F5; }
+.match-item:last-child { border-bottom: none; }
+.match-full { display: flex; align-items: baseline; gap: 12rpx; flex-wrap: wrap; }
+.match-idx { color: #2E5478; font-weight: 700; font-size: 22rpx; flex-shrink: 0; }
+.match-pos { color: #9AA1B1; font-size: 20rpx; }
+.match-full .mono { color: #2F6B54; font-size: 24rpx; word-break: break-all; }
+.group-row { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 8rpx; }
+.group-chip { font-size: 20rpx; color: #2E5478; background: #EFF1F6; border-radius: 8rpx; padding: 6rpx 14rpx; }
+.group-chip:active { background: #DCE0E8; }
+.match-full:active { opacity: .6; }
+
+.fav-item { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; padding: 12rpx 0; border-bottom: 1rpx solid #EEF0F5; }
+.fav-item:last-child { border-bottom: none; }
+.fav-text { font-size: 22rpx; color: #1C2130; flex: 1; word-break: break-all; }
+.fav-del { font-size: 20rpx; color: #B4453A; flex-shrink: 0; }

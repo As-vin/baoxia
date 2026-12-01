@@ -1,0 +1,82 @@
+<!-- 常用电话号码速查：号码徽章 + 名称 + 分类 + 说明，卡片底部一键拨号 / 拷贝号码 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+
+  <!-- ====== 页面头部 ====== -->
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">常用电话号码</view>
+      <view class="tool-subtitle">
+        报警、政务、公共事业、运营商、银行、保险、交通、快递等常用客服电话速查，共 {{totalCount}} 条，支持名称或号码搜索，一键拨号、拷贝号码。
+      </view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">
+      {{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}
+    </view>
+  </view>
+
+  <!-- ====== 使用提示 ====== -->
+  <view class="notice panel">
+    <view class="notice-title">使用提示</view>
+    <view class="notice-text">
+      徽章颜色区分业务大类。点「拨号」直接呼叫，点「拷贝」复制号码。紧急报警请优先拨打 110 / 119 / 120 / 122；地方性服务电话请以当地公布为准。
+    </view>
+  </view>
+
+  <!-- ====== 固定搜索区 ====== -->
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input placeholder="搜索名称或号码（如 110、银行）" value="{{keyword}}" bindinput="onSearchInput" confirm-type="search" />
+      <text wx:if="{{keyword}}" class="clear-search" catchtap="clearSearch">×</text>
+    </view>
+
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view wx:for="{{categories}}" wx:key="*this" class="category-chip {{activeCategory === item ? 'active' : ''}}" data-category="{{item}}" bindtap="selectCategory">
+          {{item}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ====== 列表头部 ====== -->
+  <view class="list-heading">
+    <view class="list-title">号码对照</view>
+    <view class="list-count">已渲染 {{cards.length}} / {{matchedCount}} 条</view>
+
+  </view>
+  <!-- 还有未加载的卡片时提示继续下滑 -->
+  <view wx:if="{{cards.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 条）</view>
+
+  <!-- ====== 电话卡片 ====== -->
+  <view wx:for="{{cards}}" wx:key="id" class="code-card panel">
+    <view class="code-card-body">
+      <view class="code-badge {{item.tone}}">{{item.number}}</view>
+      <view class="code-main">
+        <view class="code-heading">
+          <text class="code-name">{{item.name}}</text>
+          <text class="code-cat">{{item.category}}</text>
+        </view>
+        <view wx:if="{{item.desc}}" class="code-desc">{{item.desc}}</view>
+      </view>
+    </view>
+
+    <view class="code-card-footer">
+      <button class="copy-inline-btn" size="mini" data-number="{{item.number}}" bindtap="copyItem">{{copiedNumber === item.number ? '已复制 ✓' : '拷贝号码'}}</button>
+      <button class="call-btn" size="mini" data-number="{{item.number}}" bindtap="callItem">☎ 拨号</button>
+    </view>
+  </view>
+
+  <!-- ====== 空状态 ====== -->
+  <view wx:if="{{cards.length === 0}}" class="empty-state panel">
+    <view class="empty-title">没有找到匹配号码</view>
+    <view class="muted">换一个关键词，或切换上方分类标签试试。</view>
+  </view>
+
+  <view class="tip-line">号码收集自公开的公共服务与官方客服，仅供速查；紧急情况请第一时间拨打报警电话。</view>
+
+  <view wx:if="{{showBackToTop}}" class="back-to-top-btn" catchtap="scrollToTop">↑ 顶部</view>
+
+</view>
+</scroll-view>

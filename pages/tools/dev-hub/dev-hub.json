@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "开发速查",
+  "navigationBarBackgroundColor": "#F6F7FB",
+  "navigationBarTextStyle": "black",
+  "usingComponents": {
+    "tool-icon": "/components/tool-icon/index"
+  }
+}

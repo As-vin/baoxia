@@ -1,0 +1,38 @@
+/* 随机抽签工具特有样式（公共基础见 app.wxss） */
+.btn-row { margin-top: 4rpx; }
+/* 开关下方的整行说明文字（card-hint 默认用于头部，这里块级化） */
+.card-hint.block { display: block; margin: 2rpx 0 16rpx; font-size: 21rpx; line-height: 1.5; }
+.rolling-box {
+  min-height: 120rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6rpx 18rpx;
+  padding: 12rpx 16rpx;
+  font-size: 44rpx;
+  font-weight: 750;
+  line-height: 1.35;
+  word-break: break-all;
+  color: #2E5478;
+  background: #EEF1F5;
+  border-radius: 16rpx;
+  animation: rollPulse .7s ease-in-out infinite;
+}
+/* 多人同转：一个名字一个坑，中间一个「·」，放不下就换行，依旧同时停 */
+.rolling-box.multi { color: #242A3C; }
+.roll-slot { white-space: nowrap; }
+.roll-dot { color: #9AA1B1; font-weight: 400; margin: 0 4rpx; }
+@keyframes rollPulse { 0%, 100% { opacity: 1; } 50% { opacity: .55; } }
+/* 定格阶段：跳动停下，靠回弹放大坐实（字号由行内 style 控制，多人不会顶破卡片） */
+.rolling-box.settle {
+  animation: settlePop .32s cubic-bezier(.34, 1.56, .64, 1) both;
+  background: #E8EDF3;
+  color: #1C2130;
+}
+@keyframes settlePop { from { transform: scale(1.18); opacity: .7; } to { transform: scale(1); opacity: 1; } }
+/* 中签结果逐条错峰弹入，配合定格震动呈现开奖节奏 */
+.result-line { animation: prizeIn .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes prizeIn { from { opacity: 0; transform: translateY(20rpx) scale(.92); } to { opacity: 1; transform: translateY(0) scale(1); } }
+/* 还没开抽时的空态引导，避免结果卡看起来像坏了 */
+.output-hint { padding: 16rpx 4rpx 6rpx; font-size: 21rpx; line-height: 1.6; color: #79818F; text-align: center; }

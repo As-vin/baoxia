@@ -1,0 +1,55 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">记忆翻牌</view>
+      <view class="tool-subtitle">开局先给你 2 秒预览记牌，扣回后翻开两张相同的即配对。步数越少、用时越短，星级越高。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 难度 + 主题 + 数据条 -->
+  <view class="panel card">
+    <view class="seg">
+      <view wx:for="{{levels}}" wx:key="key" class="seg-item {{level === item.key ? 'on' : ''}}" data-level="{{item.key}}" bindtap="setLevel">{{item.name}}</view>
+    </view>
+    <view class="seg theme-seg">
+      <view wx:for="{{themes}}" wx:key="key" class="seg-item small {{theme === item.key ? 'on' : ''}}" data-theme="{{item.key}}" bindtap="setTheme">{{item.name}}</view>
+    </view>
+    <view class="stat-row">
+      <view class="stat"><text class="stat-num mono">{{moves}}</text><text class="stat-label">步数</text></view>
+      <view class="stat"><text class="stat-num mono">{{matched}}/{{pairs}}</text><text class="stat-label">已配对</text></view>
+      <view class="stat"><text class="stat-num mono">{{timeText}}</text><text class="stat-label">用时</text></view>
+      <view class="stat"><text class="stat-num small mono">{{bestText}}</text><text class="stat-label">最佳</text></view>
+    </view>
+  </view>
+
+  <!-- 牌阵：3D rotateY 翻面；网格行 1fr 拉伸铺满整屏，预览期盖一层倒计时提示 -->
+  <view class="board-wrap">
+    <view class="board c{{cols}}" style="grid-template-columns: repeat({{cols}}, 1fr); grid-template-rows: repeat({{rows}}, 1fr); height: {{boardH ? boardH + 'px' : '64vh'}};">
+      <view wx:for="{{cards}}" wx:key="id"
+        class="cell {{item.up || item.done || preview ? 'up' : ''}} {{item.done ? 'done' : ''}} {{item.fx === 'shake' ? 'shake' : ''}} {{item.fx === 'pop' ? 'pop' : ''}}"
+        data-index="{{index}}" bindtap="flip">
+        <view class="inner">
+          <view class="face front"><text class="q">?</text></view>
+          <view class="face back"><text class="emoji">{{item.face}}</text></view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{preview}}" class="preview-tag">{{previewText}}</view>
+    <view wx:if="{{comboShow && !preview}}" class="combo-tag">{{comboText}}</view>
+  </view>
+
+  <view class="btn-row end"><button class="secondary-btn" bindtap="setLevel" data-level="{{level}}">重新开始</button></view>
+
+  <view wx:if="{{won}}" class="win-mask">
+    <view class="win-card">
+      <view class="win-stars">
+        <text wx:for="{{[1,2,3]}}" wx:key="*this" class="star {{item <= stars ? 'on' : ''}}">★</text>
+      </view>
+      <view class="win-title">全部配对完成</view>
+      <view class="win-sub">{{moves}} 步 · 用时 {{timeText}} · 最佳 {{bestText}}</view>
+      <view class="win-tip">{{bestTip}}</view>
+      <button class="primary-btn btn-wide" bindtap="setLevel" data-level="{{level}}">再来一局</button>
+    </view>
+  </view>
+</view>

@@ -1,0 +1,84 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">{{name}}核验</view>
+      <view class="tool-subtitle">一行一个（逗号、分号也能切开），逐条判校验位与结构；只在本机算，不联网、不上传。</view>
+    </view>
+  </view>
+
+  <scroll-view scroll-x class="kind-bar" enhanced show-scrollbar="{{false}}">
+    <view class="kb-inner">
+      <view wx:for="{{kinds}}" wx:key="id" class="kb-item {{item.id === kind ? 'on' : ''}}" data-id="{{item.id}}" bindtap="switchKind">{{item.name}}</view>
+    </view>
+  </scroll-view>
+
+  <view class="card panel">
+    <view class="card-heading">
+      <view class="card-title">待核验内容</view>
+      <view class="heading-tools">
+        <view class="copy-btn" bindtap="chooseFile">导入文件</view>
+        <view class="copy-btn" bindtap="clearText">清空</view>
+      </view>
+    </view>
+    <textarea class="ipt area mono" value="{{text}}" bindinput="onInput" placeholder="粘贴一列{{name}}，一行一个…" placeholder-style="color:#B3B8C2"></textarea>
+    <view class="seg">
+      <view class="seg-item {{mode === 'auto' ? 'on' : ''}}" data-m="auto" bindtap="onMode">自动分隔</view>
+      <view class="seg-item {{mode === 'line' ? 'on' : ''}}" data-m="line" bindtap="onMode">只按行切</view>
+    </view>
+    <view class="card-sub">示例：{{example}}</view>
+    <view class="btn-row end"><view class="copy-btn" bindtap="useExample">填入示例试判</view></view>
+    <view class="err" wx:if="{{over}}">超过 {{cap}} 条只判定前 {{cap}} 条，建议分批导出</view>
+  </view>
+
+  <view class="card panel" wx:if="{{total}}">
+    <view class="hero-line {{heroClass}}">
+      <view class="hero-big">{{heroBig}}</view>
+      <view class="hero-label">{{heroLabel}}</view>
+    </view>
+    <view class="stat-row">
+      <view class="st ok">合规 {{okN}}</view>
+      <view class="st warn">待核 {{warnN}}</view>
+      <view class="st bad">不合规 {{badN}}</view>
+    </view>
+    <view class="seg">
+      <view class="seg-item {{filter === 'all' ? 'on' : ''}}" data-f="all" bindtap="onFilter">全部 {{total}}</view>
+      <view class="seg-item {{filter === 'bad' ? 'on' : ''}}" data-f="bad" bindtap="onFilter">不合规 {{badN}}</view>
+      <view class="seg-item {{filter === 'warn' ? 'on' : ''}}" data-f="warn" bindtap="onFilter">待核 {{warnN}}</view>
+      <view class="seg-item {{filter === 'ok' ? 'on' : ''}}" data-f="ok" bindtap="onFilter">合规 {{okN}}</view>
+    </view>
+
+    <view class="vrow" wx:for="{{list}}" wx:key="no">
+      <view class="vno mono">{{item.no}}</view>
+      <view class="vmain">
+        <view class="vval mono">{{item.value}}</view>
+        <view class="vraw mono" wx:if="{{item.diff}}">原文 {{item.input}}</view>
+        <view class="vmsg" wx:if="{{item.msg}}">{{item.msg}}</view>
+        <view class="vhint" wx:if="{{item.hint}}">{{item.hint}}</view>
+      </view>
+      <view class="vtag {{item.st}}">{{item.label}}</view>
+    </view>
+
+    <view class="empty" wx:if="{{!filtered}}">该筛选下没有条目</view>
+    <view class="more-btn" wx:if="{{moreCount}}" bindtap="more">继续显示剩余 {{moreCount}} 条</view>
+
+    <view class="btn-row eq export-row">
+      <button class="secondary-btn" bindtap="exportCsv" data-bad="0">导出全部 CSV</button>
+      <button class="primary-btn {{busy ? 'disabled' : ''}}" bindtap="exportCsv" data-bad="1">只导不合规</button>
+    </view>
+    <view class="btn-row end">
+      <view class="copy-btn" bindtap="copyList" data-bad="1">{{copiedList ? '已复制 ✓' : '复制不合规'}}</view>
+      <view class="copy-btn" bindtap="copyList" data-bad="0">{{copiedList ? '已复制 ✓' : '复制全部'}}</view>
+    </view>
+  </view>
+
+  <view class="card panel">
+    <view class="card-heading"><view class="card-title">判定依据与边界</view></view>
+    <view class="check-item"><view class="check-mark">·</view><view class="check-text">规则：{{rule}}</view></view>
+    <view class="check-item"><view class="check-mark">·</view><view class="check-text">边界：{{scope}}</view></view>
+    <view class="note-box">
+      <view class="note-text">判定只到格式与校验位级，不代表业务真实有效（不查在册、不查在用、不发请求）。导出的 CSV 带「判定」与「不符合规范的原因」两列，Excel/WPS 打开可直接筛选；重复出现的同一号码会标为待核并回指首次行号。</view>
+    </view>
+  </view>
+
+  <view class="tip-line">输入只留在本页（切类别不丢），退出即清空，不会写进本机存储</view>
+</view>

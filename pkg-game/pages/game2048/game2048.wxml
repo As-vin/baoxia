@@ -1,0 +1,68 @@
+<view class="page">
+  <!-- 游玩视图固定单屏：stage 占满剩余屏高并 catchtouchmove，棋盘外也滑不动页面 -->
+  <view wx:if="{{screen === 'play'}}" class="play-stage" catchtouchmove="noop">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">2048</view>
+      <view class="tool-subtitle">在棋盘上上下左右滑动，棋子带着轨迹滑向终点、碰撞合并翻倍，一路凑到 2048。棋盘全满且无路可走才会结束。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card bar">
+    <view class="score-box"><text class="score-label">分数</text><text class="score-num mono">{{score}}</text></view>
+    <view class="score-box best"><text class="score-label">最佳</text><text class="score-num mono">{{best}}</text></view>
+    <view class="rank-btn glass-cap" bindtap="showRank">排行</view>
+  </view>
+
+  <!-- 棋盘：整块捕获滑动手势（catchtouchmove 阻断页面滚动），背景空格 + 绝对定位棋子两层；高度吃满舞台剩余空间 -->
+  <view class="board {{nudge ? 'nudge' : ''}}" style="height: {{boardH}}px;"
+    catchtouchmove="noop" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+    <view wx:for="{{bg}}" wx:key="index" class="bg-cell"
+      style="left: {{item.x}}px; top: {{item.y}}px; width: {{item.w}}px; height: {{item.w}}px;"></view>
+    <view wx:for="{{tiles}}" wx:key="id" class="tile {{item.fx}}"
+      style="left: {{item.x}}px; top: {{item.y}}px; width: {{item.w}}px; height: {{item.w}}px; background: {{item.bg}};">
+      <text class="tile-num {{item.fs}}" style="color: {{item.fg}};">{{item.v}}</text>
+    </view>
+    <!-- 未开局 / 死局后：开始・再来按钮直接放在棋盘中央，不必绕道排行榜 -->
+    <view wx:if="{{!started || dead}}" class="board-cover">
+      <view class="cover-emoji">{{dead ? '💥' : '🎯'}}</view>
+      <button class="primary-btn cover-btn" bindtap="startGame">{{dead ? '再来一局' : '开始游戏'}}</button>
+      <view wx:if="{{dead}}" class="cover-hint" bindtap="showRank">本局已结束 · 点这里看排行榜</view>
+      <view wx:else class="cover-hint">在棋盘上上下左右滑动</view>
+    </view>
+  </view>
+  <view class="tip-line play-tip">只要有空位就还能继续滑：棋子会滑向该方向并补出新数字，全满且无对子才算终局。</view>
+  </view>
+
+  <!-- 排行榜：本机 Top10，逐条上升入场 -->
+  <view wx:else class="panel card rank-card">
+    <view class="card-heading">
+      <view class="card-title">得分排行榜</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="backToPlay">返回棋盘</view></view>
+    </view>
+    <view class="rank-sub">本机 Top10 · 按分数排名</view>
+    <view wx:for="{{ranks}}" wx:key="index" class="rank-row {{item.me ? 'me' : ''}}" style="animation-delay: {{index * 0.06}}s;">
+      <text class="rank-no {{index < 3 ? 'top' : ''}}">{{index + 1}}</text>
+      <text class="rank-score mono">{{item.s}}</text>
+      <text class="rank-date mono">{{item.d}}</text>
+    </view>
+    <view wx:if="{{!ranks.length}}" class="muted center">还没有成绩，先打一局吧</view>
+    <button class="primary-btn btn-wide rank-go" bindtap="startGame">再来一局</button>
+  </view>
+
+  <!-- 终局结算：得分弹窗，关闭后进排行榜；遮罩拦滑动防穿透 -->
+  <view wx:if="{{over}}" class="mask" catchtouchmove="noop">
+    <view class="mask-card">
+      <view class="mask-emoji">💥</view>
+      <view class="mask-title">无路可走</view>
+      <view class="mask-score mono">{{score}}<text class="mask-score-unit">分</text></view>
+      <view wx:if="{{newRecord}}" class="mask-record">新纪录!</view>
+      <view class="mask-sub">最佳 {{best}} 分</view>
+      <view class="btn-row eq">
+        <button class="primary-btn" bindtap="closeOverToRank">查看排行榜</button>
+        <button class="secondary-btn" bindtap="startGame">再来一局</button>
+      </view>
+    </view>
+  </view>
+</view>

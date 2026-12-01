@@ -1,0 +1,78 @@
+<!-- 元素周期表速查：徽章(符号) + 中文名 + 序号/原子质量 + 分类，右下角一键复制。长列表：吸顶搜索 + 回顶 + 防冒泡 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">元素周期表</view>
+      <view class="tool-subtitle">最上方是整套背诵口诀（前 20 号 → 逐周期 1–118 → 镧系/锕系 → 主族同族 → 化合价/活动性/含量/原子量），默认只展开一条、点标题逐条看；下面是 1–118 号元素，可按符号/名称/序号搜索与分类筛选。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}</view>
+  </view>
+
+  <!-- 背诵口诀：固定放在元素列表最上方。默认逐条折叠，只占一行一条的高度，不抢元素列表的位置 -->
+  <view class="panel mn-card">
+    <view class="mn-bar">
+      <view class="mn-title" bindtap="toggleMn">背诵口诀（{{mnemonics.length}} 条）· {{mnOpen ? '点击收起' : '点击展开'}}</view>
+      <text wx:if="{{mnOpen}}" class="mn-copy" catchtap="copyMnemonics">{{copiedMn ? '已复制 ✓' : '复制全部'}}</text>
+    </view>
+    <block wx:if="{{mnOpen}}">
+      <view class="mn-hint"><text class="mn-link" catchtap="toggleAll">{{mnAll ? '全部收起' : '全部展开'}}</text>想背哪条点哪条，口诀全文已给全</view>
+      <view wx:for="{{mnemonics}}" wx:key="idx" class="mn-one">
+        <view wx:if="{{item.gap}}" class="mn-gap">{{item.gap}}</view>
+        <view class="mn-t {{item.open ? 'on' : ''}}" data-idx="{{item.idx}}" bindtap="toggleOne"><text class="mn-caret">{{item.open ? '▾' : '▸'}}</text>{{item.t}}</view>
+        <view wx:if="{{item.open}}" class="mn-d">{{item.d}}</view>
+        <view wx:else class="mn-brief">{{item.brief}}</view>
+      </view>
+    </block>
+  </view>
+
+  <view class="notice panel">
+    <view class="notice-title">使用提示</view>
+    <view class="notice-text">徽章为元素符号，颜色对应分类。104 号之后的超重人工合成元素中文名超出常用字符集，仅显示符号。相对原子质量取 IUPAC 常用值。</view>
+  </view>
+
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input placeholder="搜索符号、中文名或原子序数" value="{{keyword}}" bindinput="onSearchInput" confirm-type="search" />
+      <text wx:if="{{keyword}}" class="clear-search" catchtap="clearSearch">×</text>
+    </view>
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view wx:for="{{categories}}" wx:key="*this" class="category-chip {{activeCategory === item ? 'active' : ''}}" data-category="{{item}}" bindtap="selectCategory">{{item}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="list-heading">
+    <view class="list-title">元素列表</view>
+    <view class="list-count">已渲染 {{cards.length}} / {{matchedCount}} 条</view>
+
+  </view>
+  <!-- 还有未加载的卡片时提示继续下滑 -->
+  <view wx:if="{{cards.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 条）</view>
+
+  <view wx:for="{{cards}}" wx:key="id" class="code-card panel">
+    <view class="code-card-body">
+      <view class="code-badge {{item.tone}}">{{item.badge}}</view>
+      <view class="code-main">
+        <view class="code-heading"><text class="code-name">{{item.title}}</text><text class="code-cat">{{item.cat}}</text></view>
+        <view wx:if="{{item.sub}}" class="code-sub mono">{{item.sub}}</view>
+        <view wx:if="{{item.desc}}" class="code-desc">{{item.desc}}</view>
+      </view>
+    </view>
+    <view class="code-card-footer">
+      <button class="copy-inline-btn" size="mini" data-command="{{item.copy}}" bindtap="copyItem">{{copiedItem === item.copy ? '已复制 ✓' : '拷贝'}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{cards.length === 0}}" class="empty-state panel">
+    <view class="empty-title">没有找到匹配元素</view>
+    <view class="muted">换一个关键词，或切换上方分类标签试试。</view>
+  </view>
+
+  <view class="tip-line">相对原子质量为通用标准值，仅供快速查阅参考。</view>
+
+  <view wx:if="{{showBackToTop}}" class="back-to-top-btn" catchtap="scrollToTop">↑ 顶部</view>
+</view>
+</scroll-view>

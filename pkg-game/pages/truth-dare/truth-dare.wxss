@@ -1,0 +1,38 @@
+/* 真心话大冒险特有样式（公共 .card/.seg/.chip/.btn-row/.copy-btn 见 app.wxss） */
+
+.card-hint.center { text-align: center; margin-top: 8rpx; }
+
+/* 开奖区：固定高度防跳动，落定回弹 */
+.draw-card { padding-bottom: 28rpx; }
+.res-zone { min-height: 260rpx; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22rpx; padding: 20rpx 0; }
+.kind-badge { display: flex; align-items: center; gap: 12rpx; font-size: 24rpx; font-weight: 800; padding: 8rpx 22rpx; border-radius: 999rpx; color: #FFFFFF; }
+.kind-badge.truth { background: #2E5478; }
+.kind-badge.dare { background: #B4453A; }
+.kind-badge.settle { animation: pop .34s cubic-bezier(.34,1.56,.64,1); }
+.scale-tag { font-size: 18rpx; opacity: 0.9; background: rgba(255, 255, 255, 0.22); border-radius: 999rpx; padding: 2rpx 12rpx; }
+
+.res-text { font-size: 40rpx; font-weight: 800; line-height: 1.5; text-align: center; color: #1C2130; max-width: 92%; }
+.res-text.settle { animation: pop .34s cubic-bezier(.34,1.56,.64,1); }
+.res-text.idle { font-size: 28rpx; font-weight: 500; color: #98A0AE; }
+@keyframes pop { 0% { transform: scale(0.9); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+
+.btn-row.end { margin-top: 20rpx; }
+
+/* 题库浏览：定高内滚 */
+.bank-scroll { height: 620rpx; margin-top: 12rpx; }
+.bank-item { display: flex; align-items: flex-start; gap: 14rpx; padding: 16rpx 0; border-top: 1rpx solid #EEF0F4; }
+.bank-item:first-child { border-top: 0; }
+.bank-scale { flex-shrink: 0; font-size: 18rpx; padding: 4rpx 12rpx; border-radius: 8rpx; margin-top: 4rpx; }
+.s1 { background: #EAF1F7; color: #2E5478; }
+.s2 { background: #FBF0D9; color: #8C6B1F; }
+.s3 { background: #FBE7E4; color: #B4453A; }
+.s4 { background: #FBEAF2; color: #C2416B; }
+.bank-text { flex: 1; font-size: 25rpx; color: #2A3040; line-height: 1.6; }
+
+/* 私密模式开关行 + 私密 chip */
+.priv-row { display: flex; align-items: center; justify-content: space-between; margin-top: 18rpx; padding: 14rpx 20rpx; background: #F8F5F7; border-radius: 14rpx; }
+.priv-left { display: flex; flex-direction: column; gap: 4rpx; }
+.priv-title { font-size: 25rpx; font-weight: 700; color: #4A3B45; }
+.priv-sub { font-size: 19rpx; color: #A08F9A; }
+.chip.priv { color: #C2416B; }
+.chip.priv.on { background: #C2416B; color: #FFFFFF; border-color: #C2416B; }

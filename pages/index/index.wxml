@@ -1,0 +1,201 @@
+<view class="page {{dragging ? 'is-dragging' : ''}}">
+  <!-- 顶部区（背景层）：常驻、不被移除；透明度由 headerOpacity 行内驱动，随抽屉上滑逐渐变透明、回显逐清晰。 -->
+  <view id="header" class="header-layer" style="opacity: {{headerOpacity}};">
+    <view class="brand-row">
+      <view>
+        <view class="brand-title">藏宝侠 <text class="brand-dot">·</text> 宝盒</view>
+        <view class="brand-subtitle">把常用小工具，收录进藏宝匣</view>
+      </view>
+      <!-- 品牌头像（/assets/brand-logo.jpg）：点下去仍开打赏弹窗 -->
+      <image class="brand-mark" src="/assets/brand-logo.jpg" mode="aspectFill" bindtap="openReward"></image>
+    </view>
+
+    <view class="search-box">
+      <text class="search-symbol">⌕</text>
+      <input placeholder="搜索工具名称或关键词" value="{{keyword}}" bindinput="onSearchInput" confirm-type="search" />
+      <text wx:if="{{keyword}}" class="clear-search" catchtap="clearSearch">×</text>
+    </view>
+
+    <!-- 首页卡片：点击上下翻转（容器整体 rotateX，仅单层参与动画更流畅），背面为联系作者入口。
+         heroSway：未翻转过的新用户，卡片定时上下轻翻一次（与点下去的翻转同轴同方向），用动感告知“这张卡可以翻”。 -->
+    <view class="hero-flip {{heroFlipped ? 'is-flipped' : ''}} {{heroSway ? 'is-swaying' : ''}}" bindtap="toggleHeroFlip">
+      <view class="hero-inner">
+      <view class="hero-face hero">
+        <view class="hero-kicker">YOUR DAILY TOOLBOX</view>
+        <view class="hero-title">轻装上阵，效率随行。</view>
+        <view class="hero-desc">常用工具集中收纳，简单、快速、数据不上传。</view>
+        <view class="hero-foot">
+          <text>{{tools.length}} 个已启用工具</text>
+          <text class="hero-line"></text>
+          <text>{{favoriteTools.length}} 个已收藏</text>
+        </view>
+        <!-- 翻转提示：只在从未翻转过时展示，翻过一次即永久不再出现 -->
+        <view wx:if="{{!heroTapped}}" class="hero-hint">轻点翻转 ›</view>
+      </view>
+      <view class="hero-face hero-back">
+        <view class="hero-back-title">遇到问题？联系作者</view>
+        <view class="hero-back-desc">使用过程中有操作不便，或未找到想要的工具，欢迎反馈。</view>
+        <view class="hero-back-mail">QQ邮箱：1225574300@qq.com</view>
+        <view class="hero-back-btns">
+          <view class="hero-mail-btn" catchtap="copyMail">{{copiedMail ? '✓ 已复制' : '✉ 复制邮箱'}}</view>
+          <view class="hero-mail-btn ghost">翻转回去 ›</view>
+        </view>
+      </view>
+      </view>
+    </view>
+
+    <view class="section-heading">
+      <view class="section-title">工具分类</view>
+      <view class="section-action" bindtap="toggleFavoritesView">{{showFavorites ? '查看全部工具' : '我的收藏'}} ›</view>
+    </view>
+
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view wx:for="{{categories}}" wx:key="id"
+          class="category-chip anim-card-in {{activeCategory === item.id && !showFavorites ? 'active' : ''}}"
+          style="animation-delay: {{index * 0.03}}s;"
+          data-id="{{item.id}}" bindtap="selectCategory">{{item.name}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 工具抽屉层（前景层，不透明，它是真正运动的抽屉）：底边固定贴视口底，top 由 JS 驱动。
+       折叠 top=顶部区底部，展开 top=0；拖动时随手指 1:1 上下移动，抬手根据位移过中点吸附。
+       catchtouchmove 绑定拖动处理：既阻止纵向拖动冒泡引发页面原生滚动，又驱动抽屉实时跟随。
+       卡片区上下滑动手势在本层监听（上拖展开、列表到顶后下拖折叠）。 -->
+  <view class="tools-sheet {{layoutReady ? 'is-fixed' : 'is-flow'}}"
+        style="top: {{sheetTop}}px;"
+        catchtouchmove="onSheetTouchMove"
+        bind:touchstart="onSheetTouchStart" bind:touchend="onSheetTouchEnd" bind:touchcancel="onSheetTouchCancel">
+    <!-- 全部工具标题行：折叠按钮 + 数量，作为抽屉顶栏，展开后随抽屉固定在视口顶部。 -->
+    <view id="tool-heading" class="section-heading tool-heading">
+      <view class="section-title">{{showFavorites ? '我的收藏' : (activeCategory === 'all' ? '全部工具' : categories[activeCategoryIndex].name || '工具列表')}}</view>
+      <view class="heading-tools">
+        <view class="expand-toggle glass-cap" catchtap="toggleToolsExpand">{{toolsExpanded ? '收起 ⌃' : '展开 ⌄'}}</view>
+        <view class="result-count glass-cap">{{showFavorites ? favoriteTools.length : visibleTools.length}} 项</view>
+      </view>
+    </view>
+
+    <!-- 内容区：统一放在纵向 scroll-view 内，避免任何状态下底部内容被截断无法到达。
+         scroll-y 由 listScrollY 控制（与 toolsExpanded 解耦）：折叠态若内部可纵向滚动，会与抽屉跟手拖动争抢同一手势
+         （出现“第一遍内部卡片上滑、第二遍整个区域上滑”的交替），故折叠时禁用内部纵向滚动，上拖手势只用于展开抽屉；
+         但收起后短暂保持开启，供归位复核继续生效（见 index.js _resetTopForCollapse/_verifyTopZero）。
+         scroll-with-animation 由 scrollAnim 控制：折叠归位瞬间临时关动画，保证跳回顶部在切态前瞬时完成。
+         展开网格与折叠翻页两套布局常驻共存，靠 is-active/is-idle 交叉淡入淡出，不再 wx:if 硬重建。 -->
+    <scroll-view class="tools-scroll" scroll-y="{{listScrollY}}" enhanced show-scrollbar="{{false}}"
+      scroll-top="{{scrollTopValue}}" scroll-with-animation="{{scrollAnim}}" bindscroll="onListScroll">
+      <view class="tools-stage">
+        <!-- 展开态：完整网格长列表，上下滑动浏览全部工具。 -->
+        <view class="tool-grid {{toolsExpanded ? 'is-active' : 'is-idle'}}">
+          <view wx:for="{{showFavorites ? favoriteTools : visibleTools}}" wx:key="id" class="tool-card panel anim-card-in" style="animation-delay: {{index < 12 ? index * 0.04 : 0}}s;">
+            <view class="tool-open" data-id="{{item.id}}" bindtap="openTool">
+              <tool-icon icon-key="{{item.iconKey}}" />
+              <view class="tool-name">{{item.name}}</view>
+              <view class="tool-desc">{{item.description}}</view>
+            </view>
+            <view class="pin-toggle {{item.isPinned ? 'selected' : ''}}" data-id="{{item.id}}" catchtap="togglePin">📌</view>
+            <view class="favorite-toggle {{item.isFavorite ? 'selected' : ''}}" data-id="{{item.id}}" catchtap="toggleFavorite">{{item.isFavorite ? '♥' : '♡'}}</view>
+          </view>
+        </view>
+        <!-- 折叠态：左右翻页，每页 4 个（2×2），从右向左滑动切换到下一页。 -->
+        <view class="tools-pager {{toolsExpanded ? 'is-idle' : 'is-active'}}">
+          <swiper wx:if="{{toolPages.length}}" class="tool-swiper" current="{{currentPage}}"
+            bindchange="onSwiperChange" duration="300" circular="{{false}}">
+            <swiper-item wx:for="{{toolPages}}" wx:for-item="page" wx:key="index">
+              <view class="tool-grid">
+                <view wx:for="{{page}}" wx:for-item="tool" wx:key="id" class="tool-card panel anim-card-in" style="animation-delay: {{index * 0.05}}s;">
+                  <view class="tool-open" data-id="{{tool.id}}" bindtap="openTool">
+                    <tool-icon icon-key="{{tool.iconKey}}" />
+                    <view class="tool-name">{{tool.name}}</view>
+                    <view class="tool-desc">{{tool.description}}</view>
+                  </view>
+                  <view class="pin-toggle {{tool.isPinned ? 'selected' : ''}}" data-id="{{tool.id}}" catchtap="togglePin">📌</view>
+                  <view class="favorite-toggle {{tool.isFavorite ? 'selected' : ''}}" data-id="{{tool.id}}" catchtap="toggleFavorite">{{tool.isFavorite ? '♥' : '♡'}}</view>
+                </view>
+              </view>
+            </swiper-item>
+          </swiper>
+          <view wx:if="{{toolPages.length > 1}}" class="pager-dots {{dotsActive ? 'is-pressing' : ''}}"
+            bindtouchstart="onDotsTouchStart" catchtouchmove="onDotsTouchMove" bindtouchend="onDotsTouchEnd" bindtouchcancel="onDotsTouchEnd">
+            <view wx:for="{{toolPages}}" wx:key="index" class="pager-dot {{currentPage === index ? 'active' : ''}}" data-index="{{index}}" catchtap="gotoPage"></view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 空状态 -->
+      <view wx:if="{{showFavorites && favoriteTools.length === 0}}" class="empty-state panel">
+        <view class="empty-icon">♡</view>
+        <view class="empty-title">还没有收藏工具</view>
+        <view class="muted">点击工具卡片上的心形图标即可收藏</view>
+      </view>
+      <view wx:if="{{!showFavorites && visibleTools.length === 0}}" class="empty-state panel">
+        <view class="empty-icon">⌕</view>
+        <view class="empty-title">没有找到相关工具</view>
+        <view class="muted">试试其他关键词或切换分类</view>
+      </view>
+
+      <!-- 列表终点：展开态滑到最底时的收尾行（加高 + 安全区留白，最后一行不至于顶到屏底） -->
+      <view wx:if="{{toolsExpanded}}" class="list-end">已经到底啦 ~</view>
+    </scroll-view>
+
+    <view wx:if="{{toolsExpanded && showBackTop}}" class="back-top glass-cap" catchtap="backToTop">↑ 顶部</view>
+
+    <!-- 展开态底部搜索：静止态是贴底居中的玻璃胶囊（宽屏体，有关键词时 × 靠胶囊最右侧）；
+         点击弹键盘，整层上浮距离 = 实时键盘高度（不再依赖一次性焦点状态，反复点输入框都一致）。
+         常用搜索 + 结果列表 + 输入条在同一块不透明底板上，底板自己把底色一直铺到键盘上沿，
+         键盘与输入条之间不再有空缝，也不会把背后的卡片漏出来；
+         点空白、点输入框内 ×、空白区下滑、选中结果——四个入口都直接关闭输入框并回到全部工具列表。 -->
+    <view wx:if="{{toolsExpanded && !searchOpen}}" class="search-trigger glass-cap" catchtap="openSearch">
+      <text class="sb-ico">⌕</text>
+      <text class="search-trigger-kw {{keyword ? 'has-kw' : ''}}">{{keyword || '搜索工具'}}</text>
+      <text wx:if="{{keyword}}" class="search-trigger-x" catchtap="closeSearch">×</text>
+    </view>
+    <view wx:if="{{toolsExpanded && searchOpen}}" class="search-shell">
+      <!-- 空白区：占满剩余高度，自上而下逐渐压暗背后列表，点任意处即关闭输入层（结果项/词条用 catchtap 已隔离） -->
+      <view class="search-mask" catchtap="closeSearch" bindtouchstart="onFsTouchStart" bindtouchend="onFsTouchEnd"></view>
+      <!-- 底板：键盘高度行内驱动「自己的下内边距」，不透明底色一直铺到键盘上沿（挂在透明外壳上会留缝透卡） -->
+      <view class="search-panel" style="padding-bottom: {{kbHeight ? kbHeight + 12 : 12}}px;">
+        <view class="search-grabber"></view>
+        <view wx:if="{{!keyword}}" class="search-hot">
+          <view class="search-hot-title">常用搜索</view>
+          <view class="search-hot-row">
+            <view wx:for="{{suggestions}}" wx:key="*this" class="search-hot-chip anim-card-in" style="animation-delay: {{index * 0.04}}s;" data-kw="{{item}}" catchtap="onSuggestTap">{{item}}</view>
+          </view>
+        </view>
+        <view wx:if="{{keyword && searchResults.length}}" class="sr-count">找到 {{searchResults.length}} 个工具，点一个直接进</view>
+        <scroll-view wx:if="{{keyword && searchResults.length}}" class="search-results" scroll-y enhanced show-scrollbar="{{false}}" bindscroll="onResultsScroll">
+          <view wx:for="{{searchResults}}" wx:key="id" class="sr-item" data-id="{{item.id}}" catchtap="fsOpenTool">
+            <tool-icon icon-key="{{item.iconKey}}" size="{{68}}" />
+            <view class="sr-main">
+              <view class="sr-name">{{item.name}}</view>
+              <view class="sr-desc">{{item.description}}</view>
+            </view>
+            <text class="sr-arrow">›</text>
+          </view>
+        </scroll-view>
+        <view wx:if="{{keyword && !searchResults.length}}" class="search-none">没有匹配「{{keyword}}」的工具，换个词试试</view>
+        <view class="search-bar">
+          <view class="sb-field">
+            <text class="sb-ico">⌕</text>
+            <input class="sb-input" placeholder="搜索工具名称或关键词" placeholder-class="sb-ph" value="{{keyword}}"
+              focus="{{searchFocus}}" adjust-position="{{false}}" confirm-hold="{{true}}"
+              confirm-type="search" bindinput="onSearchInput" bindconfirm="fsConfirmFirst"
+              bindfocus="onSearchFocus" bindblur="onSearchBlur" bindkeyboardheightchange="onInputKeyboard" />
+            <view wx:if="{{keyword}}" class="sb-clear" catchtap="closeSearch">×</view>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 打赏弹窗：点头部品牌头像唤起，二维码支持长按识别 -->
+  <view wx:if="{{rewardOpen}}" class="reward-mask" catchtap="closeReward" catchtouchmove="noop">
+    <view class="reward-dialog" catchtap="noop">
+      <view class="reward-title">请作者喝杯咖啡 ☕</view>
+      <view class="reward-sub">觉得好用？扫二维码转账打赏，欢迎反馈建议。</view>
+      <image class="reward-img" src="/assets/qr-reward.jpg" mode="widthFix" show-menu-by-longpress="{{true}}"></image>
+      <view class="reward-hint">长按识别二维码，或截图后在微信中扫码</view>
+      <view class="reward-close" catchtap="closeReward">关闭</view>
+    </view>
+  </view>
+</view>

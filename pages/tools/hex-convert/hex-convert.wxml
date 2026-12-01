@@ -1,0 +1,63 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">进制转换</view>
+      <view class="tool-subtitle">2/8/10/16 进制任意互转，支持超大整数与按字节展示。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 换算双向图放在输入上方：先看清楚这个数会变成什么，再往下输入 -->
+  <view wx:if="{{result}}" class="panel card anim-result">
+    <view class="card-heading"><view class="card-title">换算关系</view></view>
+    <view class="flow">
+      <view class="flow-src">
+        <view class="flow-base">{{srcName}}</view>
+        <view class="flow-val mono">{{input}}</view>
+      </view>
+      <view class="flow-arrow"><view class="arrow-shaft"></view><view class="arrow-head"></view></view>
+      <view class="flow-dst">
+        <view class="flow-pill" wx:for="{{powers}}" wx:key="b" style="animation-delay:{{index * 70}}ms"><text class="fp-base">{{item.b}}</text><text class="fp-txt">{{item.p}}</text></view>
+      </view>
+    </view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">输入进制</view></view>
+    <view class="chip-row">
+      <view wx:for="{{bases}}" wx:key="id" class="chip {{base === item.id ? 'on' : ''}}" data-base="{{item.id}}" bindtap="setBase">{{item.name}}</view>
+    </view>
+    <input class="ipt mono" value="{{input}}" bindinput="onInput" placeholder="输入数值" />
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+    <view class="btn-row end-row">
+      <view class="copy-btn" bindtap="loadExample">载入示例</view>
+      <view class="copy-btn" bindtap="clearAll">清空</view>
+    </view>
+  </view>
+
+  <view wx:if="{{result}}" class="panel card anim-result">
+    <view class="card-heading"><view class="card-title">转换结果</view></view>
+    <view class="res-row {{base === '2' ? 'is-src' : ''}}">
+      <view class="res-main"><text class="res-label">二进制 BIN</text><view class="res-val mono">{{result.bin}}</view></view>
+      <view class="copy-btn" data-text="{{result.bin}}" bindtap="copyField">{{copiedField === result.bin ? '已复制 ✓' : '复制'}}</view>
+    </view>
+    <view class="res-row {{base === '8' ? 'is-src' : ''}}">
+      <view class="res-main"><text class="res-label">八进制 OCT</text><view class="res-val mono">{{result.oct}}</view></view>
+      <view class="copy-btn" data-text="{{result.oct}}" bindtap="copyField">{{copiedField === result.oct ? '已复制 ✓' : '复制'}}</view>
+    </view>
+    <view class="res-row {{base === '10' ? 'is-src' : ''}}">
+      <view class="res-main"><text class="res-label">十进制 DEC</text><view class="res-val mono">{{result.dec}}</view></view>
+      <view class="copy-btn" data-text="{{result.dec}}" bindtap="copyField">{{copiedField === result.dec ? '已复制 ✓' : '复制'}}</view>
+    </view>
+    <view class="res-row {{base === '16' ? 'is-src' : ''}}">
+      <view class="res-main"><text class="res-label">十六进制 HEX</text><view class="res-val mono">{{result.hex}}</view></view>
+      <view class="copy-btn" data-text="{{result.hex}}" bindtap="copyField">{{copiedField === result.hex ? '已复制 ✓' : '复制'}}</view>
+    </view>
+    <view class="res-row">
+      <view class="res-main"><text class="res-label">按字节</text><view class="res-val mono">{{result.bytes}}</view></view>
+      <view class="copy-btn" data-text="{{result.bytes}}" bindtap="copyField">{{copiedField === result.bytes ? '已复制 ✓' : '复制'}}</view>
+    </view>
+  </view>
+
+  <view class="tip-line">转换均在本机完成，数值不会上传。</view>
+</view>

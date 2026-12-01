@@ -1,0 +1,75 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">提示词库</view>
+      <view class="tool-subtitle">按场景整理的结构化 AI 提示词模板，点开可分节查看、替换【占位】后一键复制定制版。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <input class="ipt" placeholder="搜索标题或内容…" value="{{keyword}}" bindinput="onSearch" />
+    <view class="chip-row">
+      <view wx:for="{{cats}}" wx:key="*this" class="chip {{cat === item ? 'on' : ''}}" data-cat="{{item}}" bindtap="pickCat">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="panel card list-card">
+    <view class="card-heading"><view class="card-title">共 {{list.length}} 条</view></view>
+    <view wx:for="{{list}}" wx:key="index" class="pm">
+      <view class="pm-head" data-i="{{index}}" bindtap="toggleOpen">
+        <view class="pm-tag">{{item.cat}}</view>
+        <view class="pm-title">{{item.title}}</view>
+        <view class="pm-arrow">{{item.open ? '▲' : '▼'}}</view>
+      </view>
+
+      <view wx:if="{{item.open}}" class="pm-body">
+        <!-- 结构化四节 -->
+        <view wx:if="{{item.role}}" class="sec">
+          <view class="sec-label">角色</view>
+          <view class="sec-text">你是一位{{item.role}}。</view>
+        </view>
+        <view class="sec">
+          <view class="sec-label">任务</view>
+          <view class="sec-text">{{item.task}}</view>
+        </view>
+        <view wx:if="{{item.req.length}}" class="sec">
+          <view class="sec-label">要求</view>
+          <view class="sec-text">
+            <view wx:for="{{item.req}}" wx:for-item="r" wx:key="*this" class="req-li">· {{r}}</view>
+          </view>
+        </view>
+        <view wx:if="{{item.example}}" class="sec">
+          <view class="sec-label">示例</view>
+          <view class="sec-text muted-text">{{item.example}}</view>
+        </view>
+
+        <!-- 全文预览：占位可点填 -->
+        <view class="sec">
+          <view class="sec-label">全文预览<text class="sec-hint">（点橙色占位可替换）</text></view>
+          <view class="preview">
+            <block wx:for="{{item.parts}}" wx:for-item="seg" wx:key="index">
+              <text wx:if="{{seg.t === 'text'}}">{{seg.v}}</text>
+              <text wx:else class="ph {{seg.done ? 'ph-done' : ''}}" data-i="{{index}}" data-key="{{seg.key}}" catchtap="tapPh">{{seg.v}}</text>
+            </block>
+          </view>
+        </view>
+
+        <!-- 行内输入框 -->
+        <view wx:if="{{editIdx === index && editKey}}" class="edit-row">
+          <text class="edit-tag">【{{editKey}}】=</text>
+          <input class="edit-ipt" focus placeholder="输入替换内容" value="{{editVal}}" bindinput="onEditInput" bindconfirm="onEditConfirm" confirm-type="done" />
+          <text class="edit-act" catchtap="commitFill">确定</text>
+          <text class="edit-act ghost" catchtap="cancelEdit">取消</text>
+        </view>
+
+        <view class="btn-row end">
+          <view class="copy-btn {{copiedIdx === index ? 'copied' : ''}}" data-i="{{index}}" catchtap="copyOne">{{copiedIdx === index ? '已复制 ✓' : '复制'}}</view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{!list.length}}" class="muted center">没有匹配的提示词</view>
+  </view>
+
+  <view class="tip-line">模板为通用起点，请按你的模型与场景微调；橙色【】是可替换的占位，填好后复制即为定制版。</view>
+</view>

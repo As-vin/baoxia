@@ -1,0 +1,93 @@
+<!-- 配色美学（分包 pkg-color）：88 组现成配色按 11 种风格分类浏览，可搜索、收藏、整组复制 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">配色美学</view>
+      <view class="tool-subtitle">{{totalCount}} 组配色、{{categories.length - 2}} 种风格分类。点色块复制单个色，整组可复制 HEX / CSS 变量 / JSON；底色、文字色与对比度由本机计算，达到 4.5:1 才标「正文可用」。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input placeholder="搜风格、场景或色号，如 莫兰迪、婚礼、#C83C39" value="{{keyword}}" bindinput="onSearchInput" confirm-type="search" />
+      <text wx:if="{{keyword}}" class="clear-search" catchtap="clearSearch">×</text>
+    </view>
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view wx:for="{{categories}}" wx:key="name" class="category-chip {{activeCat === item.name ? 'active' : ''}} {{keyword ? 'dim' : ''}}"
+              data-name="{{item.name}}" bindtap="selectCat">{{item.name}} {{item.n}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 灵感一组：点「换一组」随机抽一组置顶展示，不想翻列表时直接看这里 -->
+  <view wx:if="{{inspire}}" class="panel inspire-card" style="background:{{inspire.bg}}">
+    <view class="ins-head">
+      <text class="ins-name" style="color:{{inspire.fg}}">{{inspire.name}}</text>
+      <text class="ins-tag" style="color:{{inspire.fg}}">{{inspire.cat}} · {{inspire.ratio}}:1</text>
+    </view>
+    <view class="ins-scene" style="color:{{inspire.fg}}">{{inspire.scene}}</view>
+    <view class="ins-strip">
+      <view wx:for="{{inspire.cells}}" wx:for-item="c" wx:key="hex" class="ins-cell" style="background:{{c.hex}};color:{{c.ink}}" data-hex="{{c.hex}}" bindtap="copyOne">{{c.hex}}</view>
+    </view>
+    <view class="ins-acts">
+      <view class="tag-btn" data-id="{{inspire.id}}" data-kind="hex" bindtap="copyGroup">复制整组</view>
+      <view class="tag-btn" bindtap="surprise">换一组 ›</view>
+      <view class="tag-btn" bindtap="closeInspire">×</view>
+    </view>
+  </view>
+
+  <view class="list-heading">
+    <view class="list-title">{{keyword ? '搜索结果' : activeCat}}</view>
+    <view class="heading-tools">
+      <view class="list-count">共 {{matchedCount}} 组 · 已显示 {{shown.length}} 组</view>
+      <view class="tag-btn" bindtap="surprise">灵感一组</view>
+    </view>
+  </view>
+  <view wx:if="{{shown.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 组）</view>
+
+  <view wx:for="{{shown}}" wx:key="id" class="panel pal-card">
+    <view class="pal-head">
+      <view class="pal-name">{{item.name}}</view>
+      <view class="pal-cat">{{item.cat}}</view>
+    </view>
+    <view class="pal-scene">{{item.scene}} · 底色 {{item.bg}} / 文字 {{item.fg}}，对比 {{item.ratio}}:1（{{item.grade}}）</view>
+
+    <!-- 色带：每格自带可读的 HEX 文字（深色格用白字、浅色格用黑字），点一格复制该色 -->
+    <view class="pal-strip">
+      <view wx:for="{{item.cells}}" wx:for-item="c" wx:key="hex" class="pal-cell"
+            style="background:{{c.hex}};color:{{c.ink}}" data-hex="{{c.hex}}" bindtap="copyOne">
+        <text class="pal-hex">{{c.hex}}</text>
+      </view>
+    </view>
+
+    <!-- 上屏效果预览：底色 + 文字色 + 主色按钮，一眼看出能不能直接用 -->
+    <view class="pal-demo" style="background:{{item.bg}}">
+      <view class="demo-title" style="color:{{item.fg}}">{{item.name}}</view>
+      <view class="demo-body" style="color:{{item.fg}}">正文示例 · 标题、正文与按钮各取一组里的一色</view>
+      <view class="demo-btn" style="background:{{item.main}};color:{{item.mainInk}}">立即查看</view>
+      <view class="demo-line" style="background:{{item.main}}"></view>
+    </view>
+
+    <view class="pal-acts">
+      <view class="tag-btn" data-id="{{item.id}}" data-kind="hex" bindtap="copyGroup">复制整组</view>
+      <view class="tag-btn" data-id="{{item.id}}" data-kind="css" bindtap="copyGroup">CSS 变量</view>
+      <view class="tag-btn" data-id="{{item.id}}" data-kind="json" bindtap="copyGroup">JSON</view>
+      <view class="tag-btn {{item.faved ? 'on' : ''}}" data-id="{{item.id}}" bindtap="toggleFav">{{item.faved ? '♥ 已收藏' : '♡ 收藏'}}</view>
+      <view class="tag-btn" data-hex="{{item.main}}" bindtap="goColor">去取色</view>
+    </view>
+  </view>
+
+  <view wx:if="{{shown.length === 0}}" class="empty-state panel">
+    <view class="empty-title">{{activeCat === '收藏' ? '还没有收藏的配色' : '没有找到匹配配色'}}</view>
+    <view class="muted">{{activeCat === '收藏' ? '点卡片右下角「♡ 收藏」把喜欢的组存进来，下次直接看这一栏。' : '换一个关键词，或试试上面的风格分类；也可以搜色号，如 #242A3C。'}}</view>
+  </view>
+
+  <view class="tip-line">配色按风格整理，对比度按 WCAG 相对亮度本机计算，仅作起步参考。</view>
+
+  <view wx:if="{{showBackToTop}}" class="back-to-top-btn" catchtap="scrollToTop">↑ 顶部</view>
+</view>
+</scroll-view>

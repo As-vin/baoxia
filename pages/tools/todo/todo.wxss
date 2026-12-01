@@ -1,0 +1,40 @@
+/* 待办提醒工具特有样式（公共基础见 app.wxss：.page/.card/.seg/.ipt/.picker-val/.primary-btn 等） */
+
+/* ====== 新增区：截止日期 + 添加按钮同一行 ====== */
+.due-row { display: flex; align-items: stretch; gap: 14rpx; }
+.due-picker { flex: 1; min-width: 0; }
+.due-val { margin-bottom: 0; color: #9AA1B1; }
+.due-val.has { color: #1C2130; }
+.due-clear { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 60rpx; color: #9AA1B1; font-size: 40rpx; }
+.add-btn { flex-shrink: 0; width: 168rpx; height: 76rpx; line-height: 76rpx; font-size: 26rpx; padding: 0; margin: 0; }
+
+/* ====== 待办 / 已办 列表项 ====== */
+.todo-item { display: flex; align-items: flex-start; gap: 18rpx; padding: 22rpx 22rpx; margin-bottom: 14rpx; border: 1rpx solid #E7EAEF; border-left-width: 8rpx; }
+.todo-item.st-overdue { border-left-color: #B4453A; }
+.todo-item.st-today { border-left-color: #A8762C; }
+.todo-item.st-soon { border-left-color: #2E5478; }
+.todo-item.st-future { border-left-color: #CBD2E0; }
+.todo-item.st-nodue { border-left-color: #CBD2E0; }
+.todo-item.is-done { border-left-color: #38755A; opacity: 0.72; }
+
+.todo-check { flex-shrink: 0; width: 44rpx; height: 44rpx; margin-top: 2rpx; border-radius: 50%; border: 3rpx solid #C4CAD8; display: flex; align-items: center; justify-content: center; color: #FFFFFF; font-size: 26rpx; }
+.todo-check.checked { background: #38755A; border-color: #38755A; }
+
+.todo-body { flex: 1; min-width: 0; }
+.todo-text { font-size: 28rpx; color: #23273A; line-height: 1.45; word-break: break-all; }
+.todo-text.strike { color: #9AA1B1; text-decoration: line-through; }
+.todo-due { font-size: 21rpx; margin-top: 8rpx; }
+.todo-due.st-overdue { color: #B4453A; }
+.todo-due.st-today { color: #A8762C; }
+.todo-due.st-soon { color: #2E5478; }
+.todo-due.st-future { color: #7B8497; }
+
+.todo-del { flex-shrink: 0; align-self: center; font-size: 22rpx; color: #9AA1B1; padding: 8rpx 10rpx; }
+.todo-del:active { color: #B4453A; }
+
+/* ====== 清空已办 ====== */
+.clear-done { text-align: center; color: #B4453A; font-size: 24rpx; padding: 20rpx 0 6rpx; }
+
+/* ====== 空状态 ====== */
+.empty-state { text-align: center; padding: 48rpx 20rpx; }
+.empty-title { font-size: 27rpx; font-weight: 700; margin-bottom: 12rpx; }

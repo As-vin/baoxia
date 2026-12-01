@@ -1,0 +1,89 @@
+<!-- 旅行对话手册：一级选场景 → 二级选分支，口诀卡随场景更换；有关键词时跨全部场景搜索 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">旅行对话手册</view>
+      <view class="tool-subtitle">出国常用的 {{totalCount}} 句英语会话，按 8 个真实场景、42 个环节分组，每句配中文意思、中文谐音和应答提示；输入关键词则跨场景搜索。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}</view>
+  </view>
+
+  <!-- 一级：场景 -->
+  <view class="subject-grid two">
+    <view wx:for="{{subjectTabs}}" wx:key="name" class="subject-cell {{activeSubject === item.name ? 'active' : ''}}"
+          data-subject="{{item.name}}" bindtap="selectSubject">
+      <view class="subject-name">{{item.name}}</view>
+      <view class="subject-n">{{item.n}} 句</view>
+    </view>
+  </view>
+
+  <!-- 该场景的开口口诀：先记规律，再查句子 -->
+  <view wx:if="{{mnemonics.length}}" class="panel mn-card">
+    <view class="mn-title">{{activeSubject}} · 开口口诀</view>
+    <view wx:for="{{mnemonics}}" wx:key="t" class="mn-item">
+      <view class="mn-t">{{item.t}}</view>
+      <view class="mn-d">{{item.d}}</view>
+    </view>
+  </view>
+
+  <view class="notice panel">
+    <view class="notice-title">谐音怎么用</view>
+    <view class="notice-text">「谐音」是中文标注的近似读音，适合零基础临时救急，照着念对方能听懂；轻重音与连读仍有差距，重要场合请配合翻译软件确认。</view>
+  </view>
+
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input placeholder="搜英文、中文或场景，如退税、发烧、换房" value="{{keyword}}" bindinput="onSearchInput" confirm-type="search" />
+      <text wx:if="{{keyword}}" class="clear-search" catchtap="clearSearch">×</text>
+    </view>
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view wx:for="{{categories}}" wx:key="name" class="category-chip {{activeCategory === item.name ? 'active' : ''}} {{searchAll ? 'dim' : ''}}"
+              data-category="{{item.name}}" bindtap="selectCategory">{{item.name}} {{item.n}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="list-heading">
+    <view class="list-title">{{searchAll ? '跨场景搜索结果' : activeSubject + ' · ' + activeCategory}}</view>
+    <view class="list-count">已渲染 {{cards.length}} / {{matchedCount}} 句</view>
+  </view>
+  <!-- 还有未加载的卡片时提示继续下滑 -->
+  <view wx:if="{{cards.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 句）</view>
+
+  <view wx:for="{{cards}}" wx:key="id" class="code-card panel">
+    <view class="code-card-body">
+      <view class="code-badge {{item.tone}}">{{item.badge}}</view>
+      <view class="code-main">
+        <view class="code-heading">
+          <text class="code-name">{{item.title}}</text>
+          <text class="code-cat">{{item.subject}} · {{item.cat}}</text>
+        </view>
+        <view wx:if="{{item.sub}}" class="code-sub">{{item.sub}}</view>
+        <view wx:if="{{item.desc}}" class="homophone">
+          <text class="homo-label">谐音</text>
+          <text class="homo-text">{{item.desc}}</text>
+        </view>
+        <view wx:if="{{item.note}}" class="code-note">
+          <text class="note-label">提示</text>
+          <text class="note-text">{{item.note}}</text>
+        </view>
+      </view>
+    </view>
+    <view class="code-card-footer">
+      <button class="copy-inline-btn" size="mini" data-command="{{item.copy}}" bindtap="copyItem">{{copiedItem === item.copy ? '已复制 ✓' : '拷贝'}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{cards.length === 0}}" class="empty-state panel">
+    <view class="empty-title">没有找到匹配句子</view>
+    <view class="muted">换一个关键词，或切换上方场景与分支试试。</view>
+  </view>
+
+  <view class="tip-line">谐音仅作近似参考，重要场合请结合标准发音或翻译软件确认。</view>
+
+  <view wx:if="{{showBackToTop}}" class="back-to-top-btn" catchtap="scrollToTop">↑ 顶部</view>
+</view>
+</scroll-view>

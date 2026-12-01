@@ -1,0 +1,134 @@
+/* 谁是卧底工具页样式：复用全局 .page/.panel/.primary-btn 令牌，此处只放本游戏特有的布局与配色。 */
+
+/* ---------- 头部（与其他工具页保持一致的结构与节奏） ---------- */
+.tool-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18rpx; margin: 8rpx 0 28rpx; }
+.tool-title { font-size: 38rpx; font-weight: 800; }
+.tool-subtitle { color: #7B8497; font-size: 22rpx; line-height: 1.5; margin-top: 10rpx; }
+.favorite-btn { flex-shrink: 0; padding: 13rpx 18rpx; border-radius: 999rpx; background: #FFFFFF; color: #6F7890; border: 1rpx solid #E7EAF2; font-size: 22rpx; }
+.favorite-btn.favorited { background: #F6EEF0; color: #B4485C; border-color: #F0DFE5; }
+
+/* ---------- 通用卡片 ---------- */
+.card { padding: 28rpx 24rpx; margin-bottom: 22rpx; overflow: hidden; }
+.card-heading { display: flex; justify-content: space-between; align-items: center; gap: 12rpx; margin-bottom: 18rpx; flex-wrap: nowrap; }
+.card-title { font-size: 27rpx; font-weight: 750; flex-shrink: 0; }
+.card-hint { color: #9AA1B1; font-size: 20rpx; flex-shrink: 0; }
+
+/* ---------- 首页：模式切换标签 ---------- */
+.mode-tabs { display: flex; background: #FFFFFF; border-radius: 999rpx; padding: 6rpx; margin-bottom: 22rpx; }
+.mode-tab { flex: 1; text-align: center; line-height: 68rpx; font-size: 26rpx; color: #7B8497; border-radius: 999rpx; transition: color .2s, background .2s; }
+.mode-tab.active { background: #242A3C; color: #FFFFFF; font-weight: 700; }
+
+/* ---------- 数字步进器（人数 / 卧底数） ---------- */
+.field { display: flex; align-items: center; justify-content: space-between; margin: 22rpx 0; }
+.field-col { flex-direction: column; align-items: stretch; }
+.field-label { font-size: 26rpx; color: #1C2130; font-weight: 600; }
+.stepper { display: flex; align-items: center; gap: 22rpx; }
+.step-btn { width: 60rpx; height: 60rpx; line-height: 56rpx; text-align: center; border-radius: 50%; background: #EFF1F6; color: #2E5478; font-size: 36rpx; }
+.step-btn:active { background: #DfE3FF; }
+.step-value { min-width: 56rpx; text-align: center; font-size: 34rpx; font-weight: 800; color: #2E5478; }
+.field-hint { color: #9AA1B1; font-size: 20rpx; line-height: 1.5; margin: 6rpx 0 18rpx; }
+.code-input { margin-top: 14rpx; height: 96rpx; background: #F8F9FC; border: 1rpx solid #EAEDF4; border-radius: 14rpx; padding: 0 24rpx; font-size: 40rpx; letter-spacing: 8rpx; text-align: center; font-family: monospace; }
+
+/* ---------- 主按钮与文字按钮 ---------- */
+.primary-btn.solid { width: 100%; margin-top: 8rpx; }
+.secondary-btn.solid { width: 100%; margin-top: 16rpx; }
+.ghost-btn { text-align: center; color: #7B8497; font-size: 22rpx; line-height: 72rpx; margin-top: 8rpx; }
+.ghost-btn:active { color: #2E5478; }
+
+/* ---------- 首页规则说明 ---------- */
+.rule-note { background: #F3F1FE; border-radius: 24rpx; padding: 24rpx; }
+.rule-title { font-size: 25rpx; font-weight: 750; color: #55496E; margin-bottom: 12rpx; }
+.rule-item { font-size: 22rpx; color: #5B5470; line-height: 1.7; }
+
+/* ---------- 房间页：房间码卡片 ---------- */
+.code-card { text-align: center; }
+.code-label { color: #7B8497; font-size: 22rpx; }
+.code-big { font-family: monospace; font-size: 72rpx; font-weight: 800; letter-spacing: 12rpx; color: #2E5478; margin: 10rpx 0 6rpx; }
+.code-meta { color: #555D73; font-size: 22rpx; }
+.fingerprint { color: #9AA1B1; font-size: 20rpx; margin-top: 10rpx; }
+.fingerprint.inline { margin-top: 0; }
+.code-actions { display: flex; justify-content: center; gap: 20rpx; margin-top: 24rpx; }
+.chip-btn { display: inline-block; background: #EFF1F6; color: #2E5478; border-radius: 999rpx; padding: 0 30rpx; line-height: 64rpx; font-size: 24rpx; }
+.chip-btn:active { background: #DCE0E8; }
+/* 分享按钮沿用胶囊外观，需收敛原生 button 的默认满宽 */
+.share-btn { border: 0; margin: 0; }
+
+/* ---------- 房间页：核对提示 ---------- */
+.verify-tip { margin-top: 20rpx; font-size: 20rpx; color: #B7791F; background: #FFF8E6; border-radius: 12rpx; padding: 12rpx 16rpx; line-height: 1.5; }
+
+/* ---------- 我的昵称 + 座位网格 ---------- */
+.name-row { display: flex; align-items: center; gap: 16rpx; margin-bottom: 8rpx; }
+.name-input { flex: 1; height: 76rpx; background: #F8F9FC; border: 1rpx solid #EAEDF4; border-radius: 14rpx; padding: 0 20rpx; font-size: 26rpx; }
+.seat-grid { display: flex; flex-wrap: wrap; gap: 16rpx; margin: 14rpx 0 6rpx; }
+.seat-cell { position: relative; width: calc((100% - 32rpx) / 3); background: #F2F3F8; border: 2rpx solid transparent; border-radius: 16rpx; padding: 16rpx 10rpx; text-align: center; overflow: hidden; }
+.seat-cell.occupied { background: #EFF1F6; }
+.seat-cell.mine { border-color: #242A3C; background: #E7EAFE; }
+.seat-no { font-size: 22rpx; color: #9AA1B1; font-weight: 700; }
+.seat-cell.mine .seat-no { color: #2E5478; }
+.seat-name { font-size: 24rpx; color: #1C2130; margin-top: 6rpx; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.seat-cell:not(.occupied) .seat-name { color: #B6BAC7; }
+.seat-me { position: absolute; top: 0; right: 0; background: #242A3C; color: #FFFFFF; font-size: 18rpx; line-height: 30rpx; padding: 0 10rpx; border-radius: 0 14rpx 0 14rpx; }
+
+/* ---------- 发牌页：暗牌卡片 ---------- */
+.deal-progress { text-align: center; color: #7B8497; font-size: 22rpx; margin-bottom: 14rpx; }
+.viewer-name { text-align: center; font-size: 32rpx; font-weight: 800; color: #1C2130; margin-bottom: 22rpx; }
+.secret-card { min-height: 460rpx; border-radius: 24rpx; background: #1B202E; color: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14rpx; padding: 40rpx; }
+.secret-card.open { background: #FFFFFF; color: #1C2130; border: 2rpx solid #E7EAEF; }
+.secret-hint { font-size: 34rpx; font-weight: 700; }
+.secret-hint-sub { font-size: 22rpx; color: #AAB2C8; }
+.secret-role { font-size: 26rpx; font-weight: 700; padding: 8rpx 26rpx; border-radius: 999rpx; }
+.role-common { color: #2F6B54; background: #DFF7EF; }
+.role-spy { color: #B4485C; background: #FFE9EF; }
+.role-blank { color: #8C6D2B; background: #FEF0DA; }
+.secret-word { font-size: 64rpx; font-weight: 800; }
+.secret-tip { font-size: 20rpx; color: #9AA1B1; }
+
+/* ---------- 揭示页：词对与身份对照 ---------- */
+.result-word-card { padding: 32rpx 24rpx; }
+.word-pair { display: flex; align-items: center; justify-content: center; gap: 24rpx; }
+.word-box { flex: 1; text-align: center; background: #F8F9FC; border-radius: 18rpx; padding: 22rpx 12rpx; }
+.word-tag { font-size: 22rpx; font-weight: 700; margin-bottom: 10rpx; }
+.word-tag.common { color: #2F6B54; }
+.word-tag.spy { color: #B4485C; }
+.word-text { font-size: 40rpx; font-weight: 800; color: #1C2130; }
+.word-vs { color: #B6BAC7; font-size: 24rpx; font-weight: 700; flex-shrink: 0; }
+.blank-note { text-align: center; color: #8C6D2B; font-size: 22rpx; margin-top: 18rpx; }
+.role-row { display: flex; align-items: center; gap: 16rpx; padding: 18rpx 6rpx; border-bottom: 1rpx solid #F0F1F6; }
+.role-row:last-child { border-bottom: 0; }
+.row-seat { width: 44rpx; height: 44rpx; line-height: 44rpx; text-align: center; border-radius: 50%; background: #F2F3F8; color: #7B8497; font-size: 22rpx; flex-shrink: 0; }
+.row-name { flex: 1; font-size: 26rpx; color: #1C2130; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row-role { font-size: 22rpx; font-weight: 700; padding: 4rpx 16rpx; border-radius: 999rpx; flex-shrink: 0; }
+.row-role.common { color: #2F6B54; background: #DFF7EF; }
+.row-role.spy { color: #B4485C; background: #FFE9EF; }
+.row-role.blank { color: #8C6D2B; background: #FEF0DA; }
+.row-word { width: 150rpx; text-align: right; font-size: 26rpx; color: #555D73; flex-shrink: 0; }
+
+/* ---------- 模式选择页 ---------- */
+.mode-choose { display: flex; flex-direction: column; gap: 22rpx; margin: 8rpx 0 10rpx; }
+.mode-choice { background: #FFFFFF; border-radius: 24rpx; padding: 30rpx 28rpx; border: 2rpx solid #EAE7FB; }
+.mode-choice:active { border-color: #55496E; }
+.mc-title { font-size: 34rpx; font-weight: 800; color: #1C2130; }
+.mc-desc { font-size: 23rpx; color: #7B8497; line-height: 1.6; margin: 12rpx 0 16rpx; }
+.mc-tag { display: inline-block; font-size: 22rpx; font-weight: 700; padding: 6rpx 20rpx; border-radius: 999rpx; }
+.mc-tag.spy { color: #B4485C; background: #FFE9EF; }
+.mc-tag.blank { color: #8C6D2B; background: #FEF0DA; }
+
+/* ---------- 首页模式提示条 ---------- */
+.mode-bar { display: flex; align-items: center; justify-content: space-between; margin: 4rpx 0 20rpx; }
+.mode-now { font-size: 28rpx; color: #43485C; font-weight: 600; }
+.mode-strong.spy { color: #B4485C; font-weight: 800; }
+.mode-strong.blank { color: #8C6D2B; font-weight: 800; }
+.mode-change-btn { font-size: 26rpx; font-weight: 700; color: #2E5478; background: #EFF1F6; border: 2rpx solid #C9CDFE; padding: 12rpx 26rpx; border-radius: 999rpx; }
+.mode-change-btn:active { background: #DDE0FF; }
+
+/* ---------- 长按揭示按钮（3 秒进度） ---------- */
+.hold-btn { position: relative; overflow: hidden; width: 100%; height: 76rpx; line-height: 76rpx; font-size: 26rpx; margin-top: 16rpx; border-radius: 14rpx; background: #EFF1F6; text-align: center; }
+.hold-fill { position: absolute; left: 0; top: 0; height: 100%; width: 0; background: #242A3C; opacity: .3; }
+.hold-fill.running { width: 100%; transition: width 3s linear; }
+.hold-label { position: relative; font-size: 26rpx; color: #2E5478; font-weight: 700; }
+
+/* ---------- 揭示页：白鹅模式单展示词 ---------- */
+.word-single { text-align: center; }
+.word-single .word-text { margin: 12rpx 0; }
+
+.tip-line { color: #9AA1B1; text-align: center; font-size: 20rpx; padding: 10rpx 0 30rpx; }

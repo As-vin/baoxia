@@ -1,0 +1,31 @@
+/* 在线网页访问：本页特有样式，通用样式复用 app.wxss */
+.page { padding-bottom: 24rpx; }
+
+.url-row { display: flex; align-items: center; gap: 16rpx; }
+.url-ipt { flex: 1; min-width: 0; margin-bottom: 0; }
+/* 访问按钮：沿用全局按钮尺度（76rpx 高），只用 padding 控制宽度，不叠加纵向 padding 避免变高 */
+.go-btn { flex-shrink: 0; padding: 0 32rpx; }
+.go-btn.disabled { opacity: 0.45; }
+
+/* 卡片标题右侧的轻操作：粘贴 / 清空 */
+.mini-act { font-size: 20rpx; color: #2E5478; background: #EFF1F5; border-radius: 999rpx; padding: 8rpx 20rpx; line-height: 1.5; }
+.mini-act:active { opacity: 0.8; }
+
+/* 历史记录：主域名为识别主体，完整网址降为辅助行 */
+.his-item { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; border-top: 1rpx solid #EEF0F4; padding: 22rpx 0; }
+.his-main { flex: 1; min-width: 0; }
+.his-host { font-size: 25rpx; font-weight: 600; color: #1C2130; }
+.his-url { margin-top: 4rpx; font-size: 20rpx; color: #98A0AE; }
+.his-act { flex-shrink: 0; font-size: 20rpx; color: #2E5478; background: #EFF1F5; border-radius: 999rpx; padding: 8rpx 20rpx; line-height: 1.5; }
+.ellip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.empty-panel { padding: 40rpx 24rpx; text-align: center; }
+.empty-text { font-size: 22rpx; color: #98A0AE; line-height: 1.6; }
+
+/* 暂不可用说明：中性底 + 左侧琥珀细条，只标注一次，不在输入卡里重复规则文案 */
+.notice { padding: 22rpx 24rpx; margin-bottom: 18rpx; border-radius: 20rpx; }
+.warn-card { display: flex; align-items: flex-end; justify-content: space-between; gap: 16rpx; border: 1rpx solid #E2E7EE; border-left: 6rpx solid #8C6B1F; background: #EFF1F5; }
+.wc-title { color: #242A3C; font-size: 25rpx; font-weight: 750; margin-bottom: 6rpx; }
+.wc-text { color: #57606F; font-size: 21rpx; line-height: 1.6; }
+.wc-alt { flex-shrink: 0; font-size: 20rpx; color: #2E5478; background: #FFFFFF; border: 1rpx solid #DCE3EC; border-radius: 999rpx; padding: 10rpx 18rpx; line-height: 1.5; }
+.wc-alt:active { opacity: 0.8; }

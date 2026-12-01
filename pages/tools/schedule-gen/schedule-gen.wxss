@@ -1,0 +1,27 @@
+/* 流程时间表生成：条目表格布局（公共 .card / .chip / .btn-row 见 app.wxss） */
+.row-head { display: flex; gap: 12rpx; padding: 0 0 8rpx; color: #9AA1B1; font-size: 20rpx; }
+/* 写入日历进行中：头部动作钮置灰不可点 */
+.copy-btn.busy { opacity: .45; }
+/* 清空全部：危险操作弱化色，与主按钮区分 */
+.danger-btn { color: #B4453A !important; border-color: #FBD5D5 !important; background: #FEF2F2 !important; }
+.row-item { display: flex; align-items: center; gap: 12rpx; margin-bottom: 12rpx; }
+.col-time { width: 140rpx; flex-shrink: 0; background: #F8F9FC; border: 1rpx solid #EAEDF4; border-radius: 12rpx; padding: 14rpx 16rpx; font-size: 26rpx; min-height: 68rpx; text-align: center; }
+/* 时间 picker：没选之前显示占位词，选完居中对齐，与同行 input 等高 */
+.col-time.picker { display: flex; align-items: center; justify-content: center; line-height: 1.3; }
+.col-time.picker.empty { color: #AAB1BF; font-size: 23rpx; }
+.col-text { flex: 1; min-width: 0; background: #F8F9FC; border: 1rpx solid #EAEDF4; border-radius: 12rpx; padding: 14rpx 16rpx; font-size: 26rpx; min-height: 68rpx; }
+.col-op { width: 72rpx; flex-shrink: 0; text-align: right; font-size: 20rpx; color: #6F7890; }
+.col-op.del { color: #B4453A; }
+.row-head .col-time, .row-head .col-text { background: transparent; border: 0; padding: 0; min-height: 0; text-align: left; }
+
+/* 时段强度分布：整点行 + 细轨道柱 + 单字强度词 */
+.hr-row { display: flex; align-items: center; gap: 12rpx; padding: 7rpx 0; }
+.hr-name { flex-shrink: 0; width: 96rpx; font-size: 22rpx; color: #57606F; }
+.hr-bar { flex: 1; min-width: 0; height: 14rpx; border-radius: 8rpx; background: #EEF0F4; overflow: hidden; }
+.hr-fill { height: 100%; border-radius: 8rpx; background: #5C87AE; }
+.hr-fill.hi { background: #2E5478; }
+.hr-fill.zero { background: #D9DDE5; }
+.hr-n { flex-shrink: 0; width: 84rpx; text-align: right; font-size: 22rpx; color: #57606F; }
+.hr-level { flex-shrink: 0; width: 40rpx; text-align: center; font-size: 21rpx; color: #98A0AE; }
+.hr-level.hot { color: #2E5478; font-weight: 700; }
+.hr-level.none { color: #C0C6D2; }

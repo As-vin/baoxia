@@ -1,0 +1,98 @@
+<!-- 笑话大全：分类页签 + 卡片/列表双视图 + 我的笑话（写一条/编辑/导入/删除），全程本地 -->
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">笑话大全</view>
+      <view class="tool-subtitle">80 条精选笑话按分类浏览，可搜索全量列表、收藏复制与转发；也能自己写、从微信聊天 txt 导入，全部存在本机。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <scroll-view scroll-x class="chip-scroll" enhanced show-scrollbar="{{false}}">
+    <view class="chip-row">
+      <view class="chip {{cat === item.id ? 'on' : ''}}" wx:for="{{chips}}" wx:key="id" data-cat="{{item.id}}" bindtap="setCat">{{item.name}}<text class="chip-n">{{item.n}}</text></view>
+    </view>
+  </scroll-view>
+
+  <!-- 常驻操作条：不依赖 chip 选中态，随时可切视图/写一条/进我的笑话 -->
+  <view class="view-bar">
+    <view class="vb-btn" bindtap="switchView">{{view === 'card' ? '☰ 查阅全部' : '▤ 卡片浏览'}}</view>
+    <view class="vb-btn" bindtap="openAdd">✎ 写一条</view>
+    <view class="vb-btn" data-cat="mine" bindtap="setCat">📁 我的笑话（{{mineList.length}}）</view>
+  </view>
+
+  <!-- 列表视图：搜索 + 分批渲染，页面本身往下滑，触底自动补一批 -->
+  <block wx:if="{{view === 'list'}}">
+    <view class="panel card">
+      <view class="search-box">
+        <text class="search-symbol">⌕</text>
+        <input placeholder="搜索笑话内容" value="{{keyword}}" bindinput="onKey" confirm-type="search" />
+        <text wx:if="{{keyword}}" class="clear-search" catchtap="clearKey">×</text>
+      </view>
+      <view class="list-count" wx:if="{{listTotal}}">共 {{listTotal}} 条，已显示 {{listShown.length}} 条</view>
+    </view>
+    <view class="panel card list-panel">
+      <view wx:if="{{!listShown.length}}" class="empty muted">没有匹配的笑话</view>
+      <view wx:for="{{listShown}}" wx:key="id" class="j-item" data-id="{{item.id}}" bindtap="openListItem">
+        <view class="j-item-tag {{item.mine ? 'mine' : ''}}">{{item.catName}}</view>
+        <view class="j-item-text">{{item.text}}</view>
+      </view>
+      <view wx:if="{{listShown.length < listTotal}}" class="list-more">继续下滑加载更多</view>
+      <view wx:elif="{{listTotal}}" class="list-end">已经到底啦～</view>
+    </view>
+  </block>
+
+  <!-- 浏览卡片（全部/分类/收藏） -->
+  <block wx:elif="{{cur}}">
+    <view class="panel card joke-card" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+      <view class="card-heading">
+        <view class="card-title">{{cur.catName}}</view>
+        <view class="card-hint muted">{{pos}} / {{total}}</view>
+      </view>
+      <view class="joke-text {{flip}}" user-select>{{cur.text}}</view>
+      <view class="swipe-hint">‹ 左滑看下一条，右滑回上一条 ›</view>
+      <view class="card-foot">
+        <view class="foot-btns">
+          <view class="nav-btn" bindtap="prev">‹ 上一条</view>
+          <view class="nav-btn" bindtap="random">随机</view>
+          <view class="nav-btn" bindtap="next">下一条 ›</view>
+        </view>
+        <view class="heading-tools">
+          <view class="copy-btn" bindtap="copyCur">{{copied ? '已复制 ✓' : '复制'}}</view>
+          <button class="copy-btn share-btn" open-type="share">转发</button>
+          <view class="copy-btn faved-btn {{curFaved ? 'on' : ''}}" bindtap="toggleFav">{{curFaved ? '♥' : '♡'}}</view>
+        </view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 我的笑话面板 -->
+  <block wx:elif="{{cat === 'mine'}}">
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">我的笑话（{{mineList.length}} 条）</view></view>
+      <view class="btn-row">
+        <view class="primary-btn half-btn" bindtap="openAdd">＋ 写一条</view>
+        <view class="copy-btn import-btn" bindtap="importTxt">从微信聊天导入 .txt</view>
+      </view>
+      <view class="desc">txt 文件按「空行」或「每行一条」切分笑话；导入与手写内容都保存在本机缓存。</view>
+
+      <view wx:if="{{!mineList.length}}" class="empty muted">还没有自定义笑话，写一条或从聊天导入吧。</view>
+      <view wx:for="{{mineList}}" wx:key="id" class="mine-item">
+        <view class="mine-text">{{item.text}}</view>
+        <view class="mine-edit" data-id="{{item.id}}" bindtap="editMine">编辑</view>
+        <view class="mine-del" data-id="{{item.id}}" bindtap="removeMine">删除</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 添加/编辑弹层：页级常驻，任意视图与分类下都可呼出 -->
+  <view wx:if="{{showAdd}}" class="mask" bindtap="closeAdd"></view>
+  <view wx:if="{{showAdd}}" class="panel card add-pop">
+    <view class="card-heading"><view class="card-title">{{editId ? '编辑笑话' : '新建笑话'}}</view><view class="card-hint" bindtap="closeAdd">收起</view></view>
+    <textarea class="ipt area" value="{{addText}}" bindinput="onAddInput" placeholder="输入笑话内容（5～500 字）" maxlength="500" auto-height />
+    <view class="primary-btn save-btn" bindtap="saveAdd">{{editId ? '保存修改' : '保存'}}</view>
+  </view>
+
+  <view wx:if="{{errorMsg}}" class="err">{{errorMsg}}</view>
+  <view class="tip-line">内置笑话纯本机查库，收藏与自定义内容存于本地缓存，卸载小程序会清除。自建条目点进去可直接编辑，内置条目支持收藏、复制与转发。</view>
+</view>

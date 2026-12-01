@@ -1,0 +1,19 @@
+/* 计算器聚合入口：分组卡片列表，样式与首页工具卡一致的圆角白卡语言 */
+.group-title { font-size: 26rpx; font-weight: 700; color: #44506A; margin: 28rpx 4rpx 12rpx; }
+.group-title:first-of-type { margin-top: 0; }
+
+.hub-item {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+  padding: 24rpx 26rpx;
+  margin-bottom: 16rpx;
+}
+.hub-item:active { background: #F2F4FA; }
+
+.hub-text { flex: 1; min-width: 0; }
+.hub-name { font-size: 28rpx; font-weight: 700; color: #1C2130; }
+.hub-desc { font-size: 22rpx; color: #7B8497; margin-top: 6rpx; line-height: 1.4; }
+.hub-arrow { font-size: 40rpx; color: #B9C0D0; flex-shrink: 0; }
+
+.tip-line { font-size: 20rpx; color: #9AA1B1; text-align: center; margin: 24rpx 0 8rpx; }

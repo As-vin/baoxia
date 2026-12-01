@@ -1,0 +1,134 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">时间戳转换</view>
+      <view class="tool-subtitle">秒/毫秒双向换算，实时时间戳与时间加减。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 实时当前时间戳：秒/毫秒并列，点击「填入」快捷写入转换框 -->
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">当前时间戳</view><view class="card-hint">每秒自动刷新</view></view>
+    <view class="now-row">
+      <view class="now-item"><text class="now-val">{{nowSec}}</text><text class="now-label">秒 (s)</text></view>
+      <view class="now-item"><text class="now-val">{{nowMs}}</text><text class="now-label">毫秒 (ms)</text></view>
+    </view>
+    <view class="now-text">{{nowText}}</view>
+    <view class="chip-row">
+      <view class="chip" bindtap="useNow">填入当前(按单位)</view>
+      <view class="chip" data-content="{{nowSec}}" bindtap="copy">{{copiedNow ? '已复制 ✓' : '复制秒'}}</view>
+      <view class="chip" data-content="{{nowMs}}" bindtap="copy">{{copiedNow ? '已复制 ✓' : '复制毫秒'}}</view>
+    </view>
+  </view>
+
+  <!-- 时间戳 → 日期 -->
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">时间戳 → 日期</view></view>
+    <view class="seg">
+      <view class="seg-item {{tsUnit === 's' ? 'on' : ''}}" data-unit="s" bindtap="setUnit">秒</view>
+      <view class="seg-item {{tsUnit === 'ms' ? 'on' : ''}}" data-unit="ms" bindtap="setUnit">毫秒</view>
+    </view>
+    <!-- 用默认文本键盘而非 type="number"：纯数字键盘无法长按粘贴，文本键盘支持粘贴后由 JS 过滤非数字 -->
+    <input class="ipt mono" value="{{tsInput}}" bindinput="onTsInput" confirm-type="done" bindconfirm="convertTs" placeholder="输入或粘贴时间戳数字..." />
+    <button class="primary-btn btn-wide" bindtap="convertTs">转换</button>
+    <view wx:if="{{tsResult}}" class="result-box">
+      <view class="result-line"><text class="result-key">本地</text><text class="result-val">{{tsResult}}</text></view>
+      <view class="result-line"><text class="result-key">UTC</text><text class="result-val">{{tsResultUtc}}</text></view>
+      <view class="heading-tools"><view class="copy-btn" data-content="{{tsResult}}" bindtap="copy">{{copiedField === tsResult ? '已复制 ✓' : '复制'}}</view></view>
+    </view>
+  </view>
+
+  <!-- 日期 → 时间戳：拆成 date + time 两个原生 picker（微信 picker 无 datetime 模式） -->
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">日期 → 时间戳</view><view class="card-hint" bindtap="useNowDate">用当前时间</view></view>
+    <view class="pick-pair">
+      <picker class="pick-half" mode="date" value="{{dateDay}}" bindchange="onDateChange">
+        <view class="picker-val">{{dateDay || '选择日期'}}</view>
+      </picker>
+      <picker class="pick-half" mode="time" value="{{dateTime}}" bindchange="onTimeChange">
+        <view class="picker-val">{{dateTime || '选择时间'}}</view>
+      </picker>
+    </view>
+    <view class="chip-row">
+      <view class="chip" data-q="d0" bindtap="quickDate">今天 00:00</view>
+      <view class="chip" data-q="d23" bindtap="quickDate">今天 23:59</view>
+      <view class="chip" data-q="m0" bindtap="quickDate">本月初</view>
+      <view class="chip" data-q="n0" bindtap="quickDate">下月初</view>
+    </view>
+    <view wx:if="{{tsFromMs}}" class="result-box">
+      <view class="result-line"><text class="result-key">秒</text><text class="result-val">{{tsFromSec}}</text></view>
+      <view class="result-line"><text class="result-key">毫秒</text><text class="result-val">{{tsFromMs}}</text></view>
+      <view class="heading-tools">
+        <view class="copy-btn" data-content="{{tsFromSec}}" bindtap="copy">{{copiedField === tsFromSec ? '已复制 ✓' : '复制秒'}}</view>
+        <view class="copy-btn" data-content="{{tsFromMs}}" bindtap="copy">{{copiedField === tsFromMs ? '已复制 ✓' : '复制毫秒'}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 时间加减 -->
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">时间加减</view></view>
+    <view class="card-hint block">先选基准日期时间，再设置要“加/减”的数量与单位，算完可直接带入上方日期转换。</view>
+    <view class="field-label">基准日期时间</view>
+    <view class="pick-pair">
+      <picker class="pick-half" mode="date" value="{{baseDay}}" bindchange="onBaseDayChange">
+        <view class="picker-val">{{baseDay || '选择日期'}}</view>
+      </picker>
+      <picker class="pick-half" mode="time" value="{{baseTime}}" bindchange="onBaseTimeChange">
+        <view class="picker-val">{{baseTime || '选择时间'}}</view>
+      </picker>
+    </view>
+    <view class="offset-box">
+      <view class="field-label accent">偏移量（例：加 1 天）</view>
+      <view class="offset-line">
+        <view class="seg seg-dir">
+          <view class="seg-item {{offsetDir === 'add' ? 'on' : ''}}" data-dir="add" bindtap="setOffsetDir">加</view>
+          <view class="seg-item {{offsetDir === 'sub' ? 'on' : ''}}" data-dir="sub" bindtap="setOffsetDir">减</view>
+        </view>
+        <input class="ipt mono offset-num" type="number" value="{{offsetNum}}" bindinput="onOffsetInput" placeholder="数量" />
+        <view class="seg seg-unit">
+          <view class="seg-item {{offsetUnit === 'hour' ? 'on' : ''}}" data-unit="hour" bindtap="setOffsetUnit">时</view>
+          <view class="seg-item {{offsetUnit === 'day' ? 'on' : ''}}" data-unit="day" bindtap="setOffsetUnit">天</view>
+          <view class="seg-item {{offsetUnit === 'week' ? 'on' : ''}}" data-unit="week" bindtap="setOffsetUnit">周</view>
+          <view class="seg-item {{offsetUnit === 'month' ? 'on' : ''}}" data-unit="month" bindtap="setOffsetUnit">月</view>
+          <view class="seg-item {{offsetUnit === 'year' ? 'on' : ''}}" data-unit="year" bindtap="setOffsetUnit">年</view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{offsetResult}}" class="result-box">
+      <view class="result-line"><text class="result-val">{{offsetResult}}</text></view>
+      <view class="heading-tools">
+        <view class="copy-btn" data-content="{{offsetResult}}" bindtap="copy">{{copiedField === offsetResult ? '已复制 ✓' : '复制'}}</view>
+        <view class="copy-btn" bindtap="useOffsetResult">带入日期转换</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 批量转换 -->
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">批量转换</view>
+      <view class="heading-tools">
+        <view class="copy-btn {{batchLines.length ? '' : 'disabled'}}" bindtap="copyBatch">{{copiedBatch ? '已复制 ✓' : '复制全部'}}</view>
+        <view class="copy-btn {{batchLines.length ? '' : 'disabled'}}" bindtap="clearBatch">清空</view>
+      </view>
+    </view>
+    <view class="card-hint">单位跟随上方「时间戳→日期」的秒/毫秒选择，每行一个时间戳。</view>
+    <textarea class="ipt mono area" value="{{batchInput}}" bindinput="onBatchInput" placeholder="每行输入一个时间戳..." maxlength="-1" />
+    <button class="secondary-btn btn-wide" bindtap="convertBatch">批量转换</button>
+    <view wx:if="{{batchLines.length}}" class="batch-list">
+      <view wx:for="{{batchLines}}" wx:key="index" class="batch-line"><text class="mono">{{item.src}}</text><text class="batch-arrow">→</text><text>{{item.out}}</text></view>
+    </view>
+  </view>
+
+  <!-- 最近转换记录 -->
+  <view wx:if="{{history.length}}" class="panel card">
+    <view class="card-heading"><view class="card-title">最近转换</view><view class="card-hint" bindtap="clearHistory">清除</view></view>
+    <view class="hist-list">
+      <view wx:for="{{history}}" wx:key="index" class="hist-item" data-index="{{index}}" bindtap="useHistory">{{item}}</view>
+    </view>
+  </view>
+
+  <view class="tip-line">所有换算均在本机完成，内容不会上传到服务器。</view>
+</view>

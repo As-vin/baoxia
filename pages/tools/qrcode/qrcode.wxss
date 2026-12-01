@@ -1,0 +1,14 @@
+/* 二维码生成工具特有样式（公共基础见 app.wxss） */
+.btn-row .copy-btn { align-self: center; }
+/* 示例文案跟着码制走，得先把当前示例念给用户看（长串换行不裁字） */
+.eg-hint { font-size: 22rpx; color: #8A90A0; word-break: break-all; margin-top: 4rpx; }
+
+.swatch-row { display: flex; flex-wrap: wrap; gap: 14rpx; margin-bottom: 4rpx; }
+.swatch { width: 56rpx; height: 56rpx; border-radius: 12rpx; border: 2rpx solid #EAEDF4; }
+.swatch.on { border-color: #242A3C; box-shadow: 0 0 0 3rpx rgba(46, 84, 120, 0.2); }
+.bg-sw { background-image: linear-gradient(45deg, #EEE 25%, transparent 25%, transparent 75%, #EEE 75%), linear-gradient(45deg, #EEE 25%, transparent 25%, transparent 75%, #EEE 75%); background-size: 20rpx 20rpx; background-position: 0 0, 10rpx 10rpx; }
+
+/* 画布展示盒：固定方形，内部位图分辨率由 JS 按尺寸预设设置 */
+.canvas-wrap { display: flex; justify-content: center; align-items: center; background: #F8F9FC; border-radius: 16rpx; padding: 24rpx; margin-bottom: 20rpx; overflow: hidden; }
+.qr-canvas { width: 400rpx; height: 400rpx; }
+.save-btn { margin-top: 14rpx; }

@@ -1,0 +1,131 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">ASCII 码表</view>
+      <view class="tool-subtitle">整串文字与码值双向互转，0–127 全表分类过滤，控制字符带中文含义。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 整串互转：真实使用场景是「这段文字转成一串码值」，而不是单查一个字符 -->
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">文本 ↔ 码值</view>
+      <view wx:if="{{conv}}" class="heading-tools"><view class="copy-btn" bindtap="copyTable">{{copiedTable ? '已复制 ✓' : '复制对照表'}}</view></view>
+    </view>
+    <view class="seg">
+      <view class="seg-item {{convMode === 't2c' ? 'on' : ''}}" data-mode="t2c" bindtap="setConvMode">文字 → 码值</view>
+      <view class="seg-item {{convMode === 'c2t' ? 'on' : ''}}" data-mode="c2t" bindtap="setConvMode">码值 → 文字</view>
+    </view>
+
+    <block wx:if="{{convMode === 't2c'}}">
+      <!-- 结果锁定在固定高度区里内滚：逐字对照每输一个字就多一行，不锁高度就会把下面的输入框一路往下推（页面跟着自动滚，看着就是“跳”） -->
+      <scroll-view class="res-zone" scroll-y enhanced show-scrollbar="{{false}}">
+        <view wx:if="{{conv}}" class="result-box pre">
+          <view class="fmt-row"><text class="fmt-tag mono">DEC</text><text class="fmt-val mono">{{conv.dec}}</text><view class="copy-btn" data-val="{{conv.dec}}" bindtap="copyVal">{{copiedField == conv.dec ? '已复制 ✓' : '复制'}}</view></view>
+          <view class="fmt-row"><text class="fmt-tag mono">HEX</text><text class="fmt-val mono">{{conv.hex}}</text><view class="copy-btn" data-val="{{conv.hex}}" bindtap="copyVal">{{copiedField == conv.hex ? '已复制 ✓' : '复制'}}</view></view>
+          <view class="fmt-row"><text class="fmt-tag mono">转义</text><text class="fmt-val mono">{{conv.esc}}</text><view class="copy-btn" data-val="{{conv.esc}}" bindtap="copyVal">{{copiedField == conv.esc ? '已复制 ✓' : '复制'}}</view></view>
+          <view class="fmt-row"><text class="fmt-tag mono">百分号</text><text class="fmt-val mono">{{conv.url}}</text><view class="copy-btn" data-val="{{conv.url}}" bindtap="copyVal">{{copiedField == conv.url ? '已复制 ✓' : '复制'}}</view></view>
+          <view class="tbl-head mono"><text class="tc-a">字</text><text class="tc-b">DEC</text><text class="tc-c">HEX</text><text class="tc-d">UTF-8 字节</text></view>
+          <view wx:for="{{conv.list}}" wx:key="index" class="tbl-row {{item.ascii ? '' : 'out'}}" data-code="{{item.cp}}" bindtap="useAsQuery">
+            <text class="tc-a mono">{{item.ch}}</text>
+            <text class="tc-b mono">{{item.dec}}</text>
+            <text class="tc-c mono">{{item.hex}}</text>
+            <text class="tc-d mono">{{item.bytes}}</text>
+          </view>
+          <view wx:if="{{conv.total > conv.list.length}}" class="tbl-more">逐字对照只显示前 {{conv.list.length}} 个（共 {{conv.total}} 个），完整序列用上面的复制。</view>
+          <view wx:if="{{conv.note}}" class="note-box"><view class="note-text">{{conv.note}}</view></view>
+        </view>
+        <view wx:else class="res-empty">在下方输入文字，这里实时给出 DEC / HEX / 转义 / URL 四种写法和逐字对照，不用滚回去看。</view>
+      </scroll-view>
+      <textarea class="ipt area end" value="{{text}}" bindinput="onText" placeholder="输入任意文字，边输边拆成码值（中文与 emoji 按 Unicode 码点给出）" auto-height maxlength="-1" />
+    </block>
+
+    <block wx:else>
+      <scroll-view class="res-zone short" scroll-y enhanced show-scrollbar="{{false}}">
+        <view wx:if="{{decoded}}" class="result-box pre">
+          <view class="fmt-row"><text class="fmt-tag mono">还原</text><text class="fmt-val">{{decoded}}</text><view class="copy-btn" data-val="{{decoded}}" bindtap="copyVal">{{copiedField == decoded ? '已复制 ✓' : '复制'}}</view></view>
+          <view wx:if="{{decodedNote}}" class="note-box"><view class="note-text">{{decodedNote}}</view></view>
+        </view>
+        <view wx:else class="res-empty">粘贴码值序列后，这里实时显示还原出来的文字。</view>
+      </scroll-view>
+      <textarea class="ipt area end" value="{{codeText}}" bindinput="onCodeText" placeholder="粘贴码值序列，如 72 101 108 108 111；也认 0x48、反斜杠 x48、%48、U+0048 混排" auto-height maxlength="-1" />
+    </block>
+  </view>
+
+  <!-- 单字符详情：一个字符的全部写法，省得逐个换工具 -->
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">单字符详情</view>
+      <view class="card-hint">A / 65 / 0x41 / LF 都能查</view>
+    </view>
+    <scroll-view class="res-zone mid" scroll-y enhanced show-scrollbar="{{false}}">
+      <view wx:if="{{detail && !detail.bad}}" class="detail pre">
+        <view class="detail-top">
+          <view class="dt-ch mono {{detail.ascii ? '' : 'out'}}">{{detail.ch}}</view>
+          <view class="dt-meta">
+            <view class="dt-cat">{{detail.catName}}{{detail.ascii ? '' : ' · 不在 ASCII 内'}}</view>
+            <view class="dt-desc">{{detail.desc}}</view>
+          </view>
+        </view>
+        <view class="dt-vals">
+          <view class="dt-item"><text class="dt-k">十进制</text><text class="dt-v mono">{{detail.cp}}</text></view>
+          <view class="dt-item"><text class="dt-k">十六进制</text><text class="dt-v mono">{{detail.hex}}</text></view>
+          <view class="dt-item"><text class="dt-k">二进制</text><text class="dt-v mono">{{detail.bin}}</text></view>
+          <view class="dt-item"><text class="dt-k">八进制</text><text class="dt-v mono">{{detail.oct}}</text></view>
+          <view class="dt-item"><text class="dt-k">Unicode</text><text class="dt-v mono">{{detail.unicode}}</text></view>
+          <view class="dt-item"><text class="dt-k">UTF-8</text><text class="dt-v mono">{{detail.utf8}}</text></view>
+          <view class="dt-item"><text class="dt-k">HTML 实体</text><text class="dt-v mono">{{detail.entity}}</text></view>
+          <view class="dt-item"><text class="dt-k">URL 编码</text><text class="dt-v mono">{{detail.url}}</text></view>
+        </view>
+        <view class="btn-row end">
+          <view wx:if="{{detail.copyable}}" class="copy-btn" data-val="{{detail.copyable}}" bindtap="copyVal">{{copiedField == detail.copyable ? '已复制 ✓' : '复制字符'}}</view>
+          <view class="copy-btn" data-val="{{detail.esc}}" bindtap="copyVal">{{copiedField == detail.esc ? '已复制 ✓' : '复制转义写法'}}</view>
+        </view>
+      </view>
+      <view wx:elif="{{detail}}" class="err pre-err">{{detail.note}}</view>
+      <view wx:else class="res-empty">输入一个字符（A）或一个码值（65 / 0x41 / 反斜杠 x41 / %41 / U+0041 / LF），这里实时给全所有写法。</view>
+    </scroll-view>
+    <input class="ipt mono end" value="{{query}}" bindinput="onQueryInput" placeholder="输入一个字符或一个码值，实时给全写法" />
+  </view>
+
+  <!-- 锚点：ASCII 只需要背这几个，其余靠推算 -->
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">只背这几个就够</view><view class="card-hint">点击进详情</view></view>
+    <view class="chip-row">
+      <view wx:for="{{anchors}}" wx:key="code" class="chip" data-code="{{item.code}}" bindtap="useAsQuery">{{item.code}} {{item.tip}}</view>
+    </view>
+    <view class="note-box"><view class="note-text">推算规律：小写字母 = 对应大写 + 32（a=97、A=65）；数字字符 = 数值 + 48（'0'=48）；空格 32、制表 9、换行 10、回车 13、转义 27、DEL 127。0–31 与 127 是控制字符，屏幕上看不见。</view></view>
+  </view>
+
+  <!-- 码表：与全站速查一致的页面滚动 + 下滑分批渲染 -->
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">码表 {{matched}} / 128</view>
+      <view class="heading-tools"><view class="copy-btn {{radix === 'dec' ? '' : 'active'}}" bindtap="toggleRadix">{{radixText}}</view></view>
+    </view>
+    <view class="search-row">
+      <input class="ipt search-ipt" value="{{search}}" bindinput="onSearch" placeholder="过滤：码值 / 字符 / 名称 / 中文含义（如「换行」）" />
+      <view wx:if="{{search}}" class="clear-x" bindtap="clearSearch">×</view>
+    </view>
+    <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="cat-scroll">
+      <view class="cat-row">
+        <view wx:for="{{categories}}" wx:key="id" class="cat-item {{activeCat === item.id ? 'on' : ''}}" data-cat="{{item.id}}" bindtap="onCategory">{{item.name}}</view>
+      </view>
+    </scroll-view>
+    <view wx:if="{{!rows.length}}" class="output-placeholder">没有匹配的字符，换个关键词试试。</view>
+    <view wx:if="{{rows.length < matched}}" class="list-more">继续下滑加载更多（已显示 {{rows.length}} / {{matched}}）</view>
+    <view class="table-grid {{activeCat === 'ctrl' ? 'wide' : ''}}">
+      <view wx:for="{{rows}}" wx:key="dec" class="grid-cell" data-code="{{item.dec}}" bindtap="tapRow" bindlongpress="copyRow">
+        <view class="cell-code mono">{{radix === 'dec' ? item.dec : (radix === 'hex' ? '0x' + item.hex : item.bin)}}</view>
+        <view class="cell-ch mono {{item.isName ? 'is-name' : ''}}">{{item.ch}}</view>
+        <view wx:if="{{item.desc}}" class="cell-desc">{{item.desc}}</view>
+      </view>
+    </view>
+    <view class="note-box">
+      <view class="note-text">上行是码值（点右上按钮在 DEC / HEX / BIN 之间切换），下行是字符本身；NUL、TAB、LF 之类是控制字符的缩写名（不可打印），空格记作 ␣。切到「控制」分类会整行显示中文含义，方便对着终端按键排查。</view>
+    </view>
+  </view>
+
+  <view class="tip-line">单击单元格看详情，长按复制字符；全部转换与查询都在本机完成，不联网。</view>
+</view>

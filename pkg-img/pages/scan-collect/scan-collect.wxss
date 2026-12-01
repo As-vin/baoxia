@@ -1,0 +1,70 @@
+/* 扫码采集：统计条 + 筛选 + 行式清单；状态色沿用全站三档（钢蓝/琥珀/砖红），未核用中性灰 */
+.ipt.area { min-height: 200rpx; }
+.seg.mini .seg-item { font-size: 20rpx; padding: 10rpx 0; }
+
+.stat-row { display: flex; gap: 10rpx; margin-bottom: 20rpx; }
+.st { flex: 1; text-align: center; font-size: 20rpx; padding: 10rpx 0; border-radius: 12rpx; }
+.st.ok { background: #E8EEF5; color: #2E5478; }
+.st.warn { background: #FBF1DC; color: #8C6B1F; }
+.st.bad { background: #FDECEC; color: #B4453A; }
+.st.idle { background: #F1F3F7; color: #6B7382; }
+
+/* 按钮行与前后内容保持舒适间距，避免挤在一起 */
+.btn-row { margin-top: 6rpx; }
+.export-row { margin-top: 24rpx; }
+.secondary-btn-row { margin-top: 18rpx; }
+.seg + .desc { margin-top: 6rpx; }
+.seg.mini + .btn-row { margin-top: 10rpx; }
+
+/* 速率选择器与扫码区之间留白 */
+.speed-seg { margin-bottom: 10rpx; }
+
+.crow { display: flex; align-items: center; gap: 12rpx; padding: 16rpx 0; border-top: 1rpx solid #EEF0F6; }
+.cno { flex-shrink: 0; width: 48rpx; text-align: right; font-size: 20rpx; color: #A8AFC0; }
+.cmain { flex: 1; min-width: 0; }
+.ccode { font-size: 25rpx; color: #1C2130; line-height: 1.5; word-break: break-all; }
+.cmeta { font-size: 20rpx; color: #98A0AE; margin-top: 6rpx; }
+.cn { flex-shrink: 0; font-size: 21rpx; font-weight: 700; color: #8C6B1F; }
+.cbadge { flex-shrink: 0; min-width: 76rpx; text-align: center; font-size: 19rpx; padding: 10rpx 14rpx; border-radius: 8rpx; background: #F1F3F7; color: #6B7382; }
+.cbadge.ok { background: #E8EEF5; color: #2E5478; }
+.cbadge.bad { background: #FDECEC; color: #B4453A; }
+
+/* 查看清单按钮 */
+.view-list-btn { text-align: center; font-size: 28rpx; color: #2E5478; background: #E8EEF5; border-radius: 12rpx; padding: 20rpx 0; margin-bottom: 20rpx; font-weight: 600; }
+
+/* 最新采集结果高亮条（已替换为查看清单按钮，保留样式以防旧缓存引用） */
+.last-result { display: flex; align-items: center; gap: 12rpx; padding: 18rpx 20rpx; background: #F0F6EE; border-radius: 12rpx; margin-bottom: 20rpx; border: 1rpx solid #D6E8CF; }
+.last-result.dup { background: #FBF6E8; border-color: #E8DFC0; }
+.last-label { font-size: 20rpx; color: #5A7A50; flex-shrink: 0; }
+.last-result.dup .last-label { color: #8C6B1F; }
+.last-code { font-size: 26rpx; color: #1C2130; font-weight: 600; flex: 1; min-width: 0; word-break: break-all; font-family: monospace; }
+.last-n { font-size: 20rpx; color: #8C6B1F; font-weight: 700; flex-shrink: 0; }
+
+/* ---------- 全屏浮层（查看清单 / 显示码） ---------- */
+.overlay { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); z-index: 1000; display: flex; align-items: stretch; }
+.overlay-body { flex: 1; background: #F6F7FB; display: flex; flex-direction: column; overflow: hidden; }
+.overlay-head { display: flex; align-items: center; justify-content: space-between; padding: 24rpx 28rpx; border-bottom: 1rpx solid #E4E7EF; background: #fff; flex-shrink: 0; }
+.overlay-title { font-size: 30rpx; font-weight: 700; color: #1C2130; }
+.overlay-close { font-size: 36rpx; color: #9AA1B1; padding: 0 8rpx; }
+.overlay-scroll { flex: 1; padding: 0 20rpx 40rpx; }
+.overlay-tip { text-align: center; font-size: 22rpx; color: #9AA1B1; padding: 16rpx 0 28rpx; }
+
+/* 显示码浮层 */
+.code-body { align-items: center; justify-content: center; }
+.code-canvas-wrap { display: flex; justify-content: center; align-items: center; padding: 40rpx; }
+.code-canvas { width: 500rpx; height: 500rpx; background: #fff; border-radius: 16rpx; box-shadow: 0 4rpx 24rpx rgba(0,0,0,0.08); }
+.code-text { font-size: 28rpx; color: #1C2130; text-align: center; padding: 20rpx 40rpx; word-break: break-all; }
+
+.more-btn { text-align: center; font-size: 22rpx; color: #2E5478; padding: 16rpx 0; }
+.empty { text-align: center; font-size: 22rpx; color: #9AA1B1; padding: 24rpx 0; }
+.copy-btn.danger { color: #B4453A; background: #FDECEC; }
+
+/* 离屏画布留在视口内但透明置底（移出视口真机不渲染，会导出空白图） */
+.offscreen-canvas {
+  position: fixed;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  z-index: -1;
+  pointer-events: none;
+}

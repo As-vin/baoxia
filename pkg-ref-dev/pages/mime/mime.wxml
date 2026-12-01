@@ -1,0 +1,129 @@
+<!-- MIME 类型对照表：扩展名徽章 + 类型 + 说明，右下角一键复制类型 -->
+<!-- 标题和使用提示不固定；搜索框与分类标签上划到顶部时 sticky 固定 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+
+  <!-- ====== 页面头部：标题 + 副标题 + 收藏按钮（可滚动离开视口） ====== -->
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">MIME 类型对照表</view>
+      <view class="tool-subtitle">
+        常见文件扩展名与 MIME 类型双向对照，按媒体大类分类，共涵盖 {{totalCount}} 条记录，支持后缀或类型搜索、一键复制。
+      </view>
+    </view>
+    <view
+      class="favorite-btn {{isFavorite ? 'favorited' : ''}}"
+      bindtap="toggleFavorite"
+    >
+      {{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}
+    </view>
+  </view>
+
+  <!-- ====== 使用提示（可滚动离开视口） ====== -->
+  <view class="notice panel">
+    <view class="notice-title">使用提示</view>
+    <view class="notice-text">
+      双向搜索：输入 png、.png 或 image/png 都能命中对应记录。左侧徽章为扩展名，右侧为规范 MIME 类型；点击「复制」即可拿到类型字符串，用于设置响应头 Content-Type。
+    </view>
+  </view>
+
+  <!-- ====== 固定搜索区：上划到顶部时 sticky 固定（搜索框 + 分类标签） ====== -->
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input
+        placeholder="搜索扩展名或 MIME 类型"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        confirm-type="search"
+      />
+      <text
+        wx:if="{{keyword}}"
+        class="clear-search"
+        catchtap="clearSearch"
+      >×</text>
+    </view>
+
+    <!-- 分类标签栏（横向滚动，enhanced 防冒泡） -->
+    <scroll-view
+      class="category-scroll"
+      scroll-x
+      enhanced
+      show-scrollbar="{{false}}"
+    >
+      <view class="category-row">
+        <view
+          wx:for="{{categories}}"
+          wx:key="*this"
+          class="category-chip {{activeCategory === item ? 'active' : ''}}"
+          data-category="{{item}}"
+          bindtap="selectCategory"
+        >
+          {{item}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ====== 对照列表 ====== -->
+  <view class="list-heading">
+    <view class="list-title">类型对照</view>
+    <view class="list-count">
+      已渲染 {{cards.length}} / {{matchedCount}} 条
+    </view>
+
+  </view>
+  <!-- 还有未加载的卡片时提示继续下滑 -->
+  <view wx:if="{{cards.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 条）</view>
+
+  <view
+    wx:for="{{cards}}"
+    wx:key="id"
+    class="code-card panel"
+  >
+    <view class="code-card-body">
+      <!-- 扩展名徽章 -->
+      <view class="code-badge tone-mime">.{{item.ext}}</view>
+      <view class="code-main">
+        <view class="code-heading">
+          <text class="code-name">{{item.type}}</text>
+          <text class="code-cat">{{item.category}}</text>
+        </view>
+        <view wx:if="{{item.desc}}" class="code-desc">{{item.desc}}</view>
+      </view>
+    </view>
+
+    <!-- 右下角：一键复制类型 -->
+    <view class="code-card-footer">
+      <button
+        class="copy-inline-btn"
+        size="mini"
+        data-command="{{item.copyText}}"
+        bindtap="copyItem"
+      >复制类型</button>
+    </view>
+  </view>
+
+  <!-- ====== 空状态 ====== -->
+  <view
+    wx:if="{{cards.length === 0}}"
+    class="empty-state panel"
+  >
+    <view class="empty-title">没有找到匹配记录</view>
+    <view class="muted">换一个关键词，或切换上方分类标签试试。</view>
+  </view>
+
+  <!-- ====== 底部提示 ====== -->
+  <view class="tip-line">
+    类型依据 IANA / MDN 常用清单整理，个别扩展类型以服务器配置为准。
+  </view>
+
+  <!-- ====== 回到顶部按钮：滚动超过 200px 后显示 ====== -->
+  <view
+    wx:if="{{showBackToTop}}"
+    class="back-to-top-btn"
+    catchtap="scrollToTop"
+  >↑ 顶部</view>
+
+</view>
+</scroll-view>

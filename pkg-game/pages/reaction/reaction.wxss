@@ -1,0 +1,105 @@
+/* 反应速度测试特有样式（公共 .card/.btn-row/.copy-btn/.tip-line 见 app.wxss） */
+
+/* 玩法入口卡片（仿谁是卧底模式选择）+ 测试页提示条 */
+.mode-choose { display: flex; flex-direction: column; gap: 22rpx; margin: 8rpx 0 10rpx; }
+.mode-choice { background: #FFFFFF; border-radius: 24rpx; padding: 30rpx 28rpx; border: 2rpx solid #E7EAF2; }
+.mode-choice:active { border-color: #2E5478; }
+.mc-title { font-size: 34rpx; font-weight: 800; color: #1C2130; }
+.mc-desc { font-size: 23rpx; color: #7B8497; line-height: 1.6; margin: 12rpx 0 16rpx; }
+.mc-tag { display: inline-block; font-size: 22rpx; font-weight: 700; padding: 6rpx 20rpx; border-radius: 999rpx; }
+.mc-tag.simple { color: #2E7D5B; background: #E7F4EC; }
+.mc-tag.find { color: #B4485C; background: #FFE9EF; }
+.mc-tag.schulte { color: #8C6D2B; background: #FEF0DA; }
+.mc-tag.stats { color: #2E5478; background: #EAF1F7; }
+.mode-bar { display: flex; align-items: center; justify-content: space-between; margin: 4rpx 0 18rpx; }
+.mode-now { font-size: 24rpx; color: #79818F; }
+.mode-strong { color: #2E5478; font-weight: 800; }
+.mode-change-btn { font-size: 24rpx; color: #2E5478; padding: 8rpx 20rpx; border-radius: 999rpx; background: #EAF1F7; }
+
+/* 难度 chips 行 */
+.diff-row { display: flex; align-items: center; gap: 12rpx; margin: 16rpx 4rpx 4rpx; }
+.diff-row .chip { padding: 8rpx 26rpx; }
+.diff-note { margin-left: auto; font-size: 20rpx; color: #98A0AE; }
+
+/* 成绩集合卡片头部 */
+.st-head { display: flex; align-items: center; gap: 14rpx; margin-bottom: 6rpx; }
+.st-name { font-size: 28rpx; font-weight: 800; color: #23273A; }
+.st-diff { font-size: 20rpx; color: #2E5478; background: #EFF1F6; border-radius: 8rpx; padding: 4rpx 12rpx; }
+.st-clear { margin-left: auto; }
+.st-empty { text-align: center; color: #98A0AE; font-size: 22rpx; padding: 24rpx 0 8rpx; }
+
+/* 简单反应：与最佳差距提示 */
+.pad-delta { font-size: 24rpx; color: #79818F; }
+.pad-delta.up { color: #2E7D5B; font-weight: 700; }
+
+/* 成绩三格 */
+.sum-card { display: flex; padding: 8rpx 0; }
+.sum-cell { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6rpx; padding: 20rpx 0; }
+.sum-cell + .sum-cell { border-left: 1rpx solid #EEF0F4; }
+.sum-num { font-size: 40rpx; font-weight: 800; color: #2E5478; }
+.sum-label { font-size: 20rpx; color: #98A0AE; }
+
+/* 反应垫：整块高区，随阶段变色，字色随之翻转 */
+.pad {
+  height: 560rpx; border-radius: 24rpx; display: flex; align-items: center; justify-content: center;
+  text-align: center; transition: background .12s linear; box-shadow: 0 2rpx 10rpx rgba(28, 33, 48, 0.06);
+}
+.pad-text { font-size: 40rpx; font-weight: 800; color: #FFFFFF; }
+.pad.idle { background: #242A3C; }
+.pad.waiting { background: #B4453A; }
+.pad.ready { background: #2E9E5B; }
+.pad.early { background: #8C6B1F; }
+.pad.done { background: #F4F5F7; }
+
+.pad-result { display: flex; flex-direction: column; align-items: center; gap: 12rpx; }
+.pad-ms { font-size: 116rpx; font-weight: 800; color: #1C2130; line-height: 1; }
+.pad-unit { font-size: 40rpx; }
+.pad-grade { font-size: 32rpx; font-weight: 700; }
+
+.btn-row.end { margin-top: 20rpx; }
+.copy-btn.danger { color: #B4453A; background: #FBF0EF; }
+
+/* 最近 8 次条形 */
+.bars { display: flex; flex-wrap: wrap; align-items: flex-end; padding: 20rpx 24rpx 12rpx; margin-bottom: 4rpx; }
+.bar-slot { width: 12.5%; height: 88rpx; display: flex; align-items: flex-end; justify-content: center; }
+.bar { width: 40rpx; background: linear-gradient(180deg, #4A7BA6, #2E5478); border-radius: 6rpx 6rpx 0 0; transition: height .3s ease; }
+.bars-label { width: 100%; font-size: 19rpx; color: #98A0AE; margin-top: 8rpx; }
+
+/* 找不同/舒尔特：开场与结算复用 pad 容器 */
+.find-intro { background: #242A3C; }
+.find-done { background: #F4F5F7; }
+.pad-sub { font-size: 24rpx; color: rgba(255, 255, 255, 0.65); }
+.find-done .pad-sub { color: #79818F; }
+.pad-go {
+  margin-top: 16rpx; padding: 14rpx 52rpx; border-radius: 999rpx;
+  background: #FFFFFF; color: #242A3C; font-size: 28rpx; font-weight: 800;
+}
+.find-done .pad-go { background: #242A3C; color: #FFFFFF; }
+
+/* 进行中标题行 */
+.run-head { display: flex; justify-content: space-between; font-size: 24rpx; color: #57606F; margin: 20rpx 4rpx 12rpx; }
+.run-err { color: #B45309; }
+
+/* 找不同字阵：列数由内联 style 决定 */
+.glyph-grid { display: grid; gap: 10rpx; background: #C9D3DF; padding: 14rpx; border-radius: 20rpx; }
+.gc {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  background: #FFFFFF; border-radius: 12rpx; font-size: 48rpx; font-weight: 700; color: #2E5478;
+}
+.gc::before { content: ''; display: block; padding-bottom: 100%; }
+.gc text { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
+.gc.wrong { animation: gcShake .38s ease; background: #FBE7E4; color: #B4453A; }
+.gc.ok { background: #EAF3EC; color: #2E7D5B; }
+@keyframes gcShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-8rpx); } 55% { transform: translateX(8rpx); } 80% { transform: translateX(-5rpx); } }
+
+/* 舒尔特：列数由内联 style 按难度决定 */
+.sch-grid { display: grid; gap: 10rpx; background: #C9D3DF; padding: 14rpx; border-radius: 20rpx; }
+.sc2 {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  background: #FFFFFF; border-radius: 12rpx; font-size: 40rpx; font-weight: 800; color: #242A3C;
+}
+.sc2::before { content: ''; display: block; padding-bottom: 100%; }
+.sc2 text { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
+.sc2.ok { background: #E5EFE8; color: #9AA6B4; font-weight: 400; animation: scPop .24s ease; }
+.sc2.wrong { animation: gcShake .38s ease; background: #FBE7E4; color: #B4453A; }
+@keyframes scPop { 40% { transform: scale(1.08); } }

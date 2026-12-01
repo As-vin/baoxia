@@ -1,0 +1,3 @@
+/* 金额大写工具特有样式（公共基础见 app.wxss） */
+.end-row { margin-top: 4rpx; justify-content: flex-end; }
+.upper-text { font-size: 30rpx; font-weight: 750; color: #1C2130; line-height: 1.6; word-break: break-all; }

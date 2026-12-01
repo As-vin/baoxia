@@ -1,0 +1,157 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">学生名单</view>
+      <view class="tool-subtitle">按班级录入学生，课表卡片上显示的班级人数、男女生数就从这里取。名单可用 CSV 批量导入，也能导出成文件发给其他老师。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '★ 已收藏' : '☆ 收藏'}}</view>
+  </view>
+
+  <!-- 班级条：本机几个班就列几个，点一下切班，尾部常驻「新建」；改名/删除放在当前班下面那一行，绝不塞进标题里被裁掉 -->
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">班级（{{classNames.length}} 个）</view>
+      <view class="card-hint">只存这台手机</view>
+    </view>
+    <view class="h-scroll">
+      <scroll-view scroll-x enhanced show-scrollbar="{{false}}" class="cls-scroll">
+        <view class="cls-row">
+          <view wx:for="{{classNames}}" wx:key="*this" class="cls-chip {{classIndex === index ? 'on' : ''}}" data-i="{{index}}" bindtap="pickClass">
+            <text class="cc-nm">{{item}}</text>
+            <text class="cc-n">{{clsNums[index]}} 人</text>
+          </view>
+          <view class="cls-chip add" bindtap="newClass"><text class="cc-nm">+ 新建班级</text></view>
+        </view>
+      </scroll-view>
+    </view>
+    <view wx:if="{{!classNames.length}}" class="empty-tip">一个班级都还没有。点上方「+ 新建班级」起一个名字，就能录名单或直接导 CSV；最多可建 40 个班。</view>
+
+    <block wx:if="{{cls}}">
+      <view class="now-line">
+        <text class="now-lb">当前</text>
+        <text class="now-nm">{{cls.name}}</text>
+        <view class="mini-row tight">
+          <view class="mini-btn" bindtap="renameClass">改名</view>
+          <view class="mini-btn del" bindtap="dropClass">删除这个班</view>
+        </view>
+      </view>
+
+      <view class="stat-bar">
+        <view class="sb-item"><text class="sb-n">{{st.total}}</text><text class="sb-l">人数</text></view>
+        <view class="sb-item"><text class="sb-n blue">{{st.boy}}</text><text class="sb-l">男生</text></view>
+        <view class="sb-item"><text class="sb-n pink">{{st.girl}}</text><text class="sb-l">女生</text></view>
+        <view class="sb-item"><text class="sb-n">{{st.mon}}</text><text class="sb-l">班干部</text></view>
+      </view>
+      <view wx:if="{{st.scored}}" class="sub-stat">已录成绩 {{st.scored}} 人 · 平均 {{st.avg}} 分 · 最高/最低 {{st.range}}</view>
+      <view wx:elif="{{st.total}}" class="sub-stat">还没录成绩，课表卡片上只会显示人数与男女生。</view>
+    </block>
+  </view>
+
+  <view class="panel card" wx:if="{{cls}}">
+    <view class="card-heading">
+      <view class="card-title">名单（{{all}} 人）</view>
+      <view class="card-hint">点一行可修改</view>
+    </view>
+    <input class="ipt" value="{{kw}}" bindinput="onKeyword" placeholder="按姓名或座位筛选" confirm-type="search" />
+    <view class="btn-row eq io-row">
+      <view class="primary-btn" bindtap="addStu">加一个人</view>
+      <view class="secondary-btn" data-mode="replace" bindtap="importCsv">{{busy === 'import' ? '读取中…' : 'CSV 导入'}}</view>
+      <view class="secondary-btn" data-mode="append" bindtap="importCsv">追加导入</view>
+    </view>
+    <view class="mini-row">
+      <view class="mini-btn" bindtap="exportCsv">{{busy === 'export' ? '导出中…' : '导出名单给同事'}}</view>
+      <view class="mini-btn {{example ? 'off' : ''}}" bindtap="toggleExample">{{example ? '收起 CSV 写法' : 'CSV 应该怎么写'}}</view>
+    </view>
+
+    <!-- 范例就地展开并可直接复制：不用先下载一个空模板再打开填空 -->
+    <view wx:if="{{example}}" class="ex-box">
+      <view class="ex-lb">第一行是表头，从第二行起每人一行；列的顺序随意，名字写「学生姓名 / 家长电话」也认。</view>
+      <view class="ex-code">{{exampleText}}</view>
+      <view class="mini-row tight">
+        <view class="mini-btn go" bindtap="copyExample">复制范例，去表格里填</view>
+        <view class="mini-btn" data-mode="replace" bindtap="importCsv">填好了，导入</view>
+      </view>
+    </view>
+
+    <view wx:for="{{rows}}" wx:key="id" class="stu-row" data-id="{{item.id}}" bindtap="editStu">
+      <view class="sr-main">
+        <view class="sr-name">{{item.name}}<text wx:if="{{item.mon}}" class="sr-mon">{{item.mon}}</text></view>
+        <view class="sr-line">{{item.line}}</view>
+        <view class="sr-line" wx:if="{{item.parent}}">家长联系 {{item.parent}}</view>
+        <view class="sr-line note" wx:if="{{item.note}}">{{item.note}}</view>
+      </view>
+      <view class="sr-score"><text class="ss-n">{{item.score}}</text><text class="ss-l">成绩</text></view>
+    </view>
+    <view wx:if="{{!rows.length && all}}" class="output-placeholder">没有匹配「{{kw}}」的人，换个关键词试试。</view>
+    <view wx:elif="{{!rows.length}}" class="empty-tip">这个班还是空的。人少就点「加一个人」手输；人多就点「CSV 应该怎么写」看格式，从微信里选文件导入。</view>
+    <view class="guide-note">导入前会先把识别到多少行、跳过多少行说清楚，确认后才覆盖本机名单。</view>
+  </view>
+
+  <view class="tip-line" wx:if="{{cls}}">位次、成绩、家长联系方式都只在本机保存，不会上传；导出文件由你主动发给谁，才离开手机。</view>
+</view>
+
+<!-- 名单编辑：底部抽屉，字段一行一项，数字与文本分开处理 -->
+<view wx:if="{{form}}" class="stu-mask" catchtouchmove="noop" bindtap="closeForm"></view>
+<view wx:if="{{form}}" class="stu-sheet">
+  <view class="sh-grip"></view>
+  <view class="sh-head">
+    <view class="sh-title">{{editing ? '修改学生' : '添加学生'}}</view>
+    <view class="sh-sub">不确定的字段留空即可</view>
+    <view class="copy-btn" bindtap="closeForm">关闭</view>
+  </view>
+  <scroll-view scroll-y enhanced class="sh-body" style="height: {{sheetH}}px">
+    <view class="fld">
+      <view class="fld-lb">姓名</view>
+      <input class="fld-ipt" value="{{form.name}}" data-f="name" bindblur="onForm" placeholder="必填" />
+    </view>
+    <view class="fld">
+      <view class="fld-lb">性别</view>
+      <view class="seg fld-seg">
+        <view class="seg-item {{form.sex === '男' ? 'on' : ''}}" data-v="男" bindtap="setSex">男</view>
+        <view class="seg-item {{form.sex === '女' ? 'on' : ''}}" data-v="女" bindtap="setSex">女</view>
+      </view>
+    </view>
+    <view class="fld">
+      <view class="fld-lb">年龄</view>
+      <input class="fld-ipt" type="number" value="{{form.age}}" data-f="age" bindblur="onForm" placeholder="如 13" />
+    </view>
+    <view class="fld">
+      <view class="fld-lb">座位</view>
+      <input class="fld-ipt" value="{{form.seat}}" data-f="seat" bindblur="onForm" placeholder="如 第 3 排 2 号" />
+    </view>
+    <view class="fld">
+      <view class="fld-lb">成绩</view>
+      <input class="fld-ipt" type="number" value="{{form.score}}" data-f="score" bindblur="onForm" placeholder="留空表示未录" />
+    </view>
+    <view class="fld">
+      <view class="fld-lb">班内位次</view>
+      <input class="fld-ipt" type="number" value="{{form.rank}}" data-f="rank" bindblur="onForm" placeholder="仅本机自用，课表卡片不显示" />
+    </view>
+    <view class="fld">
+      <view class="fld-lb">班干部</view>
+      <view class="seg fld-seg">
+        <view class="seg-item {{form.monitor ? 'on' : ''}}" data-v="1" bindtap="setMonitor">是</view>
+        <view class="seg-item {{!form.monitor ? 'on' : ''}}" data-v="0" bindtap="setMonitor">否</view>
+      </view>
+    </view>
+    <view class="fld" wx:if="{{form.monitor}}">
+      <view class="fld-lb">职务</view>
+      <input class="fld-ipt" value="{{form.post}}" data-f="post" bindblur="onForm" placeholder="如 学习委员" />
+    </view>
+    <view class="fld">
+      <view class="fld-lb">家长联系</view>
+      <view class="fld-wrap">
+        <input class="fld-ipt" value="{{form.parent}}" data-f="parent" bindblur="onForm" placeholder="电话或微信" />
+        <view wx:if="{{form.parent}}" class="mini-btn" bindtap="copyParent">复制</view>
+      </view>
+    </view>
+    <view class="fld">
+      <view class="fld-lb">备注</view>
+      <input class="fld-ipt" value="{{form.note}}" data-f="note" bindblur="onForm" placeholder="如 近视靠前、校车时间" />
+    </view>
+  </scroll-view>
+  <view class="btn-row eq sh-foot">
+    <view wx:if="{{editing}}" class="secondary-btn danger-btn" bindtap="delStu">删除</view>
+    <view class="primary-btn" bindtap="saveForm">保存</view>
+  </view>
+</view>

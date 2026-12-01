@@ -1,0 +1,65 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">文本统计</view>
+      <view class="tool-subtitle">字数、字符、行数与中/英/数字/符号分布实时统计。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 从微信聊天选择文本文件：与 Excel 解析器同形态，选择区放在输入区之前更符合「先取文件再编辑」的顺序 -->
+  <view class="upload-area panel" bindtap="chooseFile">
+    <view class="upload-icon">📄</view>
+    <view class="upload-title">{{srcType === 'file' ? '已读入：' + srcName : '从微信聊天选择文本文件'}}</view>
+    <view class="upload-hint">支持 .txt / .md / .csv / .log 等文本文件，utf-8 读入后自动填入下方输入框并统计，不超过 10MB{{srcType === 'file' ? '（' + srcSize + '，重新点击可换文件）' : ''}}</view>
+    <view class="primary-btn upload-btn">{{srcType === 'file' ? '更换文件' : '选择文件'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">输入文本</view>
+      <view class="heading-tools">
+        <view class="copy-btn {{includeSpace ? 'active' : ''}}" bindtap="toggleSpace">含空格</view>
+      </view>
+    </view>
+    <textarea class="ipt mono area" value="{{input}}" bindinput="onInput" placeholder="输入要统计的文本" maxlength="-1" auto-height="{{false}}" />
+    <view class="btn-row end-row">
+      <view class="copy-btn" bindtap="loadExample">载入示例</view>
+      <view class="copy-btn" bindtap="clearAll">清空</view>
+    </view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">统计结果</view>
+      <view class="heading-tools">
+        <view class="copy-btn" bindtap="copyStat">{{copied ? '已复制 ✓' : '复制结果'}}</view>
+        <view class="copy-btn" bindtap="saveImage">存为图片</view>
+      </view>
+    </view>
+    <!-- 数据来源：复制与存为图片都会带上这一行 -->
+    <view class="src-line">{{srcType === 'file' ? '数据来源：微信文件 · ' + srcName + (srcSize ? '（' + srcSize + '）' : '') : '数据来源：手动输入文本'}}</view>
+    <view class="stat-grid">
+      <view class="stat-cell"><view class="stat-num">{{stat.words}}</view><view class="stat-label">字数</view></view>
+      <view class="stat-cell"><view class="stat-num">{{stat.totalChars}}</view><view class="stat-label">字符数</view></view>
+      <view class="stat-cell"><view class="stat-num">{{stat.lines}}</view><view class="stat-label">行数</view></view>
+      <view class="stat-cell"><view class="stat-num">{{stat.nonEmptyLines}}</view><view class="stat-label">非空行</view></view>
+    </view>
+    <view class="divider"></view>
+    <view class="dist-list">
+      <view class="dist-row"><text class="dist-name">中文</text><view class="dist-bar"><view class="dist-fill c-cjk" style="width:{{stat.barCjk}}%"></view></view><text class="dist-val">{{stat.cjk}}</text></view>
+      <view class="dist-row"><text class="dist-name">英文</text><view class="dist-bar"><view class="dist-fill c-latin" style="width:{{stat.barLatin}}%"></view></view><text class="dist-val">{{stat.latin}}</text></view>
+      <view class="dist-row"><text class="dist-name">数字</text><view class="dist-bar"><view class="dist-fill c-digit" style="width:{{stat.barDigit}}%"></view></view><text class="dist-val">{{stat.digit}}</text></view>
+      <view class="dist-row"><text class="dist-name">符号</text><view class="dist-bar"><view class="dist-fill c-punct" style="width:{{stat.barPunct}}%"></view></view><text class="dist-val">{{stat.punct}}</text></view>
+      <view class="dist-row"><text class="dist-name">空格</text><view class="dist-bar"><view class="dist-fill c-space" style="width:{{stat.barSpace}}%"></view></view><text class="dist-val">{{stat.space}}</text></view>
+    </view>
+    <view class="btn-row end-row">
+      <button class="secondary-btn" open-type="share">分享给好友</button>
+    </view>
+  </view>
+
+  <view class="tip-line">统计均在本机实时完成，文本不会上传。存为图片与复制结果都会带上数据来源（手动输入或文件名）。想要把图片发到聊天，存好后从相册发送。</view>
+
+  <!-- 离屏画布：保留节点但移出可视区，canvas 2d 需真实渲染节点才能取到 -->
+  <canvas type="2d" id="statCanvas" class="offscreen-canvas"></canvas>
+</view>

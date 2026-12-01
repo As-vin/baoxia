@@ -1,0 +1,26 @@
+/* 密码强度工具特有样式（公共基础见 app.wxss） */
+.end-row { margin-top: 4rpx; justify-content: flex-end; }
+
+.meter { display: flex; gap: 10rpx; margin: 8rpx 0 20rpx; }
+.meter-seg { flex: 1; height: 14rpx; border-radius: 8rpx; background: #EDEEF4; }
+
+.level-tag { font-size: 24rpx; font-weight: 700; padding: 4rpx 18rpx; border-radius: 999rpx; color: #fff; background: #9AA1B1; }
+
+/* 强度色阶：0 很弱 → 4 很强 */
+.lv-0 { background: #B4453A; }
+.lv-1 { background: #F97316; }
+.lv-2 { background: #B98A36; }
+.lv-3 { background: #3A7A5C; }
+.lv-4 { background: #38755A; }
+
+.check-list { display: flex; flex-wrap: wrap; gap: 12rpx 28rpx; }
+.check-item { display: flex; align-items: center; font-size: 24rpx; }
+.check-mark { margin-right: 8rpx; font-weight: 700; }
+.check-item.ok { color: #38755A; }
+.check-item.no { color: #9AA1B1; }
+
+.warn-box { margin-top: 20rpx; padding: 16rpx 20rpx; background: #FEF2F2; border-radius: 14rpx; }
+.warn-line { font-size: 24rpx; color: #B4453A; line-height: 1.6; }
+
+.result-box { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; margin-top: 20rpx; }
+.suggest-text { flex: 1; min-width: 0; font-size: 28rpx; color: #1C2130; word-break: break-all; }

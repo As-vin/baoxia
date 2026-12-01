@@ -1,0 +1,60 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">日期计算器</view>
+      <view class="tool-subtitle">日期间隔、日期推算、工作日统计三合一，结果可一键复制。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">计算模式</view></view>
+    <view class="seg">
+      <view class="seg-item {{mode === 'diff' ? 'on' : ''}}" data-mode="diff" bindtap="setMode">日期间隔</view>
+      <view class="seg-item {{mode === 'add' ? 'on' : ''}}" data-mode="add" bindtap="setMode">日期推算</view>
+      <view class="seg-item {{mode === 'work' ? 'on' : ''}}" data-mode="work" bindtap="setMode">工作日</view>
+    </view>
+
+    <!-- 起始日期（三种模式都用） -->
+    <view class="card-sub">{{mode === 'add' ? '起始日期' : '日期一'}}</view>
+    <picker mode="date" value="{{d1}}" bindchange="onD1">
+      <view class="picker-val mono">{{d1}}</view>
+    </picker>
+
+    <!-- 日期间隔 / 工作日：第二日期 -->
+    <block wx:if="{{mode !== 'add'}}">
+      <view class="card-sub">日期二</view>
+      <picker mode="date" value="{{d2}}" bindchange="onD2">
+        <view class="picker-val mono">{{d2}}</view>
+      </picker>
+    </block>
+
+    <!-- 日期推算：方向 + 天数 -->
+    <block wx:if="{{mode === 'add'}}">
+      <view class="card-sub">方向</view>
+      <view class="seg">
+        <view class="seg-item {{dir === 'add' ? 'on' : ''}}" data-dir="add" bindtap="setDir">之后</view>
+        <view class="seg-item {{dir === 'sub' ? 'on' : ''}}" data-dir="sub" bindtap="setDir">之前</view>
+      </view>
+      <view class="card-sub">相隔天数</view>
+      <input class="ipt mono" type="number" value="{{delta}}" bindinput="onDelta" placeholder="输入天数..." />
+    </block>
+
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <view wx:if="{{result}}" class="panel card anim-result">
+    <view class="card-heading">
+      <view class="card-title">{{result.title}}</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制结果'}}</view></view>
+    </view>
+    <view class="result-box">
+      <view class="result-line" wx:for="{{result.lines}}" wx:key="k">
+        <text class="result-key">{{item.k}}</text>
+        <text class="result-val">{{item.v}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip-line">工作日仅排除周六周日，不含法定节假日调休。</view>
+</view>

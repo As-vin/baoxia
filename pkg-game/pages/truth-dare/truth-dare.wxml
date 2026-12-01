@@ -1,0 +1,66 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">真心话大冒险</view>
+      <view class="tool-subtitle">聚会破冰神题：选玩法和尺度，抽一个当场开玩。刺激尺度更敢问，私密档需单独开启。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 玩法 + 尺度 -->
+  <view class="panel card">
+    <view class="seg">
+      <view class="seg-item {{mode === 'truth' ? 'on' : ''}}" data-mode="truth" bindtap="setMode">真心话</view>
+      <view class="seg-item {{mode === 'dare' ? 'on' : ''}}" data-mode="dare" bindtap="setMode">大冒险</view>
+      <view class="seg-item {{mode === 'mix' ? 'on' : ''}}" data-mode="mix" bindtap="setMode">混合</view>
+    </view>
+    <view class="card-sub">题目尺度</view>
+    <view class="chip-row">
+      <view class="chip {{scale === 'all' ? 'on' : ''}}" data-scale="all" bindtap="setScale">全部</view>
+      <view wx:for="{{['轻松','进阶','刺激']}}" wx:key="*this" class="chip {{scale === item ? 'on' : ''}}" data-scale="{{item}}" bindtap="setScale">{{item}}</view>
+      <view wx:if="{{privOn}}" class="chip priv {{scale === '私密' ? 'on' : ''}}" data-scale="私密" bindtap="setScale">私密</view>
+    </view>
+    <view class="priv-row">
+      <view class="priv-left">
+        <text class="priv-title">🔒 私密模式</text>
+        <text class="priv-sub">开启后私密档才参与抽取，默认关闭</text>
+      </view>
+      <switch checked="{{privOn}}" color="#C2416B" bindchange="togglePriv" />
+    </view>
+    <view class="card-hint center">当前题库共 {{poolSize}} 题</view>
+  </view>
+
+  <!-- 开奖卡 -->
+  <view class="panel card draw-card">
+    <view class="res-zone">
+      <block wx:if="{{result}}">
+        <view class="kind-badge {{rolling ? '' : 'settle'}} {{result.kind === '大冒险' ? 'dare' : 'truth'}}">
+          <text>{{result.kind}}</text><text wx:if="{{!rolling}}" class="scale-tag">{{result.s}}</text>
+        </view>
+        <view class="res-text {{rolling ? 'rolling' : 'settle'}}">{{result.t}}</view>
+      </block>
+      <view wx:else class="res-text idle">点击下方按钮，抽一道题</view>
+    </view>
+    <button class="primary-btn btn-wide" bindtap="draw" disabled="{{rolling}}">{{rolling ? '抽取中…' : (result ? '换一个' : '抽一个')}}</button>
+    <view wx:if="{{result && !rolling}}" class="btn-row end">
+      <view class="copy-btn" bindtap="toggleList">{{showList ? '收起题库' : '浏览全部'}}</view>
+      <view class="copy-btn {{copied ? 'copied' : ''}}" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制这题'}}</view>
+    </view>
+  </view>
+
+  <!-- 全部题库浏览 -->
+  <view wx:if="{{showList}}" class="panel card">
+    <view class="seg">
+      <view class="seg-item {{listTab === 'truth' ? 'on' : ''}}" data-tab="truth" bindtap="setListTab">真心话（{{listTruth.length}}）</view>
+      <view class="seg-item {{listTab === 'dare' ? 'on' : ''}}" data-tab="dare" bindtap="setListTab">大冒险（{{listDare.length}}）</view>
+    </view>
+    <scroll-view class="bank-scroll" scroll-y>
+      <view wx:for="{{listTab === 'truth' ? listTruth : listDare}}" wx:key="t" class="bank-item">
+        <view class="bank-scale {{item.s === '轻松' ? 's1' : (item.s === '进阶' ? 's2' : (item.s === '刺激' ? 's3' : 's4'))}}">{{item.s}}</view>
+        <text class="bank-text">{{item.t}}</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="tip-line">题目由本机随机抽取、不联网。刺激尺度涉及隐私与身体互动，请在大家都舒服的前提下玩；私密档内容克制，仅供情侣或密友场合。</view>
+</view>

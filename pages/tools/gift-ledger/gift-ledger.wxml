@@ -1,0 +1,153 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">记账单</view>
+      <view class="tool-subtitle">记下收礼与送礼，本机保存，自动汇总总收、总送、净额；点「全屏账单」可按条件过滤、分组、排序看账。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 汇总账本：三格结论，一眼看清收、送、净 -->
+  <view class="panel card sum-card">
+    <view class="sum-grid">
+      <view class="sum-cell in"><text class="sum-num">＋{{stat.totalIn}}</text><text class="sum-label">收礼（元）</text></view>
+      <view class="sum-cell out"><text class="sum-num">－{{stat.totalOut}}</text><text class="sum-label">送礼（元）</text></view>
+      <view class="sum-cell net {{stat.netIn ? 'pos' : 'neg'}}"><text class="sum-num">{{stat.netIn ? '净收' : '净送'}} {{stat.net}}</text><text class="sum-label">共 {{stat.count}} 笔</text></view>
+    </view>
+    <view class="bill-entry" bindtap="openBill">📒 全屏账单：过滤 · 分类 · 排序</view>
+  </view>
+
+  <!-- 新增 / 编辑表单 -->
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">{{editingId ? '编辑这笔' : '记一笔'}}</view></view>
+    <view class="seg">
+      <view class="seg-item {{kind === 'in' ? 'on' : ''}}" data-kind="in" bindtap="onKind">收礼</view>
+      <view class="seg-item {{kind === 'out' ? 'on' : ''}}" data-kind="out" bindtap="onKind">送礼</view>
+    </view>
+    <input class="ipt" placeholder="对方称呼，如 张三 / 表姐" value="{{person}}" bindinput="onPerson" />
+    <view class="card-sub">事由</view>
+    <view class="chip-row">
+      <view wx:for="{{occasions}}" wx:key="*this" class="chip {{occasion === item ? 'on' : ''}}" data-occasion="{{item}}" bindtap="onOccasion">{{item}}</view>
+    </view>
+    <view class="field">
+      <text class="field-label">金额</text>
+      <input class="field-ipt mono" type="digit" placeholder="0" value="{{amount}}" bindinput="onAmount" />
+      <text class="field-unit">元</text>
+    </view>
+    <view class="field">
+      <text class="field-label">日期</text>
+      <picker class="date-picker" mode="date" value="{{date || today}}" bindchange="onDate">
+        <view class="picker-val mono">{{date || today}}</view>
+      </picker>
+    </view>
+    <input class="ipt" placeholder="备注（可选），如 婚礼现场 / 微信转账" value="{{note}}" bindinput="onNote" />
+    <view class="btn-row eq">
+      <button class="primary-btn" bindtap="save">{{editingId ? '保存修改' : '记一笔'}}</button>
+      <button wx:if="{{editingId}}" class="secondary-btn" bindtap="cancelEdit">取消</button>
+    </view>
+  </view>
+
+  <!-- 视图切换 + 导出 -->
+  <view wx:if="{{stat.count}}" class="panel card">
+    <view class="card-heading">
+      <view class="seg seg-inline">
+        <view class="seg-item {{view === 'list' ? 'on' : ''}}" data-view="list" bindtap="setView">往来明细</view>
+        <view class="seg-item {{view === 'person' ? 'on' : ''}}" data-view="person" bindtap="setView">按人头</view>
+      </view>
+      <view class="heading-tools">
+        <view class="copy-btn {{exported ? 'copied' : ''}}" bindtap="exportText">{{exported ? '已复制 ✓' : '复制流水'}}</view>
+      </view>
+    </view>
+
+    <!-- 明细 -->
+    <block wx:if="{{view === 'list'}}">
+      <view wx:for="{{records}}" wx:key="id" class="rec {{item.kind}}">
+        <view class="rec-tag {{item.kind}}">{{item.kind === 'in' ? '收' : '送'}}</view>
+        <view class="rec-main">
+          <view class="rec-top"><text class="rec-person">{{item.person}}</text><text wx:if="{{item.occasion}}" class="rec-occ">{{item.occasion}}</text></view>
+          <view class="rec-sub mono">{{item.date}}{{item.note ? ' · ' + item.note : ''}}</view>
+        </view>
+        <view class="rec-right">
+          <view class="rec-amt {{item.kind}}">{{item.kind === 'in' ? '＋' : '－'}}{{item.amount}}</view>
+          <view class="rec-ops"><text class="op-btn" data-id="{{item.id}}" bindtap="edit">编辑</text><text class="op-btn del" data-id="{{item.id}}" bindtap="remove">删除</text></view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 按人头 -->
+    <block wx:else>
+      <view wx:for="{{persons}}" wx:key="person" class="per">
+        <view class="per-main"><text class="per-name">{{item.person}}</text><text class="per-cnt mono">{{item.n}} 笔</text></view>
+        <view class="per-nums mono"><text class="per-in">收 {{item.cin}}</text><text class="per-out">送 {{item.cout}}</text><text class="per-net {{item.netIn ? 'pos' : 'neg'}}">{{item.netIn ? '净收' : '净送'}} {{item.net}}</text></view>
+      </view>
+    </block>
+  </view>
+
+  <view wx:if="{{!stat.count}}" class="empty panel">
+    <view class="empty-title">还没有人情账</view>
+    <view class="muted">在上方选「收礼 / 送礼」，填上对方、金额和事由，记下第一笔往来。</view>
+  </view>
+
+  <view wx:if="{{stat.count}}" class="btn-row end"><view class="copy-btn danger" bindtap="clearAll">清空全部</view></view>
+
+  <view class="tip-line">记录仅保存在本机，不会上传；「复制流水」可把明细粘贴到备忘录或微信里留档。</view>
+
+  <!-- 全屏账单浮层：页内 fixed 层，内部 scroll-view 受限高度自滚；catchtouchmove 只挂遮罩阻断穿透，不能挂在 .bill（scroll-view 祖先）上，否则列表划不动 -->
+  <view wx:if="{{billOpen}}" class="bill-mask" catchtouchmove="noop">
+    <view class="bill">
+      <view class="bill-head">
+        <view class="bill-title">全屏账单</view>
+        <view class="bill-close" bindtap="closeBill">✕ 收起</view>
+      </view>
+      <view class="bill-sum mono">收 {{billStat.totalIn}} · 送 {{billStat.totalOut}} · 净{{billStat.netIn ? '收' : '送'}} {{billStat.net}} · 共 {{billStat.count}} 笔</view>
+      <input class="bill-search" placeholder="搜索人名 / 备注" value="{{billSearch}}" bindinput="onBillSearch" />
+      <view class="chip-row tight">
+        <view class="chip {{billType === 'all' ? 'on' : ''}}" data-type="all" bindtap="setBillType">收送全部</view>
+        <view class="chip {{billType === 'in' ? 'on' : ''}}" data-type="in" bindtap="setBillType">只收</view>
+        <view class="chip {{billType === 'out' ? 'on' : ''}}" data-type="out" bindtap="setBillType">只送</view>
+        <view wx:for="{{occasions}}" wx:key="*this" class="chip {{billOcc === item ? 'on' : ''}}" data-occasion="{{item}}" bindtap="setBillOcc">{{item}}</view>
+      </view>
+      <view class="range-row">
+        <picker mode="date" value="{{billFrom}}" bindchange="onBillFrom"><view class="range-val mono">{{billFrom || '开始日期'}}</view></picker>
+        <text class="range-to">至</text>
+        <picker mode="date" value="{{billTo}}" bindchange="onBillTo"><view class="range-val mono">{{billTo || '结束日期'}}</view></picker>
+        <view class="range-reset" bindtap="clearBillFilter">重置筛选</view>
+      </view>
+      <view class="bill-tabs">
+        <view class="seg seg-inline grow">
+          <view class="seg-item {{billGroup === 'list' ? 'on' : ''}}" data-group="list" bindtap="setBillGroup">明细</view>
+          <view class="seg-item {{billGroup === 'person' ? 'on' : ''}}" data-group="person" bindtap="setBillGroup">按人头</view>
+          <view class="seg-item {{billGroup === 'occ' ? 'on' : ''}}" data-group="occ" bindtap="setBillGroup">按事由</view>
+          <view class="seg-item {{billGroup === 'month' ? 'on' : ''}}" data-group="month" bindtap="setBillGroup">按月</view>
+        </view>
+        <view class="sort-row">
+          <view class="sort-btn {{billSort === 'date' ? 'on' : ''}}" data-k="date" bindtap="setBillSort">时间{{billSort === 'date' ? (billAsc ? '↑' : '↓') : ''}}</view>
+          <view class="sort-btn {{billSort === 'amount' ? 'on' : ''}}" data-k="amount" bindtap="setBillSort">金额{{billSort === 'amount' ? (billAsc ? '↑' : '↓') : ''}}</view>
+        </view>
+      </view>
+      <scroll-view class="bill-body" scroll-y>
+        <block wx:if="{{billGroup === 'list'}}">
+          <view wx:if="{{!billRows.length}}" class="bill-empty">没有符合条件的记录</view>
+          <view wx:for="{{billRows}}" wx:key="id" class="rec {{item.kind}}">
+            <view class="rec-tag {{item.kind}}">{{item.kind === 'in' ? '收' : '送'}}</view>
+            <view class="rec-main">
+              <view class="rec-top"><text class="rec-person">{{item.person}}</text><text wx:if="{{item.occasion}}" class="rec-occ">{{item.occasion}}</text></view>
+              <view class="rec-sub mono">{{item.date}}{{item.note ? ' · ' + item.note : ''}}</view>
+            </view>
+            <view class="rec-right">
+              <view class="rec-amt {{item.kind}}">{{item.kind === 'in' ? '＋' : '－'}}{{item.amount}}</view>
+              <view class="rec-ops"><text class="op-btn" data-id="{{item.id}}" bindtap="editFromBill">编辑</text></view>
+            </view>
+          </view>
+        </block>
+        <block wx:else>
+          <view wx:if="{{!billGroups.length}}" class="bill-empty">没有符合条件的记录</view>
+          <view wx:for="{{billGroups}}" wx:key="key" class="per" data-g="{{billGroup}}" data-v="{{item.key}}" bindtap="billDrill">
+            <view class="per-main"><text class="per-name">{{item.key}}</text><text class="per-cnt mono">{{item.n}} 笔</text></view>
+            <view class="per-nums mono"><text class="per-in">收 {{item.cin}}</text><text class="per-out">送 {{item.cout}}</text><text class="per-net {{item.netIn ? 'pos' : 'neg'}}">{{item.netIn ? '净收' : '净送'}} {{item.net}}</text><text class="per-drill">下钻 ›</text></view>
+          </view>
+        </block>
+      </scroll-view>
+    </view>
+  </view>
+</view>

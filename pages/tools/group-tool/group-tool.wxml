@@ -1,0 +1,118 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">分组排班助手</view>
+      <view class="tool-subtitle">名单分团分桌支持顺序均分或随机打乱；轮值排班可选顺序轮转、随机抽班、均衡补差，并能落到具体日期、跳过周末、看每人值班次数。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="chip-row">
+    <view class="chip {{tab === 'group' ? 'on' : ''}}" data-tab="group" bindtap="setTab">名单分组</view>
+    <view class="chip {{tab === 'shift' ? 'on' : ''}}" data-tab="shift" bindtap="setTab">轮值排班</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">人员名单</view>
+      <view class="card-hint">每行一个，逗号顿号也可</view>
+    </view>
+    <textarea class="ipt area" value="{{names}}" data-key="names" bindinput="onField" placeholder="每行一个名字" />
+
+    <block wx:if="{{tab === 'group'}}">
+      <view class="seg">
+        <view class="seg-item {{groupMode === 'size' ? 'on' : ''}}" data-mode="size" bindtap="setGroupMode">按每组上限</view>
+        <view class="seg-item {{groupMode === 'count' ? 'on' : ''}}" data-mode="count" bindtap="setGroupMode">按组数均分</view>
+      </view>
+      <view wx:if="{{groupMode === 'size'}}" class="field">
+        <view class="field-label">每组上限</view>
+        <input class="field-ipt" type="number" value="{{limit}}" data-key="limit" bindinput="onField" placeholder="3" />
+        <view class="field-unit">人</view>
+      </view>
+      <view wx:else class="field">
+        <view class="field-label">分成几组</view>
+        <input class="field-ipt" type="number" value="{{groupCount}}" data-key="groupCount" bindinput="onField" placeholder="4" />
+        <view class="field-unit">组</view>
+      </view>
+      <view class="chip-row">
+        <view class="chip {{groupShuffle ? 'on' : ''}}" bindtap="toggleShuffle">随机打乱再分</view>
+      </view>
+    </block>
+
+    <block wx:else>
+      <view class="card-sub">排班规则</view>
+      <view class="seg">
+        <view wx:for="{{rules}}" wx:key="id" class="seg-item {{rule === item.id ? 'on' : ''}}" data-rule="{{item.id}}" bindtap="setRule">{{item.name}}</view>
+      </view>
+      <view class="rule-tip" wx:if="{{rule === 'seq'}}">严格按名单顺序循环，第 1 天第 1 个人，看完就知道下一班是谁。</view>
+      <view class="rule-tip" wx:elif="{{rule === 'random'}}">每天随机抽人，一轮之内不重复；点「换一批」重新洗牌。</view>
+      <view class="rule-tip" wx:else>谁值班次数少就排谁，并尽量不排昨天刚值过的人，适合长期轮值。</view>
+      <view class="field">
+        <view class="field-label">每天值班</view>
+        <input class="field-ipt" type="number" value="{{perDay}}" data-key="perDay" bindinput="onField" placeholder="1" />
+        <view class="field-unit">人</view>
+      </view>
+      <view class="field">
+        <view class="field-label">排班天数</view>
+        <input class="field-ipt" type="number" value="{{days}}" data-key="days" bindinput="onField" placeholder="7" />
+        <view class="field-unit">天</view>
+      </view>
+      <view class="card-sub">起始日期（选填，填了每行落到几月几日周几）</view>
+      <picker mode="date" value="{{startDate}}" bindchange="onDate">
+        <view class="picker-val mono">{{startDate || '未选，只显示第 N 天'}}</view>
+      </picker>
+      <view class="chip-row">
+        <view class="chip {{skipWeekend ? 'on' : ''}}" bindtap="toggleSkip">跳过周末</view>
+        <view wx:if="{{startDate}}" class="chip" bindtap="clearDate">清除日期</view>
+      </view>
+    </block>
+
+    <view wx:if="{{(tab === 'shift' && rule !== 'seq') || (tab === 'group' && groupShuffle)}}" class="btn-row end">
+      <view class="primary-btn" bindtap="reshuffle">换一批</view>
+    </view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 分组结果 -->
+  <view wx:if="{{tab === 'group' && groups.length}}" class="panel card">
+    <view class="card-heading">
+      <view class="card-title">共 {{groups.length}} 组</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="copyAll">{{copied ? '已复制 ✓' : '复制全部'}}</view><view class="copy-btn" bindtap="saveImage">存为图片</view></view>
+    </view>
+    <view class="group-note">{{groupNote}}</view>
+    <view wx:for="{{groups}}" wx:key="index" class="res-block">
+      <view class="res-title">{{item.title}}</view>
+      <view class="res-body">{{item.text}}</view>
+    </view>
+  </view>
+
+  <!-- 排班结果 -->
+  <view wx:if="{{tab === 'shift' && shift.length}}" class="panel card">
+    <view class="card-heading">
+      <view class="card-title">轮值表</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="copyAll">{{copied ? '已复制 ✓' : '复制全部'}}</view><view class="copy-btn {{calBusy ? 'busy' : ''}}" bindtap="addShiftToCalendar">写入日历</view><view class="copy-btn" bindtap="saveImage">存为图片</view></view>
+    </view>
+    <view class="hero-line {{hero.state}}">
+      <text class="hero-big">{{hero.big}}</text>
+      <text class="hero-label">{{hero.label}}</text>
+    </view>
+    <view wx:for="{{shift}}" wx:key="index" class="res-row">
+      <text class="res-day">{{item.title}}</text>
+      <text class="res-who">{{item.text}}</text>
+    </view>
+    <view class="card-sub">每人值班次数</view>
+    <view wx:for="{{duty}}" wx:key="name" class="duty-row">
+      <text class="duty-name">{{item.name}}</text>
+      <view class="duty-bar"><view class="duty-fill" style="width:{{item.pct}}%"></view></view>
+      <text class="duty-n mono">{{item.n}} 班</text>
+    </view>
+    <view wx:if="{{skipWeekend && startDate}}" class="note-box"><text class="note-text">已跳过周六周日，天数按自然日往后数，所以最后一行可能晚于「排班天数」的直觉值。</text></view>
+  </view>
+
+  <view class="tip-line">分组在总人数不变时尽量均分；随机与均衡都以当前名单为范围，换一批只换种子不打乱你已改好的名字。存为图片会把规则与全部名单一起画进去。</view>
+
+  <!-- 导出画布：节点留在视口内（真机上推到视口外就不渲染），但透明 + 沉底 + 不吃手势，看上去并不存在；宽度固定，高度由导出内容实测后写入 -->
+  <canvas type="2d" id="exportCanvas" class="offscreen-canvas" style="height: {{cvH}}px;"></canvas>
+  <!-- 旧式 canvas-id 画布：部分机型拿不到 2d 原生节点（就是「画布未就绪」那批），导出时退到这条链路 -->
+  <canvas canvas-id="exportLegacy" id="exportLegacy" class="offscreen-canvas" style="height: {{cvH}}px;"></canvas>
+</view>

@@ -1,0 +1,7 @@
+/* viewer 页提示态样式：page/panel/card/primary-btn/secondary-btn 复用 app.wxss */
+.v-title { font-size: 28rpx; font-weight: 750; color: #242A3C; margin-bottom: 14rpx; }
+.v-notice { font-size: 21rpx; color: #57606F; line-height: 1.65; background: #EFF1F5; border: 1rpx solid #E2E7EE; border-left: 6rpx solid #8C6B1F; border-radius: 16rpx; padding: 16rpx 20rpx; }
+.v-url { margin-top: 16rpx; font-family: monospace; font-size: 21rpx; color: #2E5478; line-height: 1.5; word-break: break-all; }
+.v-row { display: flex; gap: 16rpx; margin-top: 24rpx; }
+.v-row .primary-btn, .v-row .secondary-btn { flex: 1; }
+.v-back { margin-top: 24rpx; }

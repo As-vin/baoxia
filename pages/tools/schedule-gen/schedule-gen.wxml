@@ -1,0 +1,73 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">活动流程时间轴</view>
+      <view class="tool-subtitle">活动流程（婚礼/会议/团建/发布会/生日）与学校作息（通用/小学/初中/高中/幼儿园）模板一键载入，条目可增删改；下方按时段给出强度分布，复制为纯文本可直接粘贴，选定活动日期后还能逐条写入手机日历。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="chip-row">
+    <view class="chip {{tab === 'event' ? 'on' : ''}}" data-tab="event" bindtap="setTab">活动流程</view>
+    <view class="chip {{tab === 'school' ? 'on' : ''}}" data-tab="school" bindtap="setTab">学校作息</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">{{title}}</view>
+      <view wx:if="{{tab === 'event'}}" class="heading-tools"><view class="copy-btn {{calBusy ? 'busy' : ''}}" bindtap="addFlowToCalendar">写入日历</view></view>
+    </view>
+    <view class="card-sub">选择模板载入</view>
+    <view class="chip-row">
+      <view wx:for="{{presets}}" wx:key="index" class="chip {{currentPreset === item[1] ? 'on' : ''}}" data-key="{{item[1]}}" bindtap="loadPreset">{{item[0]}}</view>
+    </view>
+
+    <!-- 活动日期：写手机日历时用它拼每条日程的开始时间（作息模板不需要，故只在活动流程页出现） -->
+    <block wx:if="{{tab === 'event'}}">
+      <view class="card-sub">活动日期（写入手机日历用，不填只能复制）</view>
+      <picker mode="date" value="{{eventDate}}" bindchange="onEventDate">
+        <view class="picker-val mono">{{eventDate || '点击选择活动日期'}}</view>
+      </picker>
+    </block>
+
+    <view class="card-sub">条目（时间点开选择，事项可增删改）</view>
+    <view class="row-head"><text class="col-time">时间</text><text class="col-text">事项</text><text class="col-op"></text></view>
+    <view wx:for="{{rows}}" wx:key="index" class="row-item">
+      <!-- 时间用 picker 选而不是手打，与日期选择一致，不会输成 8:0 / 25:61 -->
+      <picker mode="time" value="{{item.time || '08:00'}}" data-index="{{index}}" data-field="time" bindchange="onRow">
+        <view class="col-time mono picker {{item.time ? '' : 'empty'}}">{{item.time || '选时间'}}</view>
+      </picker>
+      <input class="col-text" type="text" value="{{item.text}}" data-index="{{index}}" data-field="text" bindinput="onRow" placeholder="事项" />
+      <text class="col-op del" data-index="{{index}}" bindtap="removeRow">删除</text>
+    </view>
+    <view class="btn-row eq" style="margin-top:16rpx;">
+      <button class="secondary-btn" bindtap="addRow">＋ 添加一行</button>
+      <button class="secondary-btn danger-btn" bindtap="clearAllRows">清空全部</button>
+      <button class="primary-btn" bindtap="copyText">{{copied ? '已复制 ✓' : '复制时间表'}}</button>
+    </view>
+  </view>
+
+  <!-- 时段分布图：按小时分柱，一眼看出哪里挤、哪里空 -->
+  <view wx:if="{{hours.length}}" class="panel card">
+    <view class="card-heading">
+      <view class="card-title">时段强度分布</view>
+      <view class="card-hint">柱长 = 该时段安排项数</view>
+    </view>
+    <view class="hero-line {{hero.state}}">
+      <text class="hero-big">{{hero.big}}</text>
+      <text class="hero-label">{{hero.label}}</text>
+    </view>
+    <view wx:for="{{hours}}" wx:key="label" class="hr-row">
+      <text class="hr-name mono">{{item.label}}</text>
+      <view class="hr-bar"><view class="hr-fill {{item.n >= 3 ? 'hi' : (item.n ? 'mid' : 'zero')}}" style="width:{{item.pct}}%"></view></view>
+      <text class="hr-n mono">{{item.n}} 项</text>
+      <text class="hr-level {{item.n >= 3 ? 'hot' : (item.n ? '' : 'none')}}">{{item.level}}</text>
+    </view>
+    <view wx:if="{{busyNote}}" class="note-box"><text class="note-text">{{busyNote}}</text></view>
+  </view>
+  <view wx:else class="panel card">
+    <view class="note-text">{{busyNote}}</view>
+  </view>
+
+  <view class="tip-line">时间表与当前选的模板一起存在本机，切走再回来不会串模板；切换模板直接切，只有当前模板被改过才会问一句要不要保存修改。</view>
+</view>

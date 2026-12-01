@@ -1,0 +1,84 @@
+<!-- 常用网址大全：首字徽章 + 站点名 + 网址 + 简介，卡片底部一键拷贝链接 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+
+  <!-- ====== 页面头部 ====== -->
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">常用网址大全</view>
+      <view class="tool-subtitle">
+        搜索引擎、门户、社媒、视频、技术、开发、云服务、学习、设计、购物等常用站点，共 {{totalCount}} 条，按名称或域名搜索，一键拷贝链接。
+      </view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">
+      {{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}
+    </view>
+  </view>
+
+  <!-- ====== 使用提示 ====== -->
+  <view class="notice panel">
+    <view class="notice-title">使用提示</view>
+    <view class="notice-text">
+      点「拷贝链接」复制网址后，用手机浏览器或微信「搜一搜 / 粘贴」打开即可。左侧图标优先取站点自己的官方 favicon（需联网，拉不到就自动回退成首字母彩色徽章，底色仍区分大类），可按需自行增删网站数据。
+    </view>
+  </view>
+
+  <!-- ====== 固定搜索区 ====== -->
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input placeholder="搜索站点名或域名（如 知乎、github）" value="{{keyword}}" bindinput="onSearchInput" confirm-type="search" />
+      <text wx:if="{{keyword}}" class="clear-search" catchtap="clearSearch">×</text>
+    </view>
+
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view wx:for="{{categories}}" wx:key="*this" class="category-chip {{activeCategory === item ? 'active' : ''}}" data-category="{{item}}" bindtap="selectCategory">
+          {{item}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ====== 列表头部 ====== -->
+  <view class="list-heading">
+    <view class="list-title">网站目录</view>
+    <view class="list-count">已渲染 {{cards.length}} / {{matchedCount}} 条</view>
+
+  </view>
+  <!-- 还有未加载的卡片时提示继续下滑 -->
+  <view wx:if="{{cards.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 条）</view>
+
+  <!-- ====== 网站卡片 ====== -->
+  <view wx:for="{{cards}}" wx:key="id" class="site-card panel" data-url="{{item.url}}" bindtap="copyItem">
+    <view class="site-card-body">
+      <view class="site-badge {{item.tone}}">
+        <image wx:if="{{item.icon}}" class="badge-img" src="{{item.icon}}" mode="aspectFit" lazy-load="{{true}}" data-id="{{item.id}}" binderror="onIconError" />
+        <text wx:else>{{item.logo}}</text>
+      </view>
+      <view class="site-main">
+        <view class="site-heading">
+          <text class="site-name">{{item.name}}</text>
+          <text class="site-cat">{{item.category}}</text>
+        </view>
+        <view class="site-url mono">{{item.url}}</view>
+        <view wx:if="{{item.desc}}" class="site-desc">{{item.desc}}</view>
+      </view>
+    </view>
+    <view class="site-card-footer">
+      <button class="copy-inline-btn" size="mini" data-url="{{item.url}}" catchtap="copyItem">{{copiedUrl === item.url ? '已复制 ✓' : '拷贝链接'}}</button>
+    </view>
+  </view>
+
+  <!-- ====== 空状态 ====== -->
+  <view wx:if="{{cards.length === 0}}" class="empty-state panel">
+    <view class="empty-title">没有找到相关网站</view>
+    <view class="muted">换一个关键词，或切换上方分类标签试试。</view>
+  </view>
+
+  <view class="tip-line">收录的都是公开常用站点，可按需要自行增删 website-data.js 数据。</view>
+
+  <view wx:if="{{showBackToTop}}" class="back-to-top-btn" catchtap="scrollToTop">↑ 顶部</view>
+
+</view>
+</scroll-view>

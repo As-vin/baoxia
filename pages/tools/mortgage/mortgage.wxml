@@ -1,0 +1,89 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">房贷计算器</view>
+      <view class="tool-subtitle">商贷 / 公积金 / 组合贷，等额本息与等额本金，测算月供与总利息。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">贷款类型</view></view>
+    <view class="seg">
+      <view class="seg-item {{loanType === 'normal' ? 'on' : ''}}" data-type="normal" bindtap="setType">商业贷</view>
+      <view class="seg-item {{loanType === 'fund' ? 'on' : ''}}" data-type="fund" bindtap="setType">公积金</view>
+      <view class="seg-item {{loanType === 'combo' ? 'on' : ''}}" data-type="combo" bindtap="setType">组合贷</view>
+    </view>
+    <view class="seg">
+      <view class="seg-item {{method === 'equal' ? 'on' : ''}}" data-method="equal" bindtap="setMethod">等额本息</view>
+      <view class="seg-item {{method === 'principal' ? 'on' : ''}}" data-method="principal" bindtap="setMethod">等额本金</view>
+    </view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">贷款信息</view></view>
+
+    <view wx:if="{{loanType !== 'fund'}}" class="field">
+      <view class="field-label">商贷金额</view>
+      <input class="field-ipt" type="digit" value="{{cAmount}}" data-key="cAmount" bindinput="onField" placeholder="0" />
+      <view class="field-unit">万元</view>
+    </view>
+    <view wx:if="{{loanType !== 'fund'}}" class="field">
+      <view class="field-label">商贷利率</view>
+      <input class="field-ipt" type="digit" value="{{cRate}}" data-key="cRate" bindinput="onField" placeholder="0" />
+      <view class="field-unit">年%</view>
+    </view>
+
+    <view wx:if="{{loanType !== 'normal'}}" class="field">
+      <view class="field-label">公积金金额</view>
+      <input class="field-ipt" type="digit" value="{{fAmount}}" data-key="fAmount" bindinput="onField" placeholder="0" />
+      <view class="field-unit">万元</view>
+    </view>
+    <view wx:if="{{loanType !== 'normal'}}" class="field">
+      <view class="field-label">公积金利率</view>
+      <input class="field-ipt" type="digit" value="{{fRate}}" data-key="fRate" bindinput="onField" placeholder="0" />
+      <view class="field-unit">年%</view>
+    </view>
+
+    <view class="field">
+      <view class="field-label">贷款年限</view>
+      <input class="field-ipt" type="digit" value="{{years}}" data-key="years" bindinput="onField" placeholder="0" />
+      <view class="field-unit">年</view>
+    </view>
+
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <view wx:if="{{result}}" class="panel card anim-result">
+    <view class="card-heading">
+      <view class="card-title">{{result.title}}</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制结果'}}</view></view>
+    </view>
+    <view class="result-box">
+      <view class="result-line" wx:for="{{result.lines}}" wx:key="k">
+        <text class="result-key">{{item.k}}</text>
+        <text class="result-val">{{item.v}}</text>
+      </view>
+    </view>
+
+    <!-- 还款曲线：逐月本金/利息堆叠柱，错峰生长动画呈现前期利息重、后期本金重的结构变化 -->
+    <view wx:if="{{result.chart.length}}" class="chart-wrap">
+      <view class="chart-head">
+        <view class="chart-title">逐月还款结构</view>
+        <view class="chart-legend">
+          <view class="cl-item"><view class="cl-sw cl-pr"></view><text>本金</text></view>
+          <view class="cl-item"><view class="cl-sw cl-it"></view><text>利息</text></view>
+        </view>
+      </view>
+      <view class="chart">
+        <view class="bar" wx:for="{{result.chart}}" wx:key="index" style="animation-delay:{{item.d}}ms">
+          <view class="bar-it" style="height:{{item.hi}}%"></view>
+          <view class="bar-pr" style="height:{{item.h}}%"></view>
+        </view>
+      </view>
+      <view class="chart-axis"><text>第 1 月</text><text>贷款末期</text></view>
+    </view>
+  </view>
+
+  <view class="tip-line">测算按贷款全额、固定利率近似，实际以银行放款与利率调整为准。</view>
+</view>

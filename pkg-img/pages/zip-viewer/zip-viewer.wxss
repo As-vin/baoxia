@@ -1,0 +1,36 @@
+/* ZIP 内容查看器特有样式（公共 .card/.ipt/.upload-area/.copy-btn 见 app.wxss） */
+
+/* 概要 */
+.file-name { font-size: 24rpx; color: #57606F; word-break: break-all; padding-bottom: 14rpx; border-bottom: 1rpx dashed #E7EAEF; }
+.sum-grid { display: flex; margin: 12rpx 0 4rpx; }
+.sum-cell { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6rpx; }
+.sum-cell + .sum-cell { border-left: 1rpx solid #EEF0F4; }
+.sum-num { font-size: 26rpx; font-weight: 800; color: #2E5478; }
+.sum-label { font-size: 18rpx; color: #98A0AE; }
+
+/* 清单行 */
+.list-card { padding: 8rpx 24rpx; }
+.fr { display: flex; align-items: center; gap: 16rpx; padding: 20rpx 0; border-top: 1rpx solid #EEF0F4; }
+.fr:first-child { border-top: 0; }
+.fr-ico { flex-shrink: 0; font-size: 34rpx; width: 44rpx; text-align: center; }
+.fr-main { flex: 1; min-width: 0; }
+.fr-name { font-size: 26rpx; font-weight: 700; color: #23273A; }
+.fr-path { font-size: 19rpx; color: #98A0AE; margin-top: 4rpx; word-break: break-all; }
+.fr-size { flex-shrink: 0; font-size: 22rpx; color: #2E5478; font-weight: 700; }
+.fr:active { background: #F5F6F9; }
+.muted.center { text-align: center; padding: 40rpx 0; }
+
+/* 预览抽屉：mask 上 catchtouchmove 阻断手势穿透底层页面（sheet 上不能挂，否则内部 scroll-view 划不动）；
+   sheet-body 高度由 js measureBody 实测后内联 px 给定（flex 链路真机解析不可靠，
+   scroll-view 拿不到确定高度就不会内滚而是带动整页） */
+.mask { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(28, 33, 48, 0.5); display: flex; align-items: flex-end; z-index: 30; }
+.sheet { width: 100%; max-height: 78vh; background: #FFFFFF; border-radius: 28rpx 28rpx 0 0; display: flex; flex-direction: column; padding-bottom: env(safe-area-inset-bottom); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; padding: 26rpx 30rpx; border-bottom: 1rpx solid #EEF0F4; }
+.sheet-title { font-size: 25rpx; font-weight: 700; color: #1C2130; flex: 1; min-width: 0; word-break: break-all; }
+.sheet-close { flex-shrink: 0; width: 52rpx; height: 52rpx; line-height: 52rpx; text-align: center; color: #79818F; font-size: 30rpx; }
+.sheet-copy { flex-shrink: 0; margin-right: 8rpx; padding: 8rpx 24rpx; border-radius: 999rpx; background: #F3F5F8; border: 1rpx solid #E2E6EE; color: #2E5478; font-size: 22rpx; }
+.sheet-copy:active { opacity: 0.8; }
+.sheet-body { padding: 20rpx 30rpx; }
+.sheet-pre { font-size: 23rpx; line-height: 1.6; color: #2A3040; white-space: pre-wrap; word-break: break-all; display: block; }
+.sheet-note { padding: 60rpx 40rpx; text-align: center; color: #79818F; font-size: 24rpx; line-height: 1.7; }
+.applied-line { color: #B45309; font-size: 20rpx; margin-top: 16rpx; }

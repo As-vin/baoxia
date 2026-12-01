@@ -1,0 +1,45 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">XML 格式化</view>
+      <view class="tool-subtitle">美化 / 压缩 / 转义 / 反转义，标签配对错误自动定位。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="seg">
+    <view class="seg-item {{action === 'format' ? 'on' : ''}}" data-action="format" bindtap="setAction">美化</view>
+    <view class="seg-item {{action === 'minify' ? 'on' : ''}}" data-action="minify" bindtap="setAction">压缩</view>
+    <view class="seg-item {{action === 'escape' ? 'on' : ''}}" data-action="escape" bindtap="setAction">转义</view>
+    <view class="seg-item {{action === 'unescape' ? 'on' : ''}}" data-action="unescape" bindtap="setAction">反转义</view>
+  </view>
+
+  <view wx:if="{{action === 'format'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">缩进</view></view>
+    <view class="seg">
+      <view class="seg-item {{indent === 2 ? 'on' : ''}}" data-n="2" bindtap="setIndent">2 空格</view>
+      <view class="seg-item {{indent === 4 ? 'on' : ''}}" data-n="4" bindtap="setIndent">4 空格</view>
+    </view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">输入</view></view>
+    <textarea class="ipt mono area" value="{{input}}" bindinput="onInput" placeholder="输入 XML 文本" maxlength="-1" auto-height="{{false}}" />
+    <view class="btn-row">
+      <button class="primary-btn" bindtap="run">执行</button>
+      <view class="copy-btn" bindtap="loadExample">示例</view>
+      <view class="copy-btn" bindtap="clearAll">清空</view>
+    </view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">结果</view>
+      <view class="heading-tools"><view class="copy-btn {{output ? '' : 'disabled'}}" bindtap="copyOutput">{{copied ? '已复制 ✓' : '复制'}}</view></view>
+    </view>
+    <view class="result-box mono break">{{output || '结果将显示在这里'}}</view>
+  </view>
+
+  <view class="tip-line">处理均在本机完成，内容不会上传。</view>
+</view>

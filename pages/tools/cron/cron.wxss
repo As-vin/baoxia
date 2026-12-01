@@ -1,0 +1,36 @@
+/* CRON 工具样式：复用全局令牌，此处放本工具特有布局。 */
+.tool-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18rpx; margin: 8rpx 0 28rpx; }
+.tool-title { font-size: 38rpx; font-weight: 800; }
+.tool-subtitle { color: #7B8497; font-size: 22rpx; line-height: 1.5; margin-top: 10rpx; }
+.favorite-btn { flex-shrink: 0; padding: 13rpx 18rpx; border-radius: 999rpx; background: #FFFFFF; color: #6F7890; border: 1rpx solid #E7EAF2; font-size: 22rpx; }
+.favorite-btn.favorited { background: #F6EEF0; color: #B4485C; border-color: #F0DFE5; }
+.card { padding: 24rpx; margin-bottom: 22rpx; overflow: hidden; }
+.card-heading { display: flex; justify-content: space-between; align-items: center; gap: 12rpx; margin-bottom: 16rpx; flex-wrap: nowrap; }
+.card-title { font-size: 27rpx; font-weight: 750; flex-shrink: 0; }
+.card-hint { color: #9AA1B1; font-size: 20rpx; flex-shrink: 0; }
+.copy-btn { font-size: 20rpx; color: #2E5478; background: #EFF1F6; border-radius: 999rpx; padding: 6rpx 18rpx; line-height: 1.6; white-space: nowrap; align-self: center; }
+.ipt { width: 100%; background: #F8F9FC; border: 1rpx solid #EAEDF4; border-radius: 16rpx; padding: 22rpx 24rpx; font-size: 28rpx; line-height: 1.5; margin-bottom: 16rpx; min-height: 88rpx; }
+.mono { font-family: monospace; }
+/* 动作行：与全局规范一致，主按钮按内容自适应（不撑满整行），小胶囊同行靠右 */
+.btn-row { display: flex; align-items: center; gap: 14rpx; flex-wrap: nowrap; }
+.btn-row button { flex: 0 1 auto; min-width: 0; }
+.err { color: #B4453A; font-size: 21rpx; margin-top: 12rpx; }
+.desc { color: #555D73; font-size: 22rpx; margin-top: 12rpx; }
+
+.run-list { display: flex; flex-direction: column; gap: 10rpx; }
+.run-item { background: #F4F5F8; border-radius: 12rpx; padding: 14rpx 18rpx; font-size: 23rpx; color: #1C2130; animation: runSlide .32s ease-out both; }
+/* 未来执行时刻逐条错峰滑入，解析一次像时间轴依次点亮 */
+@keyframes runSlide { from { opacity: 0; transform: translateX(-24rpx); } to { opacity: 1; transform: translateX(0); } }
+
+.gen-grid { display: flex; gap: 10rpx; }
+.gen-item { flex: 1; text-align: center; min-width: 0; }
+.gen-label { font-size: 20rpx; color: #7B8497; margin-bottom: 8rpx; }
+/* 段数切换 chip：与卡片标题同行，不换行、不撑破头部 */
+.mode-row { display: flex; align-items: center; gap: 8rpx; flex-shrink: 0; }
+.mode-chip { font-size: 19rpx; color: #7B8497; background: #F1F2F8; border-radius: 999rpx; padding: 6rpx 16rpx; white-space: nowrap; }
+.mode-chip.active { color: #FFFFFF; background: #242A3C; }
+.gen-val { background: #F1F2F8; border-radius: 12rpx; padding: 14rpx 4rpx; font-size: 22rpx; color: #1C2130; word-break: break-all; }
+
+.chip-row { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.chip { font-size: 20rpx; color: #2E5478; background: #EFF1F6; border-radius: 999rpx; padding: 8rpx 18rpx; }
+.tip-line { color: #9AA1B1; text-align: center; font-size: 20rpx; padding: 10rpx 0 30rpx; }

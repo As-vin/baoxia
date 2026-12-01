@@ -1,0 +1,187 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">课表约束配置</view>
+      <view class="tool-subtitle">把「一天几节、每周几天、谁教什么、每科不少于几节」说清楚，生成时才不用来回返工。改动即时落本机。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '★ 已收藏' : '☆ 收藏'}}</view>
+  </view>
+
+  <!-- ① 基本信息 -->
+  <view class="panel card" id="sec-base">
+    <view class="card-heading">
+      <view class="sec-title"><text class="sec-no">1</text><text class="sec-nm">这份课表叫什么</text></view>
+      <view class="card-hint">{{hasCells ? '已生成课表' : '还没生成'}}</view>
+    </view>
+    <input class="ipt" value="{{name}}" data-field="name" bindinput="onField" placeholder="班级或用途，例如 高一(3)班" />
+
+    <view class="sub-head">
+      <view class="sub-title">关联班级</view>
+      <view class="heading-tools">
+        <view class="copy-btn" bindtap="newClass">新建班级</view>
+        <view class="copy-btn" bindtap="openStudents">去名单</view>
+      </view>
+    </view>
+    <picker class="cls-picker" range="{{classNames}}" value="{{classIndex}}" bindchange="pickClass">
+      <view class="cls-val">
+        <text class="cls-nm">{{classNames[classIndex]}}</text>
+        <text class="cls-info">{{classInfo}}</text>
+      </view>
+    </picker>
+
+    <view class="sub-head"><view class="sub-title">每周上课天数</view></view>
+    <view class="seg">
+      <view wx:for="{{dayOpts}}" wx:key="*this" class="seg-item {{days === item ? 'on' : ''}}" data-d="{{item}}" bindtap="setDays">周{{item === 5 ? '一至周五' : (item === 6 ? '六' : '日')}}</view>
+    </view>
+
+    <view class="sub-head"><view class="sub-title">生成规则</view></view>
+    <view class="seg">
+      <view wx:for="{{ruleOpts}}" wx:key="key" class="seg-item two {{rule === item.key ? 'on' : ''}}" data-key="{{item.key}}" data-i="{{index}}" bindtap="setRule">
+        <text class="sg-n">{{item.name}}</text>
+        <text class="sg-h">{{item.hint}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- ② 上课时段 -->
+  <view class="panel card" id="sec-periods">
+    <view class="card-heading">
+      <view class="sec-title"><text class="sec-no">2</text><text class="sec-nm">每天几节课</text></view>
+      <view class="heading-tools">
+        <picker range="{{stageNames}}" bindchange="loadStage">
+          <view class="copy-btn go">载入作息</view>
+        </picker>
+        <view class="copy-btn" bindtap="addPeriod">加一节</view>
+      </view>
+    </view>
+    <view class="card-hint-inline">{{periods.length}} 节 × {{days}} 天 = {{slots}} 个课时格 · 「载入作息」可一键取学校通用 / 小学 / 初中 / 高中，之后每节都能改名改时间</view>
+    <view wx:for="{{periods}}" wx:key="index" class="pd-row">
+      <view class="pd-idx">{{index + 1}}</view>
+      <input class="pd-label" value="{{item.label}}" data-i="{{index}}" data-field="label" bindblur="onPeriod" placeholder="节次" />
+      <picker class="pd-tm" mode="time" value="{{item.start}}" data-i="{{index}}" data-field="start" bindchange="onPeriod">
+        <view class="tm-val">{{item.start || '开始'}}</view>
+      </picker>
+      <text class="tm-dash">–</text>
+      <picker class="pd-tm" mode="time" value="{{item.end}}" data-i="{{index}}" data-field="end" bindchange="onPeriod">
+        <view class="tm-val">{{item.end || '结束'}}</view>
+      </picker>
+      <view class="pd-del" data-i="{{index}}" bindtap="delPeriod">×</view>
+    </view>
+    <view wx:if="{{!periods.length}}" class="empty-tip">还没有时段，点上方「载入作息」一键取小学 / 初中 / 高中的节次，或手动加一节。</view>
+  </view>
+
+  <!-- ③ 老师档案 -->
+  <view class="panel card" id="sec-teachers">
+    <view class="card-heading">
+      <view class="sec-title"><text class="sec-no">3</text><text class="sec-nm">老师档案</text></view>
+      <view class="heading-tools"><view class="copy-btn go" bindtap="addTeacher">加一位</view></view>
+    </view>
+    <view wx:for="{{teachers}}" wx:key="id" class="t-row">
+      <view class="t-avatar-wrap">
+        <image wx:if="{{item.avatar}}" class="t-avatar" src="{{item.avatar}}" mode="aspectFill" data-i="{{index}}" bindtap="pickAvatar" />
+        <view wx:else class="t-avatar t-ph" data-i="{{index}}" bindtap="pickAvatar">{{item.initial}}</view>
+        <view wx:if="{{item.avatar}}" class="t-avatar-del" data-i="{{index}}" bindtap="clearAvatar">×</view>
+        <view wx:else class="t-avatar-cam">换头像</view>
+      </view>
+      <view class="t-body">
+        <view class="t-line">
+          <input class="t-ipt w-name" value="{{item.name}}" data-i="{{index}}" data-field="name" bindblur="onTeacher" placeholder="姓名" />
+          <input class="t-ipt" value="{{item.subject}}" data-i="{{index}}" data-field="subject" bindblur="onTeacher" placeholder="教什么，如 数学" />
+          <view class="pd-del" data-i="{{index}}" bindtap="delTeacher">×</view>
+        </view>
+        <input class="t-ipt w-full" type="number" value="{{item.phone}}" data-i="{{index}}" data-field="phone" bindblur="onTeacher" placeholder="联系方式（课表卡片上会显示）" />
+      </view>
+    </view>
+    <view wx:if="{{!teachers.length}}" class="empty-tip">还没录老师。不填也能排课，只是课表卡片上不显示任课信息。</view>
+    <view class="guide-note">头像存在本机，不随课表包导出；联系方式仅用于本机展示，不会上传。</view>
+  </view>
+
+  <!-- ④ 科目与权重约束 -->
+  <view class="panel card" id="sec-courses">
+    <view class="card-heading">
+      <view class="sec-title"><text class="sec-no">4</text><text class="sec-nm">科目 · 颜色 · 权重 · 下限</text></view>
+      <view class="heading-tools">
+        <view class="copy-btn" bindtap="quickAddCourses">快加常用</view>
+        <view class="copy-btn go" bindtap="addCourse">加科目</view>
+      </view>
+    </view>
+    <view wx:for="{{courses}}" wx:key="id" class="cs-card">
+      <view class="cs-line">
+        <view class="cs-chip" style="background: {{item.color}}; color: {{item.ink}}">{{item.name || '科目'}}</view>
+        <input class="t-ipt w-name big" value="{{item.name}}" data-i="{{index}}" data-field="name" bindblur="onCourse" placeholder="科目名" />
+        <view class="pd-del" data-i="{{index}}" bindtap="delCourse">×</view>
+      </view>
+      <!-- 选色：整块色板铺开，选中那颗带勾，点一下就换 -->
+      <view class="cs-sw-row">
+        <view class="cs-sw-lb">格子颜色</view>
+        <view class="cs-sw-list">
+          <view wx:for="{{colors}}" wx:for-item="c" wx:for-index="ci" wx:key="*this"
+                class="cs-sw {{item.color === c ? 'on' : ''}}" style="background: {{c}}"
+                data-i="{{index}}" data-c="{{c}}" bindtap="setColor">
+            <text wx:if="{{item.color === c}}" class="sw-tick">✓</text>
+          </view>
+        </view>
+      </view>
+      <view class="cs-line">
+        <picker class="picker-flex" range="{{tNames}}" value="{{item.teacherIdx}}" data-i="{{index}}" bindchange="setCourseTeacher">
+          <view class="picker-val thin small">
+            <text class="pk-lb">任课老师</text>
+            <text class="pk-v">{{tNames[item.teacherIdx]}}</text>
+          </view>
+        </picker>
+      </view>
+      <view class="num-row">
+        <view class="num-cell">
+          <input class="num-ipt" type="number" value="{{item.weight}}" data-i="{{index}}" data-field="weight" bindblur="blurCourse" />
+          <view class="num-lb">权重</view>
+        </view>
+        <view class="num-cell">
+          <input class="num-ipt" type="number" value="{{item.dayMin}}" data-i="{{index}}" data-field="dayMin" bindblur="blurCourse" />
+          <view class="num-lb">每天 ≥</view>
+        </view>
+        <view class="num-cell">
+          <input class="num-ipt" type="number" value="{{item.dayMax}}" data-i="{{index}}" data-field="dayMax" bindblur="blurCourse" />
+          <view class="num-lb">每天 ≤</view>
+        </view>
+        <view class="num-cell">
+          <input class="num-ipt" type="number" value="{{item.weekMin}}" data-i="{{index}}" data-field="weekMin" bindblur="blurCourse" />
+          <view class="num-lb">每周 ≥</view>
+        </view>
+        <view class="num-cell">
+          <input class="num-ipt" type="number" value="{{item.weekMax}}" data-i="{{index}}" data-field="weekMax" bindblur="blurCourse" />
+          <view class="num-lb">每周 ≤</view>
+        </view>
+      </view>
+      <view class="cs-fb" wx:if="{{periods.length}}">
+        <text class="fb-lb">禁排</text>
+        <view class="chip-row tight">
+          <view wx:for="{{item.forbidChips}}" wx:for-item="f" wx:key="p" class="chip {{f.on ? 'on' : ''}}" data-i="{{index}}" data-p="{{f.p}}" bindtap="toggleForbid">{{f.label}}</view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{!courses.length}}" class="empty-tip">一门科目都还没有，点右上「快加常用」一次放入语数英体音美，或点「加科目」自己填。</view>
+  </view>
+
+  <!-- ⑤ 名额预演 -->
+  <view wx:if="{{courses.length && periods.length}}" class="panel card" id="sec-alloc">
+    <view class="card-heading">
+      <view class="sec-title"><text class="sec-no">5</text><text class="sec-nm">按权重生成的名额预演</text></view>
+      <view class="card-hint">{{allocSum}} / {{slots}} 格</view>
+    </view>
+    <view class="al-row" wx:for="{{alloc}}" wx:key="id">
+      <view class="al-dot" style="background: {{item.color}}"></view>
+      <view class="al-name">{{item.name}}</view>
+      <view class="al-bar"><view class="al-fill" style="width: {{slots ? (item.week * 100 / slots) : 0}}%; background: {{item.color}}"></view></view>
+      <view class="al-n">{{item.week}} 节</view>
+    </view>
+    <view wx:if="{{allocNote}}" class="err">{{allocNote}}</view>
+    <view class="guide-note">权重只决定「谁多谁少」，硬下限（每周≥ / 每天≥）会先兜住再按权重分剩余名额。</view>
+  </view>
+
+  <view class="btn-row eq fix-row">
+    <view class="secondary-btn" bindtap="saveOnly">保存</view>
+    <view class="primary-btn" bindtap="generateNow">生成课表</view>
+  </view>
+
+  <view class="tip-line">生成的课表在课表页可按住课程拖拽交换、确认后锁定；返回上一页不会丢失配置。</view>
+</view>

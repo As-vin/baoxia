@@ -1,0 +1,89 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">文本 Diff</view>
+      <view class="tool-subtitle">行级 / 词级对比两段文本，高亮增删并给出统计。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="seg">
+    <view class="seg-item {{mode === 'line' ? 'on' : ''}}" data-mode="line" bindtap="setMode">行级对比</view>
+    <view class="seg-item {{mode === 'word' ? 'on' : ''}}" data-mode="word" bindtap="setMode">词级对比</view>
+  </view>
+
+  <!-- 差异结果置顶：打开先看到结论，要改文本再往下滚 -->
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">差异结果</view>
+      <view class="heading-tools">
+        <view wx:if="{{mode === 'line'}}" class="mini-btn {{onlyDiff ? 'on' : ''}}" bindtap="toggleOnlyDiff">只看差异</view>
+        <view class="copy-btn" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制'}}</view>
+      </view>
+    </view>
+
+    <!-- 图例即统计：色块对应行背景，后面直接跟条数，不再把数字挤在标题行 -->
+    <view class="diff-legend">
+      <view class="lg-item"><view class="sw sw-add"></view><text>新增</text><text class="lg-n">{{summary.add}}</text></view>
+      <view class="lg-item"><view class="sw sw-del"></view><text>删除</text><text class="lg-n">{{summary.del}}</text></view>
+      <view class="lg-item"><view class="sw sw-same"></view><text>未变</text><text class="lg-n">{{summary.same}}</text></view>
+    </view>
+    <view wx:if="{{!tooLong && summary.add + summary.del > 0}}" class="ov-bar">
+      <view class="ov-seg ov-add" style="width:{{bar.add}}%"></view>
+      <view class="ov-seg ov-del" style="width:{{bar.del}}%"></view>
+      <view class="ov-seg ov-same" style="width:{{bar.same}}%"></view>
+    </view>
+
+    <view wx:if="{{tooLong}}" class="err">文本过长（超出对比上限），请减少内容后重试。</view>
+
+    <!-- 行级：左侧颜色边 + 记号列 + 左右两个行号槽 + 正文，三列永远对齐 -->
+    <scroll-view wx:if="{{mode === 'line' && shownRows.length}}" scroll-y enhanced class="diff-scroll">
+      <view wx:for="{{shownRows}}" wx:key="key" class="dline d-{{item.op}}">
+        <text class="dmark">{{item.op === 'add' ? '+' : (item.op === 'del' ? '-' : '')}}</text>
+        <text class="dlno">{{item.ln || ''}}</text>
+        <text class="dlno">{{item.rn || ''}}</text>
+        <text class="dtext">{{item.text || ' '}}</text>
+      </view>
+    </scroll-view>
+    <view wx:if="{{mode === 'line' && shownRows.length}}" class="dl-hint">两个行号：左为原文 A，右为对比文本 B{{onlyDiff ? '（已只看差异，共隐去 ' + sameHidden + ' 行相同内容）' : ''}}</view>
+
+    <!-- 词级：内联高亮，删除线只画在旧内容上 -->
+    <view wx:if="{{mode === 'word' && wordOps.length}}" class="word-diff">
+      <text wx:for="{{wordOps}}" wx:key="index" class="w-{{item.op}}">{{item.text}}</text>
+    </view>
+
+    <view wx:if="{{!tooLong && !shownRows.length && !wordOps.length}}" class="diff-empty">
+      <text class="de-t">还没有可比的内容</text>
+      <text class="de-d">在下方填好原文 A 与对比文本 B，点「对比」；没思路就先点「示例」看效果。</text>
+    </view>
+  </view>
+
+  <!-- 两段输入：左右并排同高，一眼对得上哪段是哪段；高度固定，超出在框内自行滚动，
+       不会把下方两行按钮推到屏底的手势区上 -->
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">两段文本</view>
+      <view class="heading-tools"><text class="len-tip">A {{textA.length}} 字 · B {{textB.length}} 字</text></view>
+    </view>
+    <view class="duo">
+      <view class="duo-col">
+        <view class="col-head"><text class="col-tag tag-a">A</text><text class="col-name">原文</text><view class="x-btn {{textA ? '' : 'off'}}" data-k="A" bindtap="clearOne">×</view></view>
+        <textarea class="ipt mono area fix" value="{{textA}}" bindinput="onInputA" placeholder="输入第一份文本" maxlength="-1" auto-height="{{false}}" />
+      </view>
+      <view class="duo-col">
+        <view class="col-head"><text class="col-tag tag-b">B</text><text class="col-name">对比文本</text><view class="x-btn {{textB ? '' : 'off'}}" data-k="B" bindtap="clearOne">×</view></view>
+        <textarea class="ipt mono area fix" value="{{textB}}" bindinput="onInputB" placeholder="输入第二份文本" maxlength="-1" auto-height="{{false}}" />
+      </view>
+    </view>
+
+    <view class="btn-row end sub-row">
+      <view class="copy-btn" bindtap="loadExample">示例</view>
+      <view class="copy-btn" bindtap="swapAB">A/B 互换</view>
+      <view class="copy-btn" bindtap="clearAll">全部清空</view>
+    </view>
+    <!-- 主按钮单独整行且加高，并与屏底留出安全区，避免误触系统返回手势 -->
+    <button class="primary-btn btn-wide run-btn" bindtap="run">对比</button>
+  </view>
+
+  <view class="tip-line">对比均在本机完成，文本不会上传。</view>
+</view>

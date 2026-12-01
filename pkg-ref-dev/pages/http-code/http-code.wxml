@@ -1,0 +1,130 @@
+<!-- HTTP 状态码速查：卡片式速查手册，状态码徽章 + 原因短语 + 含义 + 场景，右下角一键复制 -->
+<!-- 标题和使用提示不固定；搜索框与分类标签上划到顶部时 sticky 固定 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+
+  <!-- ====== 页面头部：标题 + 副标题 + 收藏按钮（可滚动离开视口） ====== -->
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">HTTP 状态码速查</view>
+      <view class="tool-subtitle">
+        常见 HTTP 状态码含义与使用场景速查，按 1xx–5xx 分类着色，共涵盖 {{totalCount}} 个状态码，支持一键拷贝。
+      </view>
+    </view>
+    <view
+      class="favorite-btn {{isFavorite ? 'favorited' : ''}}"
+      bindtap="toggleFavorite"
+    >
+      {{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}
+    </view>
+  </view>
+
+  <!-- ====== 使用提示（可滚动离开视口） ====== -->
+  <view class="notice panel">
+    <view class="notice-title">使用提示</view>
+    <view class="notice-text">
+      徽章颜色按状态码大类区分：1xx 信息、2xx 成功、3xx 重定向、4xx 客户端错误、5xx 服务端错误。可输入状态码数字（如 404）或英文短语（如 Not Found）快速定位。
+    </view>
+  </view>
+
+  <!-- ====== 固定搜索区：上划到顶部时 sticky 固定（搜索框 + 分类标签） ====== -->
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input
+        placeholder="搜索状态码数字或原因短语"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        confirm-type="search"
+      />
+      <text
+        wx:if="{{keyword}}"
+        class="clear-search"
+        catchtap="clearSearch"
+      >×</text>
+    </view>
+
+    <!-- 分类标签栏（横向滚动，enhanced 防冒泡） -->
+    <scroll-view
+      class="category-scroll"
+      scroll-x
+      enhanced
+      show-scrollbar="{{false}}"
+    >
+      <view class="category-row">
+        <view
+          wx:for="{{categories}}"
+          wx:key="*this"
+          class="category-chip {{activeCategory === item ? 'active' : ''}}"
+          data-category="{{item}}"
+          bindtap="selectCategory"
+        >
+          {{item}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ====== 状态码列表 ====== -->
+  <view class="list-heading">
+    <view class="list-title">状态码速查</view>
+    <view class="list-count">
+      已渲染 {{cards.length}} / {{matchedCount}} 个
+    </view>
+
+  </view>
+  <!-- 还有未加载的卡片时提示继续下滑 -->
+  <view wx:if="{{cards.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 条）</view>
+
+  <view
+    wx:for="{{cards}}"
+    wx:key="id"
+    class="code-card panel"
+  >
+    <view class="code-card-body">
+      <!-- 状态码徽章：按大类着色 -->
+      <view class="code-badge {{item.tone}}">{{item.code}}</view>
+      <view class="code-main">
+        <view class="code-heading">
+          <text class="code-name">{{item.name}}</text>
+          <text class="code-cat">{{item.category}}</text>
+        </view>
+        <view class="code-desc">{{item.desc}}</view>
+        <view wx:if="{{item.scene}}" class="code-scene">场景：{{item.scene}}</view>
+      </view>
+    </view>
+
+    <!-- 右下角：一键复制 -->
+    <view class="code-card-footer">
+      <button
+        class="copy-inline-btn"
+        size="mini"
+        data-command="{{item.copyText}}"
+        bindtap="copyItem"
+      >拷贝</button>
+    </view>
+  </view>
+
+  <!-- ====== 空状态 ====== -->
+  <view
+    wx:if="{{cards.length === 0}}"
+    class="empty-state panel"
+  >
+    <view class="empty-title">没有找到匹配状态码</view>
+    <view class="muted">换一个关键词，或切换上方分类标签试试。</view>
+  </view>
+
+  <!-- ====== 底部提示 ====== -->
+  <view class="tip-line">
+    状态码说明依据 RFC 9110 整理，个别扩展码以服务器实现为准。
+  </view>
+
+  <!-- ====== 回到顶部按钮：滚动超过 200px 后显示 ====== -->
+  <view
+    wx:if="{{showBackToTop}}"
+    class="back-to-top-btn"
+    catchtap="scrollToTop"
+  >↑ 顶部</view>
+
+</view>
+</scroll-view>

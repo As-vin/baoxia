@@ -1,0 +1,65 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">随机抽签</view>
+      <view class="tool-subtitle">粘贴名单自动解析去重，支持几个名字一起转一起开（一次全部抽出）或依次逐个抽取，可开启允许重复抽中；名单自动缓存。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 结果区常驻并放在名单上方：开奖先看得到，不用往下拖 -->
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">抽签结果</view>
+      <view class="heading-tools">
+        <text wx:if="{{mode === 'seq' && seqActive}}" class="card-hint">已抽 {{result.length}} / {{n}}{{(!allowDup && left) ? ' · 剩 ' + left + ' 人可抽' : ''}}</text>
+        <view wx:if="{{!drawing && result.length}}" class="copy-btn" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制'}}</view>
+        <view wx:if="{{seqActive}}" class="copy-btn" bindtap="resetRound">重置</view>
+      </view>
+    </view>
+    <!-- 一次全部模式：N 个坑位同转同停（张三·李四·王五）；依次模式只有 1 个坑 -->
+    <view wx:if="{{drawing || settle}}" class="rolling-box {{settle ? 'settle' : ''}} {{rollCount > 1 ? 'multi' : ''}}" style="font-size: {{rollFont}}rpx;">
+      <block wx:for="{{rollingSlots}}" wx:key="index">
+        <text wx:if="{{index}}" class="roll-dot">·</text>
+        <text class="roll-slot">{{item}}</text>
+      </block>
+    </view>
+    <view wx:if="{{result.length}}" class="result-box">
+      <view wx:for="{{result}}" wx:key="no" class="result-line" style="animation-delay: {{index * 60}}ms">
+        <view class="result-key">{{item.no}}.</view>
+        <view class="result-val">{{item.name}}</view>
+      </view>
+    </view>
+    <view wx:if="{{!drawing && !settle && !result.length}}" class="output-hint">在下方填好名单与抽取人数，点「开始抽签」，中签名单会出现在这里。</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">名单</view>
+      <view class="card-sub">已识别 {{count}} 人</view>
+    </view>
+    <textarea class="ipt area" value="{{roster}}" bindinput="onRoster" placeholder="每行一个姓名，或用逗号、顿号、分号分隔" auto-height maxlength="-1" />
+    <view class="btn-row">
+      <view class="copy-btn" bindtap="saveRoster">保存名单</view>
+      <view class="copy-btn" bindtap="copyRoster">{{copiedRoster ? '已复制 ✓' : '复制名单'}}</view>
+      <view class="copy-btn" bindtap="clearRoster">清空</view>
+    </view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">抽取方式</view></view>
+    <view class="seg">
+      <view class="seg-item {{mode === 'all' ? 'on' : ''}}" data-mode="all" bindtap="setMode">一次全部抽出</view>
+      <view class="seg-item {{mode === 'seq' ? 'on' : ''}}" data-mode="seq" bindtap="setMode">依次逐个抽取</view>
+    </view>
+    <view class="chip-row">
+      <view class="chip {{allowDup ? 'on' : ''}}" bindtap="toggleDup">{{allowDup ? '✓ 允许重复抽中' : '不允许重复'}}</view>
+    </view>
+    <view class="card-hint block">{{allowDup ? '开启后每次独立随机，同一人可能多次中签，抽取数可超过名单人数。' : '关闭时同一人只会中签一次（洗牌等概率）。'}}</view>
+    <view class="field-label">抽取人数</view>
+    <input class="ipt mono" type="number" value="{{n}}" bindinput="onN" placeholder="如 3" />
+    <button class="primary-btn btn-wide" bindtap="actionDraw" disabled="{{drawing}}">{{drawing ? '抽签中…' : (mode === 'all' ? '开始抽签' : (seqActive ? (result.length >= n ? '再来一轮' : '抽第' + (result.length + 1) + '个') : '抽第1个'))}}</button>
+  </view>
+
+  <view class="tip-line">抽取为纯本机随机。一次全部模式下几个名字就同时转、同时停、一起开；依次模式逐个开奖。名单在下次进入时自动恢复。</view>
+</view>

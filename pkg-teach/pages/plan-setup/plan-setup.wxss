@@ -1,0 +1,150 @@
+/* 课程表生成工具 · 约束配置：向导式表单页。
+   五个带序号的分区对应「叫什么 → 几节课 → 谁教 → 教什么/什么色 → 分多少格」，
+   色板走 plan-color 的单一来源，格子颜色必须在这里就能一眼看清（因此色块放大到可点热区）。 */
+.picker-flex { flex: 1; min-width: 0; }
+.picker-val.thin { margin-bottom: 0; padding: 16rpx 20rpx; min-height: 72rpx; font-size: 26rpx; }
+.picker-val.small { font-size: 24rpx; color: #57606F; }
+.card-hint-inline { font-size: 21rpx; color: #98A0AE; margin: -6rpx 0 16rpx; line-height: 1.5; }
+.chip-row.tight { margin-bottom: 0; gap: 10rpx; }
+
+/* ===== 分区标题：序号方块 + 标题，取代「一叠长得一样的卡片」 ===== */
+.sec-title { display: flex; align-items: center; gap: 12rpx; min-width: 0; flex-shrink: 0; }
+.sec-no {
+  width: 34rpx; height: 34rpx; border-radius: 10rpx; background: #242A3C; color: #FFFFFF;
+  font-size: 20rpx; font-weight: 800; text-align: center; line-height: 34rpx; flex-shrink: 0;
+}
+.sec-nm { font-size: 27rpx; font-weight: 750; color: #1C2130; white-space: nowrap; }
+/* 卡内二级小标题：左侧一道钢蓝细条，说明「这块属于上面哪个区」 */
+.sub-head { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; margin: 22rpx 0 12rpx; flex-wrap: nowrap; }
+.sub-title {
+  font-size: 23rpx; font-weight: 700; color: #23273A; padding-left: 14rpx; position: relative; flex-shrink: 0;
+}
+.sub-title::before { content: ''; position: absolute; left: 0; top: 6rpx; bottom: 6rpx; width: 4rpx; border-radius: 2rpx; background: #2E5478; }
+
+/* ===== 头部小按钮：主行动（墨）与次行动（弱底）拉开层级 ===== */
+.copy-btn.go { background: #242A3C; color: #FFFFFF; }
+.copy-btn.go:active { background: #151A28; }
+
+/* ===== 班级选择：整条可点，右侧一句人数说明 ===== */
+.cls-picker { display: block; }
+.cls-val {
+  display: flex; align-items: center; justify-content: space-between; gap: 16rpx;
+  background: #F7F8FA; border: 1rpx solid #E6E9EF; border-radius: 16rpx; padding: 20rpx 22rpx; min-height: 84rpx;
+}
+.cls-val:active { background: #EFF1F5; }
+.cls-nm { font-size: 27rpx; font-weight: 700; color: #1C2130; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cls-info { font-size: 21rpx; color: #79818F; flex-shrink: 0; }
+
+/* ===== 生成规则：两行分段（名称 + 一句人话说明） ===== */
+.seg-item.two { padding: 14rpx 10rpx; line-height: 1.4; }
+.sg-n { display: block; font-size: 23rpx; font-weight: 700; }
+.sg-h { display: block; font-size: 18rpx; color: #98A0AE; margin-top: 6rpx; line-height: 1.4; }
+.seg-item.two.on .sg-h { color: #A9B4CC; }
+
+/* ===== 时段行：序号 + 节次名称 + 起止时间 + 删除 ===== */
+.pd-row { display: flex; align-items: center; gap: 10rpx; margin-bottom: 12rpx; }
+.pd-idx {
+  flex-shrink: 0; width: 40rpx; height: 40rpx; border-radius: 50%; background: #EEF1F6; color: #57606F;
+  font-size: 20rpx; text-align: center; line-height: 40rpx;
+}
+.pd-label {
+  flex: 0 0 140rpx; background: #F7F8FA; border: 1rpx solid #E6E9EF; border-radius: 12rpx;
+  padding: 14rpx 16rpx; font-size: 24rpx; min-height: 66rpx;
+}
+.pd-tm { flex: 1; min-width: 0; }
+.tm-val {
+  background: #F7F8FA; border: 1rpx solid #E6E9EF; border-radius: 12rpx;
+  padding: 14rpx 0; text-align: center; font-size: 24rpx; min-height: 66rpx; line-height: 1.6;
+}
+.tm-dash { color: #B3B8C2; font-size: 22rpx; flex-shrink: 0; }
+.pd-del {
+  flex-shrink: 0; width: 52rpx; height: 52rpx; line-height: 50rpx; text-align: center;
+  border-radius: 50%; background: #F1F3F7; color: #8A4A42; font-size: 24rpx;
+}
+.pd-del:active { background: #F8EDEC; }
+
+/* ===== 老师行：头像 + 两行输入 ===== */
+.t-row { display: flex; gap: 16rpx; padding: 18rpx 0; border-top: 1rpx solid #EEF0F6; }
+.t-row:first-of-type { border-top: 0; padding-top: 4rpx; }
+.t-avatar-wrap { position: relative; flex-shrink: 0; }
+.t-avatar { width: 96rpx; height: 96rpx; border-radius: 20rpx; background: #EEF1F6; display: block; }
+.t-ph {
+  display: flex; align-items: center; justify-content: center;
+  background: #E8EEF5; color: #2E5478; font-size: 34rpx; font-weight: 700;
+}
+.t-avatar-del {
+  position: absolute; right: -8rpx; top: -8rpx; width: 34rpx; height: 34rpx; line-height: 32rpx;
+  text-align: center; border-radius: 50%; background: rgba(28, 33, 48, 0.72); color: #FFFFFF; font-size: 22rpx;
+}
+/* 没头像时把「换头像」做成头像下方的一枚标签，避免看着像块死图 */
+.t-avatar-cam {
+  margin-top: 6rpx; font-size: 18rpx; color: #79818F; text-align: center;
+  border: 1rpx dashed #D8DDE8; border-radius: 999rpx; padding: 2rpx 0;
+}
+.t-body { flex: 1; min-width: 0; }
+.t-line { display: flex; align-items: center; gap: 10rpx; }
+.t-ipt {
+  flex: 1; min-width: 0; background: #F7F8FA; border: 1rpx solid #E6E9EF; border-radius: 12rpx;
+  padding: 14rpx 16rpx; font-size: 24rpx; min-height: 66rpx;
+}
+.t-ipt.w-name { flex: 0 0 190rpx; }
+.t-ipt.w-full { width: 100%; margin-top: 10rpx; }
+
+/* ===== 科月子卡 ===== */
+.cs-card { padding: 20rpx 0; border-top: 1rpx solid #EEF0F6; }
+.cs-card:first-of-type { border-top: 0; padding-top: 6rpx; }
+.cs-line { display: flex; align-items: center; gap: 12rpx; margin-bottom: 12rpx; }
+/* 科目身份色：名字直接躺在色块上，与课表格子同一视觉，配置与成果对得上 */
+.cs-chip {
+  flex-shrink: 0; min-width: 104rpx; padding: 10rpx 18rpx; border-radius: 12rpx;
+  font-size: 22rpx; font-weight: 700; text-align: center; line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 200rpx;
+}
+.t-ipt.w-name.big { flex: 1 1 auto; min-width: 0; font-size: 26rpx; font-weight: 600; }
+
+/* 选色区：整块 18 色铺开，选中那颗带勾并描一圈墨环 */
+.cs-sw-row { margin: -2rpx 0 14rpx; }
+.cs-sw-lb { font-size: 20rpx; color: #98A0AE; margin-bottom: 10rpx; }
+.cs-sw-list { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.cs-sw {
+  width: 64rpx; height: 64rpx; border-radius: 16rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: 1rpx solid rgba(28, 33, 48, 0.08);
+  transition: transform .15s ease, box-shadow .2s ease;
+}
+.cs-sw:active { transform: scale(0.9); }
+.cs-sw.on { box-shadow: 0 0 0 3rpx #FFFFFF, 0 0 0 6rpx #1C2130; }
+.sw-tick { font-size: 26rpx; font-weight: 800; color: #FFFFFF; text-shadow: 0 1rpx 3rpx rgba(28, 33, 48, 0.55); line-height: 1; }
+
+/* 任课老师下拉：左标签右取值，一行说清 */
+.pk-lb { font-size: 21rpx; color: #98A0AE; flex-shrink: 0; }
+.pk-v {
+  flex: 1; min-width: 0; text-align: right; font-size: 24rpx; color: #23273A;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+.num-row { display: flex; gap: 10rpx; }
+.num-cell { flex: 1; min-width: 0; }
+.num-ipt {
+  width: 100%; background: #F7F8FA; border: 1rpx solid #E6E9EF; border-radius: 12rpx;
+  padding: 12rpx 0; text-align: center; font-size: 26rpx; min-height: 64rpx;
+}
+.num-lb { text-align: center; font-size: 19rpx; color: #98A0AE; margin-top: 6rpx; }
+.cs-fb { display: flex; align-items: flex-start; gap: 10rpx; margin-top: 16rpx; }
+.fb-lb { font-size: 21rpx; color: #79818F; flex-shrink: 0; padding-top: 8rpx; }
+
+/* ===== 空态：一句话说清「这里为什么是空的、下一步点哪」 ===== */
+.empty-tip {
+  font-size: 22rpx; color: #79818F; line-height: 1.6; text-align: center;
+  padding: 26rpx 20rpx; border: 1rpx dashed #D8DDE8; border-radius: 16rpx; background: #FAFBFC;
+}
+
+/* ===== 名额预演：色点 + 名字 + 占比条 + 节数 ===== */
+.al-row { display: flex; align-items: center; gap: 12rpx; margin-bottom: 14rpx; }
+.al-dot { width: 18rpx; height: 18rpx; border-radius: 6rpx; flex-shrink: 0; }
+.al-name { width: 130rpx; flex-shrink: 0; font-size: 24rpx; color: #23273A; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.al-bar { flex: 1; min-width: 0; height: 16rpx; background: #EEF1F6; border-radius: 999rpx; overflow: hidden; }
+.al-fill { height: 100%; border-radius: 999rpx; transition: width .35s ease; }
+.al-n { width: 82rpx; flex-shrink: 0; text-align: right; font-size: 22rpx; color: #57606F; }
+
+.fix-row { margin-top: 8rpx; }

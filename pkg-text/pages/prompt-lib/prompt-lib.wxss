@@ -1,0 +1,47 @@
+.list-card { padding-bottom: 8rpx; }
+.pm { border-bottom: 1rpx solid #E7EAEF; }
+.pm:last-child { border-bottom: none; }
+.pm-head { display: flex; align-items: center; padding: 24rpx 4rpx; }
+.pm-tag {
+  flex-shrink: 0; font-size: 22rpx; color: #2E5478; background: #EAF0F6;
+  padding: 4rpx 14rpx; border-radius: 8rpx; margin-right: 16rpx;
+}
+.pm-title { flex: 1; font-size: 30rpx; color: #1C2130; font-weight: 500; }
+.pm-arrow { flex-shrink: 0; font-size: 22rpx; color: #9AA3B2; margin-left: 16rpx; }
+.pm-body { padding: 0 4rpx 24rpx; }
+
+/* 结构化四节 */
+.sec { margin-bottom: 18rpx; }
+.sec-label {
+  font-size: 22rpx; font-weight: 700; color: #2E5478; margin-bottom: 8rpx;
+  padding-left: 12rpx; border-left: 4rpx solid #5B9BD5;
+}
+.sec-hint { font-size: 19rpx; font-weight: 400; color: #A0A7B7; margin-left: 6rpx; }
+.sec-text {
+  font-size: 26rpx; color: #37414F; line-height: 1.7; background: #F4F5F7;
+  border-radius: 12rpx; padding: 16rpx 20rpx; white-space: pre-wrap; word-break: break-all;
+}
+.req-li { font-size: 25rpx; color: #37414F; line-height: 1.7; }
+.muted-text { color: #79818F; font-style: italic; }
+
+/* 全文预览：占位高亮 */
+.preview {
+  font-size: 26rpx; color: #2A3040; line-height: 1.75; background: #FBFCFE;
+  border: 1rpx solid #E7EAEF; border-radius: 12rpx; padding: 18rpx 20rpx;
+  white-space: pre-wrap; word-break: break-all;
+}
+.ph {
+  color: #B45309; background: #FCF0DC; border-radius: 6rpx; padding: 2rpx 8rpx;
+  font-weight: 600;
+}
+.ph-done { color: #2E7D5B; background: #E7F4EE; }
+
+/* 行内输入框 */
+.edit-row {
+  display: flex; align-items: center; gap: 12rpx; margin: 4rpx 0 16rpx;
+  background: #FFFFFF; border: 1rpx solid #E7EAEF; border-radius: 12rpx; padding: 10rpx 16rpx;
+}
+.edit-tag { flex-shrink: 0; font-size: 24rpx; color: #B45309; font-weight: 700; max-width: 240rpx; word-break: break-all; }
+.edit-ipt { flex: 1; min-width: 0; font-size: 26rpx; color: #1C2130; }
+.edit-act { flex-shrink: 0; font-size: 24rpx; color: #FFF; background: #2E5478; border-radius: 8rpx; padding: 8rpx 20rpx; }
+.edit-act.ghost { color: #79818F; background: #EEF0F4; margin-left: 0; }

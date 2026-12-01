@@ -1,0 +1,4 @@
+/* XML 格式化工具特有样式（公共基础见 app.wxss） */
+.break { word-break: break-all; white-space: pre-wrap; line-height: 1.7; }
+.btn-row .copy-btn { align-self: center; }
+.result-box { min-height: 60rpx; }

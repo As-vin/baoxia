@@ -1,0 +1,38 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">简繁互转</view>
+      <view class="tool-subtitle">繁简体一键互转，实时出结果，本机处理不上传。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">转换方向</view></view>
+    <view class="seg">
+      <view class="seg-item {{dir === 's2t' ? 'on' : ''}}" data-dir="s2t" bindtap="setDir">简 → 繁</view>
+      <view class="seg-item {{dir === 't2s' ? 'on' : ''}}" data-dir="t2s" bindtap="setDir">繁 → 简</view>
+    </view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">输入</view></view>
+    <textarea class="ipt area" value="{{input}}" bindinput="onInput" placeholder="粘贴或输入要转换的文本" maxlength="-1" adjust-position="{{false}}" />
+    <view class="btn-row">
+      <view class="copy-btn" bindtap="loadExample">示例</view>
+      <view class="copy-btn" bindtap="clearAll">清空</view>
+      <view class="copy-btn" bindtap="swap">结果反填 · 互换</view>
+    </view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">结果</view>
+      <view class="heading-tools"><view class="copy-btn {{output ? '' : 'disabled'}}" bindtap="copyOutput">{{copied ? '已复制 ✓' : '复制'}}</view></view>
+    </view>
+    <view class="card-hint">已转换 {{changed}} 字</view>
+    <view class="result-box break">{{output || '输入后自动出结果'}}</view>
+  </view>
+
+  <view class="tip-line">采用常用字单字对照，「一简对多繁」的多形字（如 干/乾/幹、后/後、发/髮）保持原样不硬转，重要文本请人工复核。</view>
+</view>

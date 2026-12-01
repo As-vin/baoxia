@@ -1,0 +1,7 @@
+{
+  "navigationBarTitleText": "中医脉象模拟",
+  "navigationBarBackgroundColor": "#F6F7FB",
+  "navigationBarTextStyle": "black",
+  "backgroundColor": "#F6F7FB",
+  "enablePullDownRefresh": false
+}

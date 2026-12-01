@@ -1,0 +1,46 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">借条收据</view>
+      <view class="tool-subtitle">规范措辞模板，金额自动带大写与生成时间水印，可复制全文或保存成图片。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="seg">
+    <view class="seg-item {{docType === 'iou' ? 'on' : ''}}" data-type="iou" bindtap="setDocType">借条</view>
+    <view class="seg-item {{docType === 'receipt' ? 'on' : ''}}" data-type="receipt" bindtap="setDocType">收据</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">填写信息</view><view class="card-hint">仅金额必填，其余留空以下划线占位</view></view>
+    <input class="ipt" type="digit" data-k="amount" value="{{form.amount}}" bindinput="onField" placeholder="金额（数字，自动转换人民币大写）" />
+    <view wx:if="{{amountError}}" class="err">{{amountError}}</view>
+    <input class="ipt" data-k="partyA" value="{{form.partyA}}" bindinput="onField" placeholder="{{docType === 'iou' ? '出借人姓名' : '收款人姓名'}}" />
+    <input class="ipt" data-k="partyB" value="{{form.partyB}}" bindinput="onField" placeholder="{{docType === 'iou' ? '借款人姓名' : '付款人姓名'}}" />
+    <input class="ipt" type="idcard" data-k="idcard" value="{{form.idcard}}" bindinput="onField" placeholder="身份证号（选填）" />
+    <input class="ipt" data-k="reason" value="{{form.reason}}" bindinput="onField" placeholder="{{docType === 'iou' ? '借款事由（如：资金周转）' : '款项事由（如：货款）'}}" />
+    <input class="ipt" data-k="date" value="{{form.date}}" bindinput="onField" placeholder="{{docType === 'iou' ? '约定还款日期（如：2026 年 12 月 31 日）' : '款项交付日期（如：2026 年 6 月 1 日）'}}" />
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">预览</view>
+      <view class="card-hint" wx:if="{{upper}}">大写：{{upper}}</view>
+    </view>
+    <view class="doc-preview">
+      <view class="doc-perf"></view>
+      <view wx:for="{{lines}}" wx:key="index" class="doc-line {{index === 0 ? 'doc-title' : ''}}">{{item}}</view>
+      <view class="doc-stamp">—— 生成于当前时刻，保存/复制时自动写入 ——</view>
+    </view>
+    <view class="rc-btns">
+      <view class="rc-btn primary" bindtap="saveImage"><text class="rc-ico">🖼</text>保存为图片</view>
+      <view class="rc-btn secondary" bindtap="copyAll"><text class="rc-ico">📋</text>{{copied ? '已复制 ✓' : '复制全文'}}</view>
+    </view>
+  </view>
+
+  <view class="tip-line">微信内分享只能发小程序卡片，图片请先「保存为图片」后在聊天中发送。模板仅供参考，重要借贷建议咨询专业人士并核实身份信息。</view>
+
+  <!-- 离屏画布：仅在保存时绘制 -->
+  <canvas type="2d" id="docCanvas" class="offscreen-canvas"></canvas>
+</view>

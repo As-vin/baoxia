@@ -1,0 +1,26 @@
+/* UUID 工具样式：复用全局令牌，此处放本工具特有布局。 */
+.tool-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18rpx; margin: 8rpx 0 28rpx; }
+.tool-title { font-size: 38rpx; font-weight: 800; }
+.tool-subtitle { color: #7B8497; font-size: 22rpx; line-height: 1.5; margin-top: 10rpx; }
+.favorite-btn { flex-shrink: 0; padding: 13rpx 18rpx; border-radius: 999rpx; background: #FFFFFF; color: #6F7890; border: 1rpx solid #E7EAF2; font-size: 22rpx; }
+.favorite-btn.favorited { background: #F6EEF0; color: #B4485C; border-color: #F0DFE5; }
+.card { padding: 24rpx; margin-bottom: 22rpx; overflow: hidden; }
+.card-heading { display: flex; justify-content: space-between; align-items: center; gap: 12rpx; margin-bottom: 16rpx; flex-wrap: nowrap; }
+.card-title { font-size: 27rpx; font-weight: 750; flex-shrink: 0; }
+.card-hint { color: #9AA1B1; font-size: 20rpx; flex-shrink: 0; }
+.card-sub { color: #7B8497; font-size: 21rpx; margin: 16rpx 0 10rpx; }
+.heading-tools { display: flex; align-items: center; gap: 12rpx; flex-shrink: 0; flex-wrap: nowrap; }
+.copy-btn { font-size: 20rpx; color: #2E5478; background: #EFF1F6; border-radius: 999rpx; padding: 6rpx 18rpx; line-height: 1.6; white-space: nowrap; }
+.ipt { width: 100%; background: #F8F9FC; border: 1rpx solid #EAEDF4; border-radius: 16rpx; padding: 22rpx 24rpx; font-size: 28rpx; line-height: 1.5; margin-bottom: 16rpx; min-height: 88rpx; }
+.mono { font-family: monospace; }
+.seg { display: flex; gap: 10rpx; margin-bottom: 16rpx; }
+.seg-item { flex: 1; text-align: center; padding: 12rpx 0; border-radius: 12rpx; background: #F1F2F8; color: #6F7890; font-size: 22rpx; }
+.seg-item.on { background: #242A3C; color: #FFFFFF; }
+
+/* 结果列表：单条点击复制，右侧「复制」提示 */
+.result-scroll { max-height: 900rpx; background: #F8F9FC; border-radius: 14rpx; padding: 8rpx 16rpx; overflow: hidden; }
+.result-item { display: flex; justify-content: space-between; align-items: center; gap: 12rpx; padding: 16rpx 4rpx; border-bottom: 1rpx solid #EEF0F5; }
+.result-item:last-child { border-bottom: none; }
+.result-item .mono { font-size: 23rpx; word-break: break-all; flex: 1; }
+.item-copy { font-size: 19rpx; color: #2E5478; flex-shrink: 0; }
+.tip-line { color: #9AA1B1; text-align: center; font-size: 20rpx; padding: 10rpx 0 30rpx; }

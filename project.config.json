@@ -1,0 +1,89 @@
+{
+  "description": "藏宝侠 cangbaoxia 微信原生小程序基础架构",
+  "packOptions": {
+    "ignore": [
+      {
+        "value": "docs",
+        "type": "folder"
+      },
+      {
+        "value": "tests",
+        "type": "folder"
+      },
+      {
+        "value": "tools-test",
+        "type": "folder"
+      },
+      {
+        "value": "assets-src",
+        "type": "folder"
+      },
+      {
+        "value": "README.md",
+        "type": "file"
+      },
+      {
+        "value": "工具介绍.md",
+        "type": "file"
+      },
+      {
+        "value": "开发设计规范.md",
+        "type": "file"
+      },
+      {
+        "value": "待开发工具.md",
+        "type": "file"
+      },
+      {
+        "value": "待开发工具 copy.md",
+        "type": "file"
+      },
+      {
+        "value": "setup-excel.ps1",
+        "type": "file"
+      },
+      {
+        "value": "setup-excel.sh",
+        "type": "file"
+      },
+      {
+        "value": "utils/pdf-parser.js",
+        "type": "file"
+      }
+    ],
+    "include": []
+  },
+  "setting": {
+    "urlCheck": true,
+    "es6": true,
+    "enhance": true,
+    "postcss": true,
+    "preloadBackgroundData": false,
+    "minified": true,
+    "compileHotReLoad": true,
+    "lazyloadPlaceholderEnable": false,
+    "useCompilerPlugins": false,
+    "babelSetting": {
+      "ignore": [],
+      "disablePlugins": [],
+      "outputPath": ""
+    },
+    "compileWorklet": false,
+    "uglifyFileName": false,
+    "uploadWithSourceMap": true,
+    "packNpmManually": false,
+    "packNpmRelationList": [],
+    "minifyWXSS": true,
+    "minifyWXML": true,
+    "localPlugins": false,
+    "disableUseStrict": false,
+    "condition": false
+  },
+  "compileType": "miniprogram",
+  "libVersion": "3.6.5",
+  "appid": "wxd6dff71606120b3e",
+  "projectname": "cangbaoxia",
+  "condition": {},
+  "simulatorPluginLibVersion": {},
+  "editorSetting": {}
+}

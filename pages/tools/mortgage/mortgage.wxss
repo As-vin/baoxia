@@ -1,0 +1,18 @@
+/* 房贷计算器特有样式（公共 .field / .seg / .result-box 见 app.wxss） */
+.tool-title-wrap { flex: 1; min-width: 0; }
+
+/* 逐月还款堆叠柱图：纯 CSS 实现，柱子错峰自底部生长 */
+.chart-wrap { margin-top: 20rpx; padding-top: 20rpx; border-top: 1rpx dashed #E7EAEF; }
+.chart-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12rpx; }
+.chart-title { font-size: 24rpx; font-weight: 700; color: #23273A; }
+.chart-legend { display: flex; gap: 16rpx; }
+.cl-item { display: flex; align-items: center; gap: 6rpx; font-size: 20rpx; color: #8A90A0; }
+.cl-sw { width: 18rpx; height: 18rpx; border-radius: 4rpx; }
+.cl-pr { background: #242A3C; }
+.cl-it { background: #B98A36; }
+.chart { display: flex; align-items: flex-end; height: 220rpx; padding: 8rpx 0 0; }
+.bar { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; margin: 0 2rpx; transform-origin: bottom; animation: barGrow .5s ease-out both; }
+.bar-pr { background: linear-gradient(180deg, #4A5B78, #242A3C); border-radius: 0 0 3rpx 3rpx; min-height: 2rpx; }
+.bar-it { background: linear-gradient(180deg, #F5CE6B, #B98A36); border-radius: 3rpx 3rpx 0 0; min-height: 2rpx; }
+@keyframes barGrow { from { opacity: 0; transform: scaleY(0); } to { opacity: 1; transform: scaleY(1); } }
+.chart-axis { display: flex; justify-content: space-between; font-size: 18rpx; color: #9AA1B1; margin-top: 8rpx; }

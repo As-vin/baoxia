@@ -1,0 +1,76 @@
+/* 2048 特有样式（公共 .card/.btn-row/.primary-btn/.glass-cap 见 app.wxss） */
+
+/* 游玩视图固定单屏：stage 撑满屏高，棋盘 flex:1 吃剩余空间，棋盘外无滚动区域 */
+.play-stage { display: flex; flex-direction: column; min-height: 100vh; box-sizing: border-box; }
+.play-tip { flex-shrink: 0; }
+
+.bar { display: flex; align-items: center; gap: 16rpx; }
+.score-box { flex: 1; background: #F3F1EC; border-radius: 14rpx; padding: 12rpx 20rpx; display: flex; flex-direction: column; align-items: center; }
+.score-box.best { background: #EAE6DC; }
+.score-label { font-size: 18rpx; color: #98A0AE; }
+.score-num { font-size: 34rpx; font-weight: 800; color: #776E65; }
+.rank-btn { flex-shrink: 0; padding: 12rpx 24rpx; font-size: 22rpx; }
+
+/* 棋盘：坐标全部由 JS 按实测宽度换算成 px，背景格与棋子共用同一套几何，轨迹动画才能严丝合缝 */
+.board { position: relative; width: 100%; margin: 24rpx 0; border-radius: 20rpx; background: #BAAFA0; flex-shrink: 0; }
+.bg-cell { position: absolute; border-radius: 12rpx; background: rgba(238, 228, 218, 0.35); }
+
+/* 棋子：绝对定位用 left/top，130ms 过渡即“运行轨迹”（时长与 JS 的 SLIDE_MS 一致）；
+   transform 留给 new/pop 关键帧做缩放，两套属性互不覆盖 */
+.tile {
+  position: absolute; left: 0; top: 0; border-radius: 12rpx;
+  display: flex; align-items: center; justify-content: center;
+  transition: left .13s ease-in-out, top .13s ease-in-out;
+  will-change: left, top;
+}
+.tile-num { font-size: 56rpx; font-weight: 800; }
+.tile-num.s3 { font-size: 46rpx; }
+.tile-num.s4 { font-size: 38rpx; }
+
+/* 新生成：从 0 放大进场；合并落定：弹跳强调 */
+.tile.tile-new { animation: tileNew .2s ease-out; }
+@keyframes tileNew { from { transform: scale(0.4); } }
+.tile.tile-pop { animation: tilePop .24s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes tilePop { 0% { transform: scale(0.7); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+
+/* 该方向滑不动：整块棋盘水平轻抖反馈 */
+.board.nudge { animation: boardNudge .3s ease; }
+@keyframes boardNudge { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10rpx); } 75% { transform: translateX(10rpx); } }
+
+/* 开局浮层：开始按钮直接放在棋盘中央 */
+.board-cover {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 10;
+  background: rgba(238, 228, 218, 0.82); border-radius: 20rpx;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18rpx;
+}
+.cover-emoji { font-size: 84rpx; }
+.cover-btn { width: 320rpx; }
+.cover-hint { font-size: 22rpx; color: #776E65; }
+
+/* 排行榜：行项逐条上升入场（animation-delay 由 wxml 内联下发） */
+.rank-card { padding: 24rpx 28rpx 32rpx; }
+.rank-sub { font-size: 21rpx; color: #98A0AE; margin: 4rpx 0 16rpx; }
+.rank-row {
+  display: flex; align-items: center; gap: 22rpx; padding: 20rpx 8rpx;
+  border-bottom: 1rpx solid #EEF0F4; opacity: 0;
+  animation: rankIn .34s ease forwards;
+}
+.rank-row.me { background: #F3F1EC; border-radius: 12rpx; border-bottom: 0; }
+@keyframes rankIn { from { transform: translateY(28rpx); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.rank-no { width: 52rpx; text-align: center; font-size: 26rpx; font-weight: 800; color: #98A0AE; }
+.rank-no.top { color: #B8860B; }
+.rank-score { flex: 1; font-size: 30rpx; font-weight: 800; color: #776E65; }
+.rank-date { font-size: 21rpx; color: #98A0AE; }
+.rank-go { margin-top: 28rpx; }
+.muted.center { text-align: center; padding: 40rpx 0; }
+
+/* 终局遮罩 */
+.mask { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(28, 33, 48, 0.5); display: flex; align-items: center; justify-content: center; z-index: 30; }
+.mask-card { width: 74%; background: #FFFFFF; border-radius: 28rpx; padding: 44rpx 40rpx 36rpx; text-align: center; animation: winPop .3s cubic-bezier(.34,1.56,.64,1); }
+.mask-emoji { font-size: 88rpx; }
+.mask-title { font-size: 36rpx; font-weight: 800; margin: 14rpx 0 8rpx; }
+.mask-score { font-size: 72rpx; font-weight: 800; color: #242A3C; line-height: 1.1; }
+.mask-score-unit { font-size: 26rpx; font-weight: 400; color: #98A0AE; margin-left: 8rpx; }
+.mask-record { display: inline-block; margin-top: 10rpx; padding: 6rpx 22rpx; border-radius: 999rpx; background: #FBF0D8; color: #B8860B; font-size: 22rpx; font-weight: 700; }
+.mask-sub { font-size: 24rpx; color: #79818F; margin: 12rpx 0 28rpx; }
+@keyframes winPop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }

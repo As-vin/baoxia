@@ -1,0 +1,111 @@
+<!-- EPUB 阅读器：custom 导航全屏阅读；未开书为选页态，开书先进封面页，开始阅读后沉浸（默认隐藏工具条，点中央呼出） -->
+<view class="page">
+
+  <!-- 选页态：自定义返回头部（navigationStyle custom 需自行留状态栏） -->
+  <block wx:if="{{!reading && !cover}}">
+    <view class="custom-nav" style="padding-top:{{statusBarH}}px;">
+      <view class="cn-back" bindtap="back">‹ 返回</view>
+      <view class="cn-title">EPUB 阅读器</view>
+      <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥' : '♡'}}</view>
+    </view>
+
+    <view class="tool-header">
+      <view class="tool-title-wrap">
+        <view class="tool-title">EPUB 阅读器</view>
+        <view class="tool-subtitle">从微信聊天文件中打开 EPUB 电子书，本机解析渲染；封面起步、沉浸阅读、四套主题、进度记忆与分段选取复制。</view>
+      </view>
+    </view>
+
+    <view class="upload-area panel" bindtap="chooseFile">
+      <view class="upload-icon">📚</view>
+      <view class="upload-title">点击选择 EPUB 电子书</view>
+      <view class="upload-hint">支持标准未加密 EPUB，全书在本机解析，不超过 20MB</view>
+      <view class="primary-btn upload-btn">选择文件</view>
+    </view>
+    <view class="guide-card panel">
+      <view class="guide-title">💡 如何选择文件？</view>
+      <view class="guide-step"><view class="guide-num">1</view><view class="guide-text">在微信聊天中，将 .epub 文件发送给「文件传输助手」或任意联系人</view></view>
+      <view class="guide-step"><view class="guide-num">2</view><view class="guide-text">回到本页，点击「选择文件」按钮</view></view>
+      <view class="guide-step"><view class="guide-num">3</view><view class="guide-text">在弹出的会话列表中选择对应会话，即可选中文件</view></view>
+      <view class="guide-note">加密 DRM 与内嵌图片暂不支持，纯文本章节阅读体验最佳。</view>
+    </view>
+    <view wx:if="{{errorMsg}}" class="err">{{errorMsg}}</view>
+    <view class="tip-line">解析引擎为自研纯 JS ZIP/DEFLATE 实现，标准未加密 EPUB 均可阅读。</view>
+  </block>
+
+  <!-- 封面页：书名/作者/章节数 + 开始阅读 -->
+  <view wx:elif="{{cover}}" class="cover-page">
+    <view class="custom-nav" style="padding-top:{{statusBarH}}px;">
+      <view class="cn-back" bindtap="backToSelect">‹ 换一本</view>
+      <view class="cn-title">EPUB 阅读器</view>
+      <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥' : '♡'}}</view>
+    </view>
+    <view class="cover-body">
+      <view class="cover-book">
+        <view class="cover-band"></view>
+        <view class="cover-title">{{title || fileName}}</view>
+        <view class="cover-author" wx:if="{{author}}">{{author}}</view>
+        <view class="cover-meta">共 {{total}} 章 · 本机解析</view>
+      </view>
+      <view class="primary-btn cover-start" bindtap="startReading">开始阅读</view>
+      <view class="cover-tip">阅读进度按书名+文件大小记忆，下次翻开自动续读</view>
+    </view>
+  </view>
+
+  <!-- 阅读态：沉浸全屏（主题类挂 reader；左右 25% 翻章、中央 50% 呼出工具条） -->
+  <view wx:else class="reader {{themeCls}}" bindtouchstart="onTouchStart" bindtouchend="onTouchEnd">
+    <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="read-scroll" scroll-top="{{contentScrollTop}}" bindscrolltolower="onReachBottom" bindscroll="onContentScroll">
+      <view class="read-paper {{anim}}" style="font-size:{{fontSize}}rpx;">
+        <view class="read-chapter">{{curLabel}}</view>
+        <view wx:for="{{paras}}" wx:key="index" class="para {{item.level ? 'para-h para-h' + (item.level > 3 ? 3 : item.level) : ''}}">
+          <text user-select>{{item.text}}</text>
+        </view>
+        <view class="read-end"></view>
+      </view>
+    </scroll-view>
+
+    <!-- 翻章热区（左右 25%）与中央呼出热区（50%） -->
+    <view class="zone zone-left" style="top:{{statusBarH + 34}}px;" bindtap="tapLeftZone"></view>
+    <view class="zone zone-right" style="top:{{statusBarH + 34}}px;" bindtap="tapRightZone"></view>
+    <view class="zone zone-center" style="top:{{statusBarH + 34}}px;" bindtap="tapCenterZone"></view>
+
+    <!-- 悬浮顶栏（chrome 呼出时可见） -->
+    <view wx:if="{{chrome}}" class="r-top" style="padding-top:{{statusBarH + 6}}px;">
+      <view class="r-btn" bindtap="closeBook">✕ 退出</view>
+      <view class="r-book">{{title}}<text class="r-pos" wx:if="{{total}}"> {{chapterIndex + 1}}/{{total}}</text></view>
+    </view>
+
+    <!-- 首次进入阅读给一条滑动提示，点击可关闭 -->
+    <view wx:if="{{!hideSwipeHint && !chrome}}" class="swipe-hint" bindtap="hideHint">
+      ‹‹ 左右滑动翻页 · 点屏幕中间出工具条 ››
+    </view>
+
+    <!-- 底部进度条常驻：章进度 + 全书细条 -->
+    <view class="r-prog">
+      <view class="rp-text">第 {{chapterIndex + 1}}/{{total}} 章 · 本章 {{withinPct}}%</view>
+      <view class="rp-track"><view class="rp-fill" style="width:{{progressPct}}%;"></view></view>
+    </view>
+
+    <!-- 底部工具条（chrome 呼出时可见）：A−/A+、主题、目录、复制、翻页 -->
+    <view wx:if="{{chrome}}" class="r-bar">
+      <view class="rb-item" bindtap="prevChapter">‹ 上一章</view>
+      <view class="rb-item" bindtap="openToc">目录</view>
+      <view class="rb-item" bindtap="copyChapter">{{copied ? '已复制 ✓' : '复制'}}</view>
+      <view class="rb-item" bindtap="fontMinus">A−</view>
+      <view class="rb-item" bindtap="fontPlus">A＋</view>
+      <view class="rb-item" bindtap="cycleTheme">{{themeName}}</view>
+      <view class="rb-item" bindtap="nextChapter">下一章 ›</view>
+    </view>
+
+    <!-- 目录右侧抽屉（头部同样避让状态栏） -->
+    <view wx:if="{{tocOpen}}" class="toc-mask" bindtap="closeToc"></view>
+    <view wx:if="{{tocOpen}}" class="toc-drawer" catchtap="noop">
+      <view class="toc-head" style="padding-top:{{statusBarH + 44}}px;">目录 · 共 {{total}} 节</view>
+      <scroll-view scroll-y enhanced show-scrollbar="{{false}}" class="toc-list">
+        <view wx:for="{{chapters}}" wx:key="id" class="toc-item {{chapterIndex === index ? 'on' : ''}}" data-index="{{index}}" bindtap="jumpChapter">
+          {{item.label}}
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

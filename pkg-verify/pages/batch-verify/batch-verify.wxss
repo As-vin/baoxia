@@ -1,0 +1,40 @@
+/* 批量核验页：类别横滑条 + 输入卡 + 结论/筛选/逐条列表；状态色沿用全站三档（钢蓝/琥珀/砖红） */
+.kind-bar { white-space: nowrap; margin-bottom: 22rpx; }
+.kb-inner { display: inline-block; }
+.kb-item {
+  display: inline-block;
+  margin-right: 12rpx;
+  padding: 10rpx 22rpx;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  border: 1rpx solid #E2E5EB;
+  color: #5A6274;
+  font-size: 22rpx;
+}
+.kb-item.on { background: #242A3C; border-color: #242A3C; color: #FFFFFF; }
+
+/* 长名单要一眼看到多行，输入区比全局默认更高 */
+.ipt.area { min-height: 320rpx; }
+
+.stat-row { display: flex; gap: 12rpx; margin-bottom: 16rpx; }
+.st { flex: 1; text-align: center; font-size: 21rpx; padding: 10rpx 0; border-radius: 12rpx; }
+.st.ok { background: #E8EEF5; color: #2E5478; }
+.st.warn { background: #FBF1DC; color: #8C6B1F; }
+.st.bad { background: #FDECEC; color: #B4453A; }
+
+.vrow { display: flex; align-items: flex-start; gap: 14rpx; padding: 14rpx 0; border-top: 1rpx solid #EEF0F6; }
+.vno { flex-shrink: 0; width: 52rpx; text-align: right; font-size: 20rpx; color: #A8AFC0; line-height: 1.8; }
+.vmain { flex: 1; min-width: 0; }
+.vval { font-size: 25rpx; color: #1C2130; line-height: 1.5; word-break: break-all; }
+.vraw { font-size: 20rpx; color: #98A0AE; margin-top: 4rpx; line-height: 1.5; word-break: break-all; }
+.vmsg { font-size: 21rpx; color: #B4453A; margin-top: 6rpx; line-height: 1.5; }
+.vrow.warn .vmsg { color: #8C6B1F; }
+.vhint { font-size: 20rpx; color: #79818F; margin-top: 4rpx; line-height: 1.5; }
+.vtag { flex-shrink: 0; font-size: 19rpx; padding: 4rpx 12rpx; border-radius: 8rpx; }
+.vtag.ok { background: #E8EEF5; color: #2E5478; }
+.vtag.warn { background: #FBF1DC; color: #8C6B1F; }
+.vtag.bad { background: #FDECEC; color: #B4453A; }
+
+.more-btn { text-align: center; font-size: 22rpx; color: #2E5478; padding: 16rpx 0; }
+.empty { text-align: center; font-size: 22rpx; color: #9AA1B1; padding: 24rpx 0; }
+.export-row { margin-top: 20rpx; }

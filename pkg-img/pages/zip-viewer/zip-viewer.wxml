@@ -1,0 +1,70 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">ZIP 内容查看器</view>
+      <view class="tool-subtitle">从微信聊天里选一个 .zip，不解压整包就能看目录结构、文件体积与压缩率，文本文件可就地预览。全程本机解析。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 未选择：上传引导 -->
+  <view wx:if="{{!loaded}}" class="panel card upload-area">
+    <view class="upload-icon">🗜️</view>
+    <view class="upload-title">选择一个压缩包</view>
+    <view class="upload-hint">支持 .zip，从「微信聊天文件」里选取，最大 10MB</view>
+    <button class="primary-btn upload-btn" bindtap="pick">选择 ZIP 文件</button>
+  </view>
+
+  <block wx:else>
+    <!-- 概要 -->
+    <view class="panel card sum-card">
+      <view class="file-name mono">{{fileName}}</view>
+      <view class="sum-grid">
+        <view class="sum-cell"><text class="sum-num mono">{{fileCount}}</text><text class="sum-label">文件</text></view>
+        <view class="sum-cell"><text class="sum-num mono">{{dirCount}}</text><text class="sum-label">目录</text></view>
+        <view class="sum-cell"><text class="sum-num mono">{{totalRaw}}</text><text class="sum-label">原始</text></view>
+        <view class="sum-cell"><text class="sum-num mono">{{totalZip}}</text><text class="sum-label">压缩后</text></view>
+        <view class="sum-cell"><text class="sum-num mono">{{ratio}}</text><text class="sum-label">压缩率</text></view>
+      </view>
+      <view class="btn-row end"><view class="copy-btn" bindtap="reset">换一个</view></view>
+    </view>
+
+    <!-- 搜索 -->
+    <view class="panel card">
+      <input class="ipt" placeholder="按路径或文件名筛选…" value="{{keyword}}" bindinput="onSearch" />
+      <view class="card-hint">共 {{rows.length}} 项{{keyword ? '（已筛选）' : ''}}</view>
+    </view>
+
+    <!-- 清单 -->
+    <view class="panel card list-card">
+      <view wx:for="{{rows}}" wx:key="i" class="fr" data-i="{{item.i}}" bindtap="open">
+        <view class="fr-ico {{item.kind}}">{{item.kind === 'text' ? '📄' : (item.kind === 'img' ? '🖼️' : '📦')}}</view>
+        <view class="fr-main">
+          <view class="fr-name">{{item.name}}</view>
+          <view class="fr-path mono">{{item.path}}</view>
+        </view>
+        <view class="fr-size mono">{{item.size}}</view>
+      </view>
+      <view wx:if="{{!rows.length}}" class="muted center">没有匹配的文件</view>
+    </view>
+  </block>
+
+  <!-- 预览抽屉：catchtouchmove 只挂在遮罩上阻断手势穿透；不能挂在 .sheet（scroll-view 的祖先）上，否则真机抽屉内划不动 -->
+  <view wx:if="{{preview}}" class="mask" bindtap="closePreview" catchtouchmove="noop">
+    <view class="sheet" catchtap="noop">
+      <view class="sheet-head">
+        <text class="sheet-title mono">{{preview.name}}</text>
+        <text wx:if="{{preview.text}}" class="sheet-copy" bindtap="copyText">复制</text>
+        <text class="sheet-close" bindtap="closePreview">✕</text>
+      </view>
+      <!-- scroll-view 必须有确定高度才能内滚：flex 链路在真机上高度解析不可靠，改用实测 px 高度 -->
+      <scroll-view wx:if="{{preview.text}}" class="sheet-body" scroll-y style="height: {{bodyH ? bodyH + 'px' : '60vh'}};">
+        <text class="sheet-pre mono" user-select>{{preview.text}}</text>
+        <view wx:if="{{preview.note}}" class="applied-line">{{preview.note}}</view>
+      </scroll-view>
+      <view wx:else class="sheet-note">{{preview.note}}</view>
+    </view>
+  </view>
+
+  <view class="tip-line">ZIP 目录与文本均在本机解压查看，不上传、不走网络；不支持加密包与 zip64 超大包。</view>
+</view>

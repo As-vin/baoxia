@@ -1,0 +1,68 @@
+/* 课程表生成工具 · 模板列表：只用全局令牌，卡片靠细描边分层。
+   顶部四格是入口不是展示板（按下有底色反馈、右下角一句「去哪里」）；
+   卡片主体换成彩色课表缩略预览 + 科目色标 + 排课进度条，不点进去也能判断这份表值不值得打开。 */
+
+/* ===== 顶部统计：每一格都可点 ===== */
+.stat-bar {
+  display: flex; align-items: stretch; margin-bottom: 20rpx;
+  background: #FFFFFF; border: 1rpx solid #E7EAEF; border-radius: 18rpx; padding: 16rpx 0;
+}
+.sb-item {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4rpx;
+  border-radius: 12rpx; transition: background .18s ease;
+}
+.sb-item + .sb-item { border-left: 1rpx solid #EEF0F4; }
+.sb-item:active { background: #F4F6F9; }
+.sb-n { font-size: 38rpx; font-weight: 800; color: #1C2130; line-height: 1.2; }
+.sb-l { font-size: 20rpx; color: #79818F; }
+.sb-go { font-size: 18rpx; color: #2E5478; line-height: 1.5; }
+
+.top-row { margin-bottom: 26rpx; }
+
+/* ===== 模板卡片 ===== */
+.plan-card { padding: 24rpx 24rpx 18rpx; }
+.plan-card.tmp { border-style: dashed; border-color: #D7DEEA; background: #FCFDFF; }
+.plan-card:active { background: #FAFBFD; }
+.plan-head { display: flex; align-items: center; gap: 12rpx; flex-wrap: nowrap; margin-bottom: 14rpx; }
+.plan-name { font-size: 32rpx; font-weight: 800; color: #1C2130; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.plan-when { font-size: 19rpx; color: #B3B8C2; flex-shrink: 0; }
+.tag { flex-shrink: 0; font-size: 19rpx; padding: 4rpx 12rpx; border-radius: 999rpx; line-height: 1.5; }
+.tag.tmp { background: #FDF3E3; color: #8C6B1F; }
+.tag.lock { background: #E8EEF5; color: #2E5478; }
+
+/* ===== 课表缩略预览：左侧节次号、右侧 N 天 × 5 节彩色格子 ===== */
+.pv { display: flex; gap: 8rpx; margin-bottom: 14rpx; }
+.pv-side { display: flex; flex-direction: column; gap: 4rpx; width: 34rpx; flex-shrink: 0; }
+.pv-lb { height: 48rpx; line-height: 48rpx; text-align: center; font-size: 18rpx; color: #B3B8C2; }
+.pv-body { flex: 1; min-width: 0; }
+.pv-row { display: flex; gap: 4rpx; margin-bottom: 4rpx; }
+.pv-cell {
+  flex: 1; min-width: 0; height: 48rpx; border-radius: 8rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19rpx; font-weight: 600; overflow: hidden; white-space: nowrap;
+}
+/* 空格不给 inline background，否则会盖掉这一层的虚线底 */
+.pv-cell.gap { background: #F4F6F9; border: 1rpx dashed #E4E8EF; }
+.pv-days { display: flex; justify-content: space-between; margin-top: 4rpx; }
+.pv-day { font-size: 18rpx; color: #B3B8C2; }
+
+/* ===== 科目色标：颜色与格子里完全一致，数字是本周实际节数 ===== */
+.lg-row { display: flex; flex-wrap: wrap; gap: 8rpx; margin-bottom: 14rpx; }
+.lg-chip {
+  display: inline-flex; align-items: baseline; gap: 6rpx;
+  padding: 5rpx 12rpx; border-radius: 8rpx; font-size: 19rpx; line-height: 1.6;
+}
+.lg-nm { font-weight: 600; }
+.lg-n { font-weight: 800; opacity: .82; }
+.lg-more { font-size: 19rpx; color: #98A0AE; padding: 5rpx 6rpx; }
+.lg-empty { font-size: 21rpx; color: #98A0AE; line-height: 1.6; margin-bottom: 14rpx; }
+
+/* ===== 排课进度 + 一行结论 ===== */
+.plan-foot { display: flex; flex-direction: column; gap: 8rpx; margin-bottom: 16rpx; }
+.fill-line { display: flex; align-items: center; gap: 12rpx; }
+.fl-bar { flex: 1; min-width: 0; height: 10rpx; background: #EEF1F6; border-radius: 999rpx; overflow: hidden; }
+.fl-fill { height: 100%; background: #2E5478; border-radius: 999rpx; transition: width .4s ease; }
+.fl-txt { flex-shrink: 0; font-size: 20rpx; color: #57606F; }
+.plan-meta { font-size: 21rpx; color: #79818F; line-height: 1.5; }
+.plan-card .btn-row { margin-bottom: 12rpx; }
+.act-row { margin-bottom: 12rpx; }

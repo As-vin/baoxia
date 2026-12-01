@@ -1,0 +1,181 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">谁是卧底</view>
+      <view class="tool-subtitle">同一个房间码，就是同一副牌。多人各持手机也能拿到一致的暗牌。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- ========== 第一步：模式选择 ========== -->
+  <block wx:if="{{stage === 'mode'}}">
+    <view class="mode-choose">
+      <view class="mode-choice" bindtap="selectMode" data-mode="spy">
+        <view class="mc-title">卧底模式</view>
+        <view class="mc-desc">平民与卧底各持一组近似词，凭描述找出拿到卧底词的人。</view>
+        <view class="mc-tag spy">平民词 VS 卧底词</view>
+      </view>
+      <view class="mode-choice" bindtap="selectMode" data-mode="blank">
+        <view class="mc-title">白鹅模式</view>
+        <view class="mc-desc">多数人拿到同一个词，白鹅拿到空白卡，需在不知情下混淆视听。</view>
+        <view class="mc-tag blank">平民词 · 白鹅无词</view>
+      </view>
+    </view>
+    <view class="tip-line">两种模式的房间码互不通用，请先选好模式再创建或加入。</view>
+  </block>
+
+  <!-- ========== 第二步：创建 / 加入 ========== -->
+  <block wx:elif="{{stage === 'home'}}">
+    <view class="mode-bar">
+      <view class="mode-now">当前模式：<text class="mode-strong {{gameMode === 'blank' ? 'blank' : 'spy'}}">{{specialName}}模式</text></view>
+      <view class="mode-change-btn" bindtap="backToMode">‹ 重选模式</view>
+    </view>
+
+    <view class="mode-tabs">
+      <view class="mode-tab {{homeMode === 'create' ? 'active' : ''}}" bindtap="setHomeMode" data-mode="create">创建房间</view>
+      <view class="mode-tab {{homeMode === 'join' ? 'active' : ''}}" bindtap="setHomeMode" data-mode="join">加入房间</view>
+    </view>
+
+    <!-- 创建房间 -->
+    <view wx:if="{{homeMode === 'create'}}" class="panel card">
+      <view class="field">
+        <view class="field-label">游玩人数</view>
+        <view class="stepper">
+          <view class="step-btn" bindtap="stepPlayers" data-delta="-1">−</view>
+          <view class="step-value">{{playerCount}}</view>
+          <view class="step-btn" bindtap="stepPlayers" data-delta="1">+</view>
+        </view>
+      </view>
+      <view class="field">
+        <view class="field-label">{{specialName}}人数</view>
+        <view class="stepper">
+          <view class="step-btn" bindtap="stepSpecial" data-delta="-1">−</view>
+          <view class="step-value">{{specialCount}}</view>
+          <view class="step-btn" bindtap="stepSpecial" data-delta="1">+</view>
+        </view>
+      </view>
+      <view class="field-hint">人数 3-12；{{specialName}}≥1；需留出至少 2 名平民。</view>
+      <button class="primary-btn solid" bindtap="createRoom">创建房间</button>
+    </view>
+
+    <!-- 加入房间：房间码已自带模式/人数/特殊数，粘贴即还原，无需再手动设置 -->
+    <view wx:else class="panel card">
+      <view class="field field-col">
+        <view class="field-label">房间码</view>
+        <input class="code-input" value="{{joinCode}}" bindinput="onJoinCodeInput" placeholder="粘贴房主分享的房间码" maxlength="6" confirm-type="done" />
+      </view>
+      <view class="field-hint">房间码已包含模式、人数与{{specialName}}数，直接粘贴即可；白鹅码会自动进入白鹅局。</view>
+      <button class="primary-btn solid" bindtap="joinRoom">加入房间</button>
+    </view>
+
+    <view class="rule-note">
+      <view class="rule-title">怎么保证是同一副牌？</view>
+      <view class="rule-item">1. 一个完整房间码自带「模式 + 人数 + 特殊数 + 随机种子」，牌组只由它决定，与加入顺序无关。</view>
+      <view class="rule-item">2. 各台手机用同一算法本地推导，无需联网、无需后端，结果必然一致。</view>
+      <view class="rule-item">3. 加入后只需核对「牌组指纹」，指纹相同即为同一副牌；若记错会不一致。</view>
+    </view>
+  </block>
+
+  <!-- ========== 房间页：房间码 / 座位 / 昵称 ========== -->
+  <block wx:elif="{{stage === 'room'}}">
+    <view class="panel card code-card">
+      <view class="code-label">房间码</view>
+      <view class="code-big">{{room.code}}</view>
+      <view class="code-meta">{{specialName}}模式 · 共 {{room.playerCount}} 人 · {{room.specialCount}} {{specialName}} · 主题：{{themeName}}</view>
+      <view class="fingerprint">牌组指纹：<text selectable="{{true}}" user-select>{{fingerprint}}</text></view>
+      <view class="code-actions">
+        <view class="chip-btn" bindtap="copyCode">{{copied ? '已复制 ✓' : '复制房间码'}}</view>
+        <button class="chip-btn share-btn" open-type="share">邀请玩家</button>
+      </view>
+      <view class="verify-tip">请与其他玩家核对：模式、房间码、人数、{{specialName}}数、指纹全部一致，才开始发牌。</view>
+    </view>
+
+    <view class="panel card">
+      <view class="card-heading">
+        <view class="card-title">我的座位与昵称</view>
+        <view class="card-hint">当前 {{mySeat + 1}} 号</view>
+      </view>
+      <view class="name-row">
+        <input class="name-input" type="nickname" value="{{myName}}" bindinput="onMyNameInput" placeholder="点击可用微信昵称" maxlength="12" confirm-type="done" />
+        <view class="chip-btn" bindtap="randomizeName">随机</view>
+      </view>
+      <view class="field-hint">已自动落座在最靠前的空位；如与他人撞座或想换位置，点下方空位即可切换。昵称仅本机展示，不影响牌组。</view>
+      <view class="seat-grid">
+        <view wx:for="{{members}}" wx:key="index" class="seat-cell {{index === mySeat ? 'mine' : ''}} {{item ? 'occupied' : ''}}" data-index="{{index}}" bindtap="onPickSeat">
+          <view class="seat-no">{{index + 1}}</view>
+          <view class="seat-name">{{item || '空位'}}</view>
+          <view wx:if="{{index === mySeat}}" class="seat-me">我</view>
+        </view>
+      </view>
+    </view>
+
+    <button class="primary-btn solid" bindtap="viewMyCard">查看我的词语</button>
+
+    <!-- 揭示全部身份：长按 3 秒才触发，防误触提前亮答案 -->
+    <view class="hold-btn" bindtouchstart="startRevealHold" bindtouchend="cancelRevealHold" bindtouchcancel="cancelRevealHold">
+      <view class="hold-fill {{revealHolding ? 'running' : ''}}"></view>
+      <text class="hold-label">长按 3 秒 · 揭示全部身份</text>
+    </view>
+
+    <view class="ghost-btn" bindtap="quitGame">结束本局 / 换个房间</view>
+  </block>
+
+  <!-- ========== 我的牌：长按翻开暗牌 ========== -->
+  <block wx:elif="{{stage === 'card'}}">
+    <view class="deal-progress">{{myName || ('座位' + (mySeat + 1))}} · {{mySeat + 1}} 号座位</view>
+    <view class="secret-card {{revealed ? 'open' : ''}}" bindlongpress="revealCard">
+      <block wx:if="{{!revealed}}">
+        <view class="secret-hint">长按卡片</view>
+        <view class="secret-hint-sub">查看我的词语（注意别被旁人看到）</view>
+      </block>
+      <block wx:else>
+        <view class="secret-role role-{{currentRole === '卧底' ? 'spy' : (currentRole === '白鹅' ? 'blank' : 'common')}}">{{currentRole}}</view>
+        <view class="secret-word">{{currentWord || '（白鹅：你没有词语）'}}</view>
+        <view class="secret-tip">{{currentRole === '白鹅' ? '你不知道词，跟着描述混淆视听，别太快被发现' : '记住词语，回到房间继续游戏'}}</view>
+      </block>
+    </view>
+    <button class="primary-btn solid" bindtap="backToRoom">返回房间</button>
+  </block>
+
+  <!-- ========== 揭示页：亮出词对与全员身份 ========== -->
+  <block wx:elif="{{stage === 'reveal'}}">
+    <view class="panel card result-word-card">
+      <!-- 卧底模式：平民词 VS 卧底词 -->
+      <view wx:if="{{gameMode === 'spy'}}" class="word-pair">
+        <view class="word-box">
+          <view class="word-tag common">平民词</view>
+          <view class="word-text">{{result.common}}</view>
+        </view>
+        <view class="word-vs">VS</view>
+        <view class="word-box">
+          <view class="word-tag spy">卧底词</view>
+          <view class="word-text">{{result.spy}}</view>
+        </view>
+      </view>
+      <!-- 白鹅模式：只有平民词，白鹅无词 -->
+      <view wx:else class="word-single">
+        <view class="word-tag common">平民词</view>
+        <view class="word-text">{{result.common}}</view>
+        <view class="blank-note">本局有 {{room.specialCount}} 只白鹅（拿到空白卡，无词语）</view>
+      </view>
+    </view>
+
+    <view class="panel card">
+      <view class="card-heading">
+        <view class="card-title">身份对照</view>
+        <view class="fingerprint inline">指纹 {{fingerprint}}</view>
+      </view>
+      <view class="role-row" wx:for="{{result.rows}}" wx:key="seat">
+        <text class="row-seat">{{item.seat + 1}}</text>
+        <text class="row-name">{{item.name}}</text>
+        <text class="row-role {{item.isSpy ? 'spy' : (item.isBlank ? 'blank' : 'common')}}">{{item.roleLabel}}</text>
+        <text class="row-word">{{item.word}}</text>
+      </view>
+    </view>
+
+    <button class="primary-btn solid" bindtap="nextRound">开下一局（换一副牌）</button>
+    <view class="ghost-btn" bindtap="quitGame">结束游戏</view>
+  </block>
+
+  <view class="tip-line">所有发牌与推导均在本机完成，不联网、不上传。</view>
+</view>

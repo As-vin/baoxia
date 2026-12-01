@@ -1,0 +1,65 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">房产·装修计算器</view>
+      <view class="tool-subtitle">得房率与公摊、二手房税费粗估、装修主材用量估算。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="chip-row">
+    <view class="chip {{tab === 'ratio' ? 'on' : ''}}" data-tab="ratio" bindtap="setTab">得房率</view>
+    <view class="chip {{tab === 'tax' ? 'on' : ''}}" data-tab="tax" bindtap="setTab">二手房税费</view>
+    <view class="chip {{tab === 'reno' ? 'on' : ''}}" data-tab="reno" bindtap="setTab">装修用量</view>
+  </view>
+
+  <!-- 得房率 -->
+  <view wx:if="{{tab === 'ratio'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">面积数据</view></view>
+    <view class="field"><view class="field-label">建筑面积</view><input class="field-ipt" type="digit" value="{{buildArea}}" data-key="buildArea" bindinput="onField" placeholder="0" /><view class="field-unit">㎡</view></view>
+    <view class="field"><view class="field-label">套内面积</view><input class="field-ipt" type="digit" value="{{innerArea}}" data-key="innerArea" bindinput="onField" placeholder="0" /><view class="field-unit">㎡</view></view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 二手房税费 -->
+  <view wx:if="{{tab === 'tax'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">房源信息</view></view>
+    <view class="field"><view class="field-label">网签价</view><input class="field-ipt" type="digit" value="{{price}}" data-key="price" bindinput="onField" placeholder="0" /><view class="field-unit">万元</view></view>
+    <view class="field"><view class="field-label">建筑面积</view><input class="field-ipt" type="digit" value="{{tArea}}" data-key="tArea" bindinput="onField" placeholder="0" /><view class="field-unit">㎡</view></view>
+    <view class="card-sub">税收身份（点击切换）</view>
+    <view class="chip-row">
+      <view class="chip {{first ? 'on' : ''}}" data-key="first" bindtap="toggleFlag">首套</view>
+      <view class="chip {{full2 ? 'on' : ''}}" data-key="full2" bindtap="toggleFlag">已满两年</view>
+      <view class="chip {{only5 ? 'on' : ''}}" data-key="only5" bindtap="toggleFlag">满五唯一</view>
+    </view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 装修用量 -->
+  <view wx:if="{{tab === 'reno'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">房间尺寸（米）</view></view>
+    <view class="field"><view class="field-label">长</view><input class="field-ipt" type="digit" value="{{rL}}" data-key="rL" bindinput="onField" placeholder="0" /><view class="field-unit">m</view></view>
+    <view class="field"><view class="field-label">宽</view><input class="field-ipt" type="digit" value="{{rW}}" data-key="rW" bindinput="onField" placeholder="0" /><view class="field-unit">m</view></view>
+    <view class="field"><view class="field-label">墙高</view><input class="field-ipt" type="digit" value="{{rH}}" data-key="rH" bindinput="onField" placeholder="0" /><view class="field-unit">m</view></view>
+    <view class="field"><view class="field-label">门窗扣减</view><input class="field-ipt" type="digit" value="{{doorWin}}" data-key="doorWin" bindinput="onField" placeholder="0" /><view class="field-unit">㎡</view></view>
+    <view class="field"><view class="field-label">损耗比例</view><input class="field-ipt" type="digit" value="{{loss}}" data-key="loss" bindinput="onField" placeholder="5" /><view class="field-unit">%</view></view>
+    <view class="field"><view class="field-label">地砖边长</view><input class="field-ipt" type="digit" value="{{tile}}" data-key="tile" bindinput="onField" placeholder="0.8" /><view class="field-unit">m</view></view>
+    <view class="field"><view class="field-label">漆桶容量</view><input class="field-ipt" type="digit" value="{{paintCan}}" data-key="paintCan" bindinput="onField" placeholder="5" /><view class="field-unit">L</view></view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <view wx:if="{{result}}" class="panel card anim-result">
+    <view class="card-heading">
+      <view class="card-title">{{result.title}}</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制结果'}}</view></view>
+    </view>
+    <view class="result-box">
+      <view class="result-line" wx:for="{{result.lines}}" wx:key="k">
+        <text class="result-key">{{item.k}}</text>
+        <text class="result-val">{{item.v}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip-line">税费与用量均为近似估算，政策各地不同，以不动产交易中心及现场实测为准。</view>
+</view>

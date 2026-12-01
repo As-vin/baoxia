@@ -1,0 +1,72 @@
+/* 文本 Diff 工具特有样式（公共基础见 app.wxss） */
+/* 页尾留白 + 安全区，避免“对比”按钮落在系统返回手势带上 */
+.page { padding-bottom: calc(48rpx + env(safe-area-inset-bottom)); }
+.btn-row .copy-btn { align-self: center; }
+
+/* 两段输入左右并排：同宽同高，A/B 一眼对得上；高度锁住，超出在 textarea 内部滑动 */
+.duo { display: flex; gap: 16rpx; }
+.duo-col { flex: 1; min-width: 0; }
+.col-head { display: flex; align-items: center; gap: 10rpx; margin-bottom: 10rpx; }
+/* A / B 徽标：与结果区的增删色分开，避免把“输入列”误读成“差异色” */
+.col-tag { width: 34rpx; height: 34rpx; line-height: 34rpx; text-align: center; border-radius: 10rpx; font-size: 20rpx; font-weight: 700; color: #FFFFFF; }
+.col-tag.tag-a { background: #2E5478; }
+.col-tag.tag-b { background: #6F7890; }
+.col-name { flex: 1; min-width: 0; font-size: 22rpx; color: #57606F; }
+.x-btn { width: 40rpx; height: 40rpx; line-height: 36rpx; text-align: center; border-radius: 999rpx; background: #EEF1F5; color: #57606F; font-size: 30rpx; }
+.x-btn.off { color: #C6CBD6; background: #F5F6F9; }
+.x-btn:active { background: #E2E6ED; }
+.ipt.area.fix { min-height: 300rpx; height: 300rpx; box-sizing: border-box; margin-bottom: 0; font-size: 24rpx; line-height: 1.7; }
+.sub-row { margin: 18rpx 0; }
+.len-tip { font-size: 20rpx; color: #98A0AE; }
+/* 对比主按钮加高到 104rpx，下方再留一段安全距离，不与手机底部返回手势重叠 */
+.run-btn { height: 104rpx; line-height: 104rpx; font-size: 30rpx; letter-spacing: 2rpx; margin-bottom: 8rpx; }
+
+/* 标题行小开关：只看差异（墨底表示已生效） */
+.mini-btn {
+  height: 52rpx; line-height: 50rpx; padding: 0 22rpx; border-radius: 999rpx;
+  font-size: 22rpx; color: #57606F; background: #F1F3F7; border: 1rpx solid #E7EAEF;
+}
+.mini-btn.on { color: #FFFFFF; background: #242A3C; border-color: #242A3C; }
+.mini-btn:active { opacity: .8; }
+
+/* 图例即统计：色块 + 名称 + 条数，比原来挤在标题行的三个小字好读 */
+.diff-legend { display: flex; gap: 20rpx; margin: 4rpx 0 12rpx; }
+.lg-item { display: flex; align-items: center; gap: 8rpx; font-size: 20rpx; color: #8A90A0; }
+.lg-n { font-size: 22rpx; font-weight: 700; color: #2A3242; }
+.sw { width: 22rpx; height: 22rpx; border-radius: 6rpx; }
+.sw-add { background: #E7F8EF; border: 1rpx solid #2F6B54; }
+.sw-del { background: #FDECEF; border: 1rpx solid #B4453A; }
+.sw-same { background: #F1F3F8; border: 1rpx solid #CBD2DE; }
+.ov-bar { display: flex; height: 14rpx; border-radius: 8rpx; overflow: hidden; background: #F1F3F8; margin-bottom: 16rpx; }
+.ov-seg { height: 100%; transition: width .4s ease; animation: ovIn .45s ease-out; }
+.ov-add { background: #2F6B54; }
+.ov-del { background: #B4453A; }
+.ov-same { background: #CBD2DE; }
+@keyframes ovIn { from { opacity: 0; transform: scaleX(.3); transform-origin: left; } to { opacity: 1; transform: scaleX(1); } }
+
+/* 行级结果：外层固定高度纵向滚动，enhanced 已加（规范 2.2）；
+   行内四列（记号 / 左行号 / 右行号 / 正文）用固定宽槽位，长行换行也不会串列 */
+.diff-scroll { max-height: 620rpx; background: #FFFFFF; border: 1rpx solid #EDEFF4; border-radius: 16rpx; padding: 6rpx 0; overflow: hidden; }
+.dline { display: flex; align-items: flex-start; font-family: monospace; font-size: 23rpx; line-height: 1.65; padding: 4rpx 16rpx 4rpx 12rpx; border-left: 6rpx solid transparent; }
+.dline.d-same { background: transparent; border-left-color: #EEF0F4; }
+.dline.d-add { background: #F1FBF5; border-left-color: #2F6B54; }
+.dline.d-del { background: #FDF3F2; border-left-color: #B4453A; }
+.dmark { flex: 0 0 26rpx; text-align: center; font-size: 22rpx; font-weight: 700; color: #B4BAC9; }
+.d-add .dmark { color: #2F6B54; }
+.d-del .dmark { color: #B4453A; }
+.dlno { flex: 0 0 46rpx; text-align: right; color: #B4BAC9; margin-right: 10rpx; font-size: 20rpx; }
+.dtext { flex: 1; min-width: 0; white-space: pre-wrap; word-break: break-all; color: #6F7683; }
+.d-add .dtext { color: #23503D; }
+.d-del .dtext { color: #8E4A62; text-decoration: line-through; }
+.dl-hint { font-size: 19rpx; color: #A2A8B4; padding: 10rpx 4rpx 0; }
+
+/* 词级结果：内联高亮，底色压得很浅以免糊成一片，靠删除线与加粗区分 */
+.word-diff { background: #FFFFFF; border: 1rpx solid #EDEFF4; border-radius: 16rpx; padding: 20rpx 18rpx; font-family: monospace; font-size: 24rpx; line-height: 2; word-break: break-all; }
+.w-same { color: #6F7683; }
+.w-add { background: #DDF5E7; color: #23503D; font-weight: 700; border-radius: 6rpx; }
+.w-del { background: #FBE3E1; color: #8E4A62; text-decoration: line-through; border-radius: 6rpx; }
+
+/* 空态：两块文案 + 虚线框，比一行灰字更像“这里等着填” */
+.diff-empty { padding: 48rpx 26rpx; display: flex; flex-direction: column; align-items: center; gap: 10rpx; background: #F7F8FA; border: 1rpx dashed #E2E6EE; border-radius: 16rpx; }
+.de-t { font-size: 24rpx; font-weight: 700; color: #57606F; }
+.de-d { font-size: 21rpx; color: #98A0AE; line-height: 1.6; text-align: center; }

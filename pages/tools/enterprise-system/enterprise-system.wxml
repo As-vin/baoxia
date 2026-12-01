@@ -1,0 +1,177 @@
+<!-- 企业系统整理说明：卡片视图 / 对比表视图 + 选型思路 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" scroll-into-view="{{intoView}}" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+
+  <!-- 页面头部 -->
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">企业系统整理说明</view>
+      <view class="tool-subtitle">
+        OA / ERP / MES / WMS / SCADA / PLM / CRM / SCM / BI / LIMS / QMS / SaaS，12 大系统核心功能、适用规模、实施周期与选型思路一图讲清。
+      </view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">
+      {{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}
+    </view>
+  </view>
+
+  <!-- 搜索区 -->
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input placeholder="搜索系统名或关键词" value="{{keyword}}" bindinput="onSearchInput" confirm-type="search" />
+      <text wx:if="{{keyword}}" class="clear-search" catchtap="clearSearch">×</text>
+    </view>
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view wx:for="{{categories}}" wx:key="*this" class="category-chip {{activeCategory === item ? 'active' : ''}}" data-category="{{item}}" bindtap="selectCategory">
+          {{item}}
+        </view>
+      </view>
+    </scroll-view>
+    <!-- 视图切换 -->
+    <view class="view-seg">
+      <view class="vs-item {{viewMode === 'card' ? 'on' : ''}}" data-mode="card" bindtap="switchView">卡片详解</view>
+      <view class="vs-item {{viewMode === 'table' ? 'on' : ''}}" data-mode="table" bindtap="switchView">对比速查表</view>
+    </view>
+  </view>
+
+  <!-- 选型思路折叠块 -->
+  <view class="guide panel">
+    <view class="guide-head" bindtap="toggleGuide">
+      <text class="guide-title">选型思路 · 按诉求找系统</text>
+      <text class="guide-arrow">{{guideOpen ? '▲' : '▼'}}</text>
+    </view>
+    <view wx:if="{{guideOpen}}" class="guide-body">
+      <view wx:for="{{guide}}" wx:key="need" class="guide-row">
+        <view class="guide-need">{{item.need}}</view>
+        <view class="guide-chips">
+          <view wx:for="{{item.chips}}" wx:for-item="chip" wx:key="id" class="rel-chip" style="border-color: {{chip.color}}; color: {{chip.color}};" data-id="{{chip.id}}" catchtap="gotoCard">{{chip.name}}</view>
+        </view>
+        <view class="guide-note">{{item.note}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ============ 卡片视图 ============ -->
+  <block wx:if="{{viewMode === 'card'}}">
+    <view class="list-heading">
+      <view class="list-title">系统清单</view>
+      <view class="list-count">共 {{totalCount}} 个系统</view>
+    </view>
+
+    <view wx:for="{{cards}}" wx:key="id" id="card-{{item.id}}" class="sys-card panel">
+      <view class="sys-head" bindtap="toggleExpand" data-id="{{item.id}}">
+        <view class="sys-badge" style="background: {{item.color}};">{{item.name}}</view>
+        <view class="sys-info">
+          <view class="sys-name">{{item.fullName}}</view>
+          <view class="sys-english">{{item.english}}</view>
+          <view class="sys-tagline">{{item.tagline}}</view>
+        </view>
+        <view class="expand-icon">{{item.expanded ? '▲' : '▼'}}</view>
+      </view>
+
+      <view class="sys-meta">
+        <text class="meta-ico">👥</text>
+        <text class="meta-txt">{{item.usersText}}</text>
+      </view>
+
+      <view class="sys-summary">{{item.summary}}</view>
+
+      <view wx:if="{{item.expanded}}" class="sys-detail">
+        <view class="mp-grid">
+          <view class="mp-cell"><text class="mp-label">适合规模</text><text class="mp-val">{{item.scale}}</text></view>
+          <view class="mp-cell"><text class="mp-label">实施周期</text><text class="mp-val">{{item.period}}</text></view>
+        </view>
+
+        <view class="detail-section">
+          <view class="section-title">核心功能</view>
+          <view class="feature-list">
+            <view wx:for="{{item.features}}" wx:for-item="feat" wx:key="label" class="feature-row">
+              <view class="feature-label">{{feat.label}}</view>
+              <view class="feature-desc">{{feat.desc}}</view>
+            </view>
+          </view>
+        </view>
+
+        <view class="detail-section">
+          <view class="section-title">实战提醒</view>
+          <view class="tips-list">
+            <view wx:for="{{item.tips}}" wx:for-item="tip" wx:key="*this" class="tip-item">
+              <text class="tip-bullet">•</text>
+              <text>{{tip}}</text>
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{item.scenarios.length > 0}}" class="detail-section">
+          <view class="section-title">典型使用场景</view>
+          <view class="scenario-tags">
+            <view wx:for="{{item.scenarios}}" wx:for-item="sc" wx:key="*this" class="scenario-tag" style="border-color: {{item.color}}; color: {{item.color}};">
+              {{sc}}
+            </view>
+          </view>
+        </view>
+
+        <view wx:if="{{item.oneLiner}}" class="detail-section one-liner">
+          <view class="section-title">一句话记住它</view>
+          <view class="one-liner-text">{{item.oneLiner}}</view>
+        </view>
+
+        <view wx:if="{{item.related.length > 0}}" class="detail-section">
+          <view class="section-title">关联系统</view>
+          <view class="rel-chips">
+            <view wx:for="{{item.related}}" wx:for-item="rel" wx:key="name" class="rel-chip" style="border-color: {{rel.color}}; color: {{rel.color}};" data-id="{{rel.id}}" bindtap="gotoCard">{{rel.name}} ›</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{cards.length === 0}}" class="empty-state panel">
+      <view class="empty-title">没有找到匹配的系统</view>
+      <view class="muted">换一个关键词，或切换上方分类试试。</view>
+    </view>
+  </block>
+
+  <!-- ============ 对比表视图 ============ -->
+  <block wx:else>
+    <view class="list-heading">
+      <view class="list-title">对比速查表</view>
+      <view class="list-count">点任意行看详解</view>
+    </view>
+    <view wx:if="{{tableCards.length === 0}}" class="empty-state panel">
+      <view class="empty-title">没有找到匹配的系统</view>
+      <view class="muted">换一个关键词，或切换上方分类试试。</view>
+    </view>
+    <scroll-view wx:else class="cmp-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="cmp-table">
+        <view class="cmp-row cmp-head">
+          <view class="cmp-c c-name">系统</view>
+          <view class="cmp-c c-pos">一句话定位</view>
+          <view class="cmp-c c-user">给谁用</view>
+          <view class="cmp-c c-scale">适合规模</view>
+          <view class="cmp-c c-period">实施周期</view>
+        </view>
+        <view wx:for="{{tableCards}}" wx:key="id" class="cmp-row" data-id="{{item.id}}" bindtap="gotoCard">
+          <view class="cmp-c c-name">
+            <text class="cmp-dot" style="background: {{item.color}};"></text>{{item.name}}
+          </view>
+          <view class="cmp-c c-pos">{{item.tagline}}</view>
+          <view class="cmp-c c-user">{{item.usersText}}</view>
+          <view class="cmp-c c-scale">{{item.scale}}</view>
+          <view class="cmp-c c-period">{{item.period}}</view>
+        </view>
+      </view>
+    </scroll-view>
+  </block>
+
+  <!-- 底部提示 -->
+  <view class="tip-line">
+    系统不在多，在于打通。建议收藏，做数字化选型时翻出来看。
+  </view>
+
+  <!-- 回顶 -->
+  <view wx:if="{{showBackToTop}}" class="back-to-top-btn" catchtap="scrollToTop">↑ 顶部</view>
+
+</view>
+</scroll-view>

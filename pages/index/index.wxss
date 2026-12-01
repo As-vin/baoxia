@@ -1,0 +1,273 @@
+/* 首页样式：抽屉式展开/折叠。
+   顶部区为背景层，工具面板为前景抽屉层（fixed），展开时上滑覆盖顶部区，顶部区逐段淡出。 */
+
+/* 视口锁定：首页整体是「固定舞台」，顶部区不允许被原生滚动滚走
+   （fixed 抽屉层不随页面滚，若页面可滚就会出现「上半部滑、工具层钉住」的错位）。 */
+page, .page { height: 100vh; overflow: hidden; }
+.page { display: flex; flex-direction: column; }
+/* 顶部区自身不可滚动：内容超高时裁剪（实际高度小于视口，不会裁到）。 */
+/* padding-bottom：与下方工具抽屉拉开真实间距（测量的是 #header 盒子底边，加了底部内边距后抽屉起始边随之下移，露出页面背景形成分隔）。 */
+.header-layer { flex: 0 0 auto; overflow: hidden; padding-bottom: 20rpx; }
+
+/* ===== 顶部区（背景层）：整层透明度由行内 headerOpacity 驱动，随抽屉拖动/动画比例变透明 ===== */
+/* 默认带 opacity 过渡（按钮切换/抬手吸附时平滑渐变）。 */
+.header-layer {
+  transition: opacity .36s cubic-bezier(.22,.61,.36,1);
+}
+/* 拖动中：关闭顶部区与抽屉层的过渡，让两者 1:1 实时跟随手指（抬手时再恢复以播放吸附动画）。 */
+.page.is-dragging .header-layer,
+.page.is-dragging .tools-sheet.is-fixed {
+  transition: none;
+}
+
+/* ===== 工具抽屉层（前景层，不透明，用于覆盖顶部区） ===== */
+.tools-sheet { background: #F4F5F7; position: relative; } /* 基座相对定位：回顶按钮的堆叠容器（is-fixed 会再覆盖为 fixed） */
+/* 首次测量前：普通文档流排布，位置与折叠态抽屉重合，切换到 fixed 无跳变。 */
+.tools-sheet.is-flow { position: static; }
+/* 测量完成后：固定层底边贴视口底，left/right 贴边；top 由 JS 行内值驱动平滑上下滑动（抽屉层是运动主体）。
+   折叠 top=顶部区底部，展开 top=0（顶边上升盖住静止的顶部区）；底边始终不动，无内容被截断。 */
+.tools-sheet.is-fixed {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;   /* 底边钉住视口底，高度由 top~bottom 自动撑满 */
+  z-index: 30;
+  padding: 0 32rpx;                        /* 固定层不再继承 .page 内边距，自行补齐左右边距 */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 -10rpx 24rpx rgba(28,33,48,0.055);
+  transition: top .36s cubic-bezier(.22,.61,.36,1);
+  will-change: top;
+}
+/* 内容区占满抽屉剩余高度，内部纵向滚动（min-height:0 保证 flex 子项可收缩滚动）。 */
+.tools-scroll { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+
+/* 一键回顶：展开态列表滚过阈值时显示在抽屉层右下角；底色/描边由全局 .glass-cap 提供，这里只管位置。 */
+.back-top {
+  position: absolute;
+  right: 40rpx;
+  bottom: 168rpx;
+  z-index: 40;
+  padding: 14rpx 26rpx;
+  font-size: 22rpx;
+}
+
+/* 展开网格 / 折叠翻页：两套常驻叠放，靠透明度交叉淡入淡出切换，避免硬重建的跳变卡顿。 */
+.tools-stage { position: relative; }
+/* 激活层：在文档流中撑起高度并可见。 */
+.tools-stage > .is-active {
+  position: relative;
+  opacity: 1;
+  visibility: visible;
+  transition: opacity .24s ease;
+}
+/* 闲置层：绝对定位叠放在上方、透明且不可交互；visibility 延迟到淡出结束后才隐藏，保证过渡期间两层同时可见。 */
+.tools-stage > .is-idle {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .24s ease, visibility 0s linear .24s;
+}
+
+/* ===== 顶部区原有元素样式（保持不变） ===== */
+.brand-row { display: flex; align-items: center; justify-content: space-between; margin: 10rpx 0 28rpx; }
+.brand-title { font-size: 38rpx; font-weight: 800; letter-spacing: -1rpx; }
+.brand-dot { color: #2E5478; }
+.brand-subtitle { color: #7B8497; font-size: 23rpx; margin-top: 8rpx; }
+/* 品牌头像：/assets/brand-logo.jpg（白图案 + 深墨底），底色与图片一致，加载瞬间不闪白 */
+.brand-mark { width: 76rpx; height: 76rpx; border-radius: 24rpx; background: #242A3C; flex-shrink: 0; }
+.search-box { display: flex; align-items: center; background: #FFFFFF; border: 1rpx solid #E7EAEF; border-radius: 18rpx; height: 88rpx; padding: 0 24rpx; margin-bottom: 26rpx; }
+.search-symbol { font-size: 42rpx; color: #8A92A5; margin-right: 14rpx; }
+.search-box input { flex: 1; min-width: 0; font-size: 26rpx; }
+/* 清空按钮固定在搜索框最右侧（与底部悬浮条一致），避免挤在文字旁边 */
+.clear-search {
+  flex: 0 0 auto; margin-left: 14rpx; width: 40rpx; height: 40rpx; line-height: 38rpx;
+  text-align: center; border-radius: 50%; background: #C3C9D4; color: #FFFFFF; font-size: 26rpx;
+}
+/* 首页卡：深色底由高饱和紫渐变改为墨底 + 钢蓝（同色系低饱和），文字层级用白/雾蓝拉开，不依赖高亮色。 */
+.hero { padding: 30rpx; margin-bottom: 0; background: linear-gradient(135deg, #242A3C, #3E4C66); color: #FFFFFF; overflow: hidden; }
+.hero-kicker { color: #A9B6CC; font-size: 18rpx; letter-spacing: 3rpx; font-weight: 700; }
+.hero-title { font-size: 38rpx; font-weight: 800; margin-top: 18rpx; }
+.hero-desc { color: #C4CEE0; font-size: 23rpx; margin-top: 12rpx; }
+.hero-foot { display: flex; align-items: center; gap: 14rpx; margin-top: 20rpx; font-size: 21rpx; color: #C4CEE0; }
+.hero-line { height: 22rpx; width: 1rpx; background: #5C6A85; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; margin: 30rpx 2rpx 20rpx; }
+.section-title { font-size: 30rpx; font-weight: 800; }
+.section-action { color: #2E5478; font-size: 23rpx; }
+.result-count { font-size: 22rpx; padding: 8rpx 20rpx; }
+.category-scroll { white-space: nowrap; margin: 0 -32rpx; width: calc(100% + 64rpx); overflow: hidden; }
+.category-row { display: inline-flex; padding: 0 32rpx 6rpx; gap: 14rpx; }
+.category-chip { display: inline-flex; align-items: center; padding: 17rpx 24rpx; background: #FFFFFF; color: #697287; border: 1rpx solid #E7EAEF; border-radius: 999rpx; font-size: 23rpx; }
+.category-chip.active { color: #FFFFFF; background: #242A3C; border-color: #242A3C; }
+
+/* 抽屉层内的全部工具标题行：右侧「展开/收起 + N 项」保持同行不换行（规范 4.3）。
+   margin-top 收到 10rpx：展开后胶囊顶栏贴近视口上沿，位置更高、更好点（需求 2）。 */
+.tool-heading { margin: 10rpx 2rpx 18rpx; flex: 0 0 auto; }
+.heading-tools { display: flex; align-items: center; gap: 20rpx; flex-shrink: 0; }
+/* 展开/收起：只定尺寸与字号，玻璃底色/描边交给全局 .glass-cap */
+.expand-toggle { display: inline-flex; align-items: center; white-space: nowrap; padding: 10rpx 24rpx; font-size: 22rpx; }
+
+/* ===== 工具卡片与翻页 ===== */
+.tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18rpx; }
+/* 展开态行间距略拉大：最后一行与「已经到底啦」收尾行之间留出呼吸，不再顶到屏底 */
+.tool-grid.is-active { row-gap: 24rpx; }
+/* 折叠态翻页：swiper 固定高度容纳两行卡片（2×252rpx + 18rpx 间距 + 余量），卡片抬高后工具区整体更高。 */
+.tool-swiper { height: 540rpx; }
+.tool-swiper .tool-grid { height: 100%; align-content: start; }
+.pager-dots { display: flex; align-items: center; justify-content: center; gap: 12rpx; margin-top: 8rpx; padding: 16rpx 10rpx; }
+.pager-dot { width: 12rpx; height: 12rpx; border-radius: 999rpx; background: #D3D7E3; transition: transform .18s ease, width .18s ease, background .18s ease; }
+.pager-dot.active { width: 26rpx; background: #242A3C; }
+/* 按住指示点行：整体放大，反馈“正在拖拽翻页”。 */
+.pager-dots.is-pressing .pager-dot { transform: scale(1.5); }
+.pager-dots.is-pressing .pager-dot.active { transform: scale(1.25); }
+.tool-card { position: relative; padding: 26rpx 20rpx 24rpx; min-height: 252rpx; }
+.tool-open { min-height: 204rpx; }
+.tool-name { font-size: 25rpx; font-weight: 700; margin-top: 18rpx; }
+.tool-desc { font-size: 20rpx; line-height: 1.5; color: #8991A3; margin-top: 8rpx; padding-right: 4rpx; }
+.favorite-toggle { position: absolute; right: 16rpx; top: 14rpx; width: 42rpx; height: 42rpx; display: flex; align-items: center; justify-content: center; font-size: 30rpx; color: #B0B6C5; }
+.favorite-toggle.selected { color: #B4485C; }
+/* 置顶钩: 位于收藏左侧；图钉 emoji 不受文字色控制，选中态用淡背景圆供区分。 */
+.pin-toggle { position: absolute; right: 62rpx; top: 14rpx; width: 42rpx; height: 42rpx; display: flex; align-items: center; justify-content: center; font-size: 24rpx; line-height: 1; border-radius: 999rpx; opacity: .5; }
+.pin-toggle.selected { opacity: 1; background: #EAEDF3; }
+.empty-state { text-align: center; padding: 52rpx 20rpx; margin-top: 12rpx; }
+.empty-icon { font-size: 54rpx; color: #9299AB; }
+.empty-title { font-size: 27rpx; font-weight: 700; margin: 12rpx 0; }
+
+/* ===== 首页个性化：hero 卡片 3D 翻转（点正面翻背面联系作者，点背面翻回） ===== */
+/* 流畅度优化：动画收敛到唯一一层 .hero-inner（preserve-3d 携带两面），两面自身不参与过渡，
+   避免双层各自插值导致的卡顿掉帧；will-change 提前提升合成层，全程 GPU 变换不触发重排。 */
+/* height/margin-bottom 略收紧：折叠抽屉 top 由顶部区底部驱动，翻转卡矮一点、下边距小一点，
+   整张抽屉与底部翻页指示点随之上移，远离视口底边，避免左右滑动翻页误触发系统的应用切换手势。
+   内部 hero-foot 上边距同步收紧（见下），保证正面文字在更矮的高度下不被 overflow:hidden 裁切。 */
+.hero-flip { position: relative; width: 100%; height: 272rpx; margin-bottom: 26rpx; perspective: 1600rpx; }
+/* 翻转引导（需求 29）：仅未翻转过的新用户会被挂上 .is-swaying。
+   动画只挂最外层容器，与 .hero-inner 的 rotateX 翻转分层互不干涉（摇的途中点下去，class 即刻被撤，不抢翻转的过渡）；
+   动作沿 X 轴小幅前后倾（perspective + rotateX）而不是左右摇：方向与真实翻转同为负值（上缘朝用户），
+   支点也与真实翻转一样取卡片中心，这段引导就是“点下去会发生什么”的缩微版，看上去是一次上下轻翻。 */
+.hero-flip.is-swaying { animation: heroSway 1.2s ease-in-out 1; }
+@keyframes heroSway {
+  0%, 100% { transform: perspective(1600rpx) rotateX(0deg); }
+  20% { transform: perspective(1600rpx) rotateX(-9deg); }
+  48% { transform: perspective(1600rpx) rotateX(4deg); }
+  72% { transform: perspective(1600rpx) rotateX(-2deg); }
+  88% { transform: perspective(1600rpx) rotateX(0.6deg); }
+}
+/* 角标：“轻点翻转”——与翻转引导同步存在，翻过一次即永久消失 */
+.hero-hint {
+  position: absolute; right: 22rpx; bottom: 22rpx;
+  padding: 8rpx 18rpx; font-size: 20rpx; letter-spacing: 1rpx;
+  color: rgba(255,255,255,0.86); border: 1rpx solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.12); border-radius: 999rpx;
+  animation: hintBreath 2.4s ease-in-out infinite;
+}
+@keyframes hintBreath { 0%, 100% { opacity: .55; } 50% { opacity: 1; } }
+.hero-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; -webkit-transform-style: preserve-3d; transition: transform .45s cubic-bezier(.4, 0, .2, 1); will-change: transform; }
+.hero-flip.is-flipped .hero-inner { transform: rotateX(-180deg); }
+.hero-face { position: absolute; left: 0; top: 0; right: 0; height: 100%; border-radius: 24rpx; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.hero-back { transform: rotateX(180deg); display: flex; flex-direction: column; justify-content: center; background: linear-gradient(135deg, #2C3B46, #212638); color: #FFFFFF; padding: 26rpx 30rpx; box-sizing: border-box; }
+.hero-back-title { font-size: 30rpx; font-weight: 800; }
+.hero-back-desc { font-size: 22rpx; color: #C3CED8; margin-top: 10rpx; line-height: 1.55; }
+.hero-back-mail { font-size: 24rpx; color: #E8D9A8; margin-top: 12rpx; }
+.hero-back-btns { display: flex; gap: 16rpx; margin-top: 18rpx; }
+.hero-mail-btn { padding: 10rpx 24rpx; border-radius: 999rpx; background: #FFFFFF; color: #2A3540; font-size: 22rpx; font-weight: 700; }
+.hero-mail-btn.ghost { background: transparent; color: #C3CED8; border: 1rpx solid #57687A; font-weight: 400; }
+
+/* ===== 展开态底部搜索（需求 2/3）：静止态为贴底居中的宽玻璃胶囊，激活后整层上浮到键盘上方 ===== */
+.search-trigger {
+  position: absolute; left: 50%; transform: translateX(-50%); bottom: 40rpx; z-index: 42;
+  display: flex; align-items: center; gap: 12rpx;
+  width: 88%; min-width: 480rpx; height: 80rpx; padding: 0 26rpx; box-sizing: border-box;
+  font-size: 26rpx; color: #79818F;
+}
+/* 关键词区占满剩余宽度并左对齐，× 因此始终贴在胶囊最右侧 */
+.search-trigger-kw { flex: 1; min-width: 0; color: #98A0AE; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.search-trigger-kw.has-kw { color: #1C2130; font-weight: 600; }
+.search-trigger-x { flex: 0 0 auto; margin-left: auto; width: 52rpx; height: 52rpx; line-height: 50rpx; text-align: center; border-radius: 50%; background: #C3C9D4; color: #FFFFFF; font-size: 30rpx; }
+
+/* 输入层：上（逐渐压暗的空白区）下（不透明底板：常用搜索 / 结果列表 / 输入条）两段。
+   键盘高度行内驱动底板的下内边距（不是透明外壳的），所以从输入条到键盘上沿整片都是同色底板：
+   中间不留空隙、不透卡片，输入框也始终在键盘之上（input 已关 adjust-position）。 */
+.search-shell {
+  position: absolute; left: 0; right: 0; top: 0; bottom: 0; z-index: 60;
+  display: flex; flex-direction: column;
+  animation: searchIn .2s cubic-bezier(.22,.61,.36,1);
+}
+@keyframes searchIn { from { opacity: 0; } to { opacity: 1; } }
+/* 空白区：越靠底板越暗，背后列表是被“渐进虚化出去”而不是刷一块灰，点任意处关闭输入层 */
+.search-mask { flex: 1 1 auto; min-height: 32rpx; background: linear-gradient(180deg, rgba(28,33,48,0.14), rgba(28,33,48,0.42)); }
+/* 底板：与页面同色的不透明背板 + 顶部圆角；本身是可收缩的 flex 列，
+   空间不够时由结果列表（同样 min-height:0）让位，输入条永不被键盘或屏底顶出去 */
+.search-panel {
+  flex: 0 1 auto; min-height: 0; box-sizing: border-box;
+  display: flex; flex-direction: column;
+  padding: 18rpx 16rpx 0;
+  background: #F4F5F7; border-radius: 28rpx 28rpx 0 0;
+  box-shadow: 0 -10rpx 30rpx rgba(28,33,48,0.12);
+}
+/* 把手条：明确告诉用户“这是一整块底板”，不是一排悬空胶囊 */
+.search-grabber { flex: 0 0 auto; width: 72rpx; height: 8rpx; border-radius: 999rpx; background: #D9DEE7; margin: 0 auto 16rpx; }
+
+/* 常用搜索（8 个）：不透底胶囊 + 细描边，贴在输入条上方 */
+.search-hot { flex: 0 0 auto; padding: 4rpx 8rpx 8rpx; }
+.search-hot-title { font-size: 22rpx; color: #57606F; margin-bottom: 14rpx; padding-left: 6rpx; }
+.search-hot-row { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.search-hot-chip {
+  padding: 12rpx 28rpx; font-size: 24rpx; color: #1C2130; border-radius: 999rpx;
+  background: #FFFFFF; border: 1rpx solid #E7EAEF;
+}
+.search-hot-chip:active { background: #EEF1F5; border-color: #D8DEE7; }
+
+/* 结果计数行：把“找到几个”说在列表上方，避免只看到一屏图标不知道结束没结束 */
+.sr-count { flex: 0 0 auto; font-size: 20rpx; color: #7B8394; padding: 2rpx 10rpx 12rpx; }
+/* 结果列表：最多占屏幕 42%，且允许随空间收缩（min-height:0 才能缩），超出内部滚动，保证输入条始终可见 */
+.search-results {
+  flex: 0 1 auto; min-height: 0; max-height: 42vh;
+  background: #FFFFFF; border-radius: 24rpx;
+  border: 1rpx solid #E7EAEF; box-shadow: 0 10rpx 28rpx rgba(28,33,48,0.08);
+  overflow: hidden;
+}
+.sr-item { display: flex; align-items: center; padding: 20rpx 24rpx; position: relative; }
+.sr-item + .sr-item::before {
+  content: ''; position: absolute; left: 116rpx; right: 0; top: 0; height: 1rpx; background: #EDEFF3;
+}
+.sr-item:active { background: #F2F3F7; }
+.sr-main { flex: 1; min-width: 0; margin-left: 22rpx; }
+.sr-name { font-size: 28rpx; font-weight: 600; }
+.sr-desc {
+  font-size: 22rpx; color: #8A8F9C; margin-top: 6rpx;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sr-arrow { flex: 0 0 auto; color: #C4C8D0; font-size: 34rpx; margin-left: 12rpx; }
+.search-none { flex: 0 0 auto; padding: 40rpx 20rpx; text-align: center; font-size: 24rpx; color: #8A92A5; }
+
+/* 输入条：位于不透明底板内，宽度接近满屏（左右仅留 16rpx），纯色底 + 细描边；不参与收缩 */
+.search-bar { flex: 0 0 auto; padding: 14rpx 0 16rpx; }
+.sb-field {
+  display: flex; align-items: center; height: 88rpx; padding: 0 16rpx 0 26rpx;
+  background: #FFFFFF; border: 1rpx solid #E7EAEF; border-radius: 999rpx;
+  box-shadow: 0 6rpx 18rpx rgba(28,33,48,0.08);
+}
+.sb-ico { font-size: 34rpx; color: #98A0AE; margin-right: 14rpx; }
+.sb-input { flex: 1; min-width: 0; font-size: 30rpx; color: #1C2130; }
+.sb-ph { color: #9AA0AC; }
+.sb-clear {
+  flex: 0 0 auto; width: 44rpx; height: 44rpx; line-height: 42rpx; text-align: center;
+  border-radius: 50%; background: #C3C9D4; color: #FFFFFF; font-size: 30rpx; margin-left: 14rpx;
+}
+.sb-clear:active { background: #A8B0BF; }
+
+/* 列表收尾行（需求 5）：加高 + 底部安全区留白，最后一行不顶到屏底 */
+.list-end {
+  padding: 44rpx 0 calc(48rpx + env(safe-area-inset-bottom));
+  text-align: center; font-size: 22rpx; letter-spacing: 2rpx; color: #A6ADBB;
+}
+
+/* ===== 打赏弹窗：头部品牌头像唤起，收款码长按识别 ===== */
+.reward-mask { position: fixed; inset: 0; background: rgba(28,33,48,0.55); z-index: 200; display: flex; align-items: center; justify-content: center; }
+.reward-dialog { width: 560rpx; background: #FFFFFF; border-radius: 28rpx; padding: 40rpx 36rpx 30rpx; text-align: center; }
+.reward-title { font-size: 32rpx; font-weight: 800; }
+.reward-sub { font-size: 22rpx; color: #7B8497; margin-top: 10rpx; }
+.reward-img { width: 400rpx; margin-top: 24rpx; border-radius: 20rpx; border: 1rpx solid #E7EAEF; }
+.reward-hint { font-size: 20rpx; color: #A0A7B7; margin-top: 16rpx; }
+.reward-close { margin: 24rpx auto 0; width: 300rpx; height: 72rpx; line-height: 72rpx; border-radius: 999rpx; background: #F1F3F7; color: #2A3040; font-size: 26rpx; font-weight: 700; }

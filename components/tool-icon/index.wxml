@@ -1,0 +1,5 @@
+<view class="tool-icon {{brand ? 'brand' : ''}}" style="width: {{iconStyle.size}}; height: {{iconStyle.size}}; background: {{iconStyle.background}}; color: {{iconStyle.color}};">
+  <!-- 官方真图标：SVG 以 data URI 铺在 background-image 上；无 svg 的工具仍渲染文字图标 -->
+  <view wx:if="{{brand}}" class="brand-mark" style="background-image: {{brand}};"></view>
+  <text wx:else>{{iconStyle.text}}</text>
+</view>

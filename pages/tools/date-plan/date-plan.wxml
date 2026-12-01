@@ -1,0 +1,225 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">日期测算台</view>
+      <view class="tool-subtitle">工期进度、账期到期、区间工作日、入离职补偿、考勤加班费。每一项都直接给出「离今天还有多远」的结论，而不是只回一个日期。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="chip-row">
+    <view class="chip {{tab === 'term' ? 'on' : ''}}" data-tab="term" bindtap="setTab">工期进度</view>
+    <view class="chip {{tab === 'account' ? 'on' : ''}}" data-tab="account" bindtap="setTab">账期到期</view>
+    <view class="chip {{tab === 'workday' ? 'on' : ''}}" data-tab="workday" bindtap="setTab">区间工作日</view>
+    <view class="chip {{tab === 'employ' ? 'on' : ''}}" data-tab="employ" bindtap="setTab">入离职</view>
+    <view class="chip {{tab === 'attendance' ? 'on' : ''}}" data-tab="attendance" bindtap="setTab">考勤加班</view>
+  </view>
+
+  <!-- 1. 工期进度 -->
+  <view wx:if="{{tab === 'term'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">工期参数</view></view>
+    <view class="seg">
+      <view class="seg-item {{termMode === 'days' ? 'on' : ''}}" data-mode="days" bindtap="setTermMode">给工期天数</view>
+      <view class="seg-item {{termMode === 'end' ? 'on' : ''}}" data-mode="end" bindtap="setTermMode">给完成日期</view>
+    </view>
+    <view class="card-sub">起始日期</view>
+    <picker mode="date" value="{{start}}" data-key="start" bindchange="onDate"><view class="picker-val mono">{{start}}</view></picker>
+    <view class="chip-row">
+      <view class="chip mini" data-target="start" data-kind="today" bindtap="setAnchor">今天</view>
+      <view class="chip mini" data-target="start" data-kind="monthStart" bindtap="setAnchor">本月 1 号</view>
+      <view class="chip mini" data-target="start" data-kind="nextMonthStart" bindtap="setAnchor">下月 1 号</view>
+    </view>
+    <view wx:if="{{termMode === 'days'}}" class="field">
+      <view class="field-label">工期天数</view>
+      <input class="field-ipt" type="digit" value="{{days}}" data-key="days" bindinput="onField" placeholder="90" />
+      <view class="field-unit">天</view>
+    </view>
+    <view wx:else>
+      <view class="card-sub">计划完成日期</view>
+      <picker mode="date" value="{{endInput}}" data-key="endInput" bindchange="onDate"><view class="picker-val mono">{{endInput || '选择日期'}}</view></picker>
+    </view>
+    <view class="chip-row">
+      <view class="chip {{skipWeekend ? 'on' : ''}}" data-key="skipWeekend" bindtap="toggleFlag">按工作日算（跳过周末）</view>
+    </view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 2. 账期到期 -->
+  <view wx:if="{{tab === 'account'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">账期参数</view></view>
+    <view class="card-sub">开票日期</view>
+    <picker mode="date" value="{{invoice}}" data-key="invoice" bindchange="onDate"><view class="picker-val mono">{{invoice}}</view></picker>
+    <view class="chip-row">
+      <view class="chip mini" data-target="invoice" data-kind="today" bindtap="setAnchor">今天</view>
+      <view class="chip mini" data-target="invoice" data-kind="monthStart" bindtap="setAnchor">本月初</view>
+      <view class="chip mini" data-target="invoice" data-kind="monthEnd" bindtap="setAnchor">本月末</view>
+    </view>
+    <view class="field">
+      <view class="field-label">账期</view>
+      <input class="field-ipt" type="digit" value="{{accDays}}" data-key="accDays" bindinput="onField" placeholder="60" />
+      <view class="field-unit">天</view>
+    </view>
+    <view class="chip-row">
+      <view class="chip mini {{accDays === '30' ? 'on' : ''}}" data-key="accDays" data-target="accDays" bindtap="onQuickDays" data-val="30">月结 30</view>
+      <view class="chip mini {{accDays === '60' ? 'on' : ''}}" data-key="accDays" data-target="accDays" bindtap="onQuickDays" data-val="60">60</view>
+      <view class="chip mini {{accDays === '90' ? 'on' : ''}}" data-key="accDays" data-target="accDays" bindtap="onQuickDays" data-val="90">90</view>
+      <view class="chip mini {{accDays === '120' ? 'on' : ''}}" data-key="accDays" data-target="accDays" bindtap="onQuickDays" data-val="120">120</view>
+      <view class="chip {{avoidWeekend ? 'on' : ''}}" data-key="avoidWeekend" bindtap="toggleFlag">遇周末顺延</view>
+    </view>
+    <view class="field">
+      <view class="field-label">票面金额</view>
+      <input class="field-ipt" type="digit" value="{{amount}}" data-key="amount" bindinput="onField" placeholder="50000" />
+      <view class="field-unit">元</view>
+    </view>
+    <view class="field">
+      <view class="field-label">逾期年息</view>
+      <input class="field-ipt" type="digit" value="{{rate}}" data-key="rate" bindinput="onField" placeholder="3.45" />
+      <view class="field-unit">%</view>
+    </view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 3. 区间工作日 -->
+  <view wx:if="{{tab === 'workday'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">统计区间</view></view>
+    <view class="card-sub">开始日期</view>
+    <picker mode="date" value="{{from}}" data-key="from" bindchange="onDate"><view class="picker-val mono">{{from}}</view></picker>
+    <view class="card-sub">结束日期</view>
+    <picker mode="date" value="{{to}}" data-key="to" bindchange="onDate"><view class="picker-val mono">{{to}}</view></picker>
+    <view class="chip-row">
+      <view class="chip mini" data-target="from" data-kind="monthStart" bindtap="setAnchor">本月初</view>
+      <view class="chip mini" data-target="to" data-kind="monthEnd" bindtap="setAnchor">本月末</view>
+      <view class="chip mini" data-target="from" data-kind="nextMonthStart" bindtap="setAnchor">下月初</view>
+    </view>
+    <view class="field">
+      <view class="field-label">每日工时</view>
+      <input class="field-ipt" type="digit" value="{{hoursPerDay}}" data-key="hoursPerDay" bindinput="onField" placeholder="8" />
+      <view class="field-unit">小时</view>
+    </view>
+    <view class="card-hint">用于项目排期、租赁计费、考勤核对；只按周一至周五计工作日，法定节假日需另行扣减。</view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 4. 入离职 -->
+  <view wx:if="{{tab === 'employ'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">在职信息</view></view>
+    <view class="card-sub">入职日期</view>
+    <picker mode="date" value="{{joinDate}}" data-key="joinDate" bindchange="onDate"><view class="picker-val mono">{{joinDate}}</view></picker>
+    <view class="card-sub">离职日期（默认今天）</view>
+    <picker mode="date" value="{{leaveDate}}" data-key="leaveDate" bindchange="onDate"><view class="picker-val mono">{{leaveDate}}</view></picker>
+    <view class="field">
+      <view class="field-label">试用期</view>
+      <input class="field-ipt" type="digit" value="{{probation}}" data-key="probation" bindinput="onField" placeholder="3" />
+      <view class="field-unit">月</view>
+    </view>
+    <view class="field">
+      <view class="field-label">月工资</view>
+      <input class="field-ipt" type="digit" value="{{wage}}" data-key="wage" bindinput="onField" placeholder="8000" />
+      <view class="field-unit">元</view>
+    </view>
+    <view class="field">
+      <view class="field-label">社平三倍上限</view>
+      <input class="field-ipt" type="digit" value="{{cap}}" data-key="cap" bindinput="onField" placeholder="不封顶填 0" />
+      <view class="field-unit">元</view>
+    </view>
+    <view class="card-hint">月薪高于「社平三倍上限」时，补偿基数按上限计、补偿年限最长 12 年。</view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 5. 考勤加班 -->
+  <view wx:if="{{tab === 'attendance'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">打卡与加班</view></view>
+    <view class="field-row">
+      <view class="half">
+        <view class="card-sub">上班打卡</view>
+        <picker mode="time" value="{{onTime}}" data-key="onTime" bindchange="onTimeChange"><view class="picker-val mono">{{onTime}}</view></picker>
+      </view>
+      <view class="half">
+        <view class="card-sub">下班打卡</view>
+        <picker mode="time" value="{{offTime}}" data-key="offTime" bindchange="onTimeChange"><view class="picker-val mono">{{offTime}}</view></picker>
+      </view>
+    </view>
+    <view class="field">
+      <view class="field-label">休息时长</view>
+      <input class="field-ipt" type="digit" value="{{rest}}" data-key="rest" bindinput="onField" placeholder="60" />
+      <view class="field-unit">分钟</view>
+    </view>
+    <view class="field">
+      <view class="field-label">标准工时</view>
+      <input class="field-ipt" type="digit" value="{{standard}}" data-key="standard" bindinput="onField" placeholder="8" />
+      <view class="field-unit">小时</view>
+    </view>
+    <view class="card-sub">加班类型</view>
+    <view class="seg">
+      <view wx:for="{{['工作日 1.5 倍', '休息日 2 倍', '法定节假日 3 倍']}}" wx:key="*this" class="seg-item {{otType === index ? 'on' : ''}}" data-index="{{index}}" bindtap="setOtType">{{item}}</view>
+    </view>
+    <view class="card-sub">工资口径</view>
+    <view class="seg">
+      <view class="seg-item {{payMode === 'monthly' ? 'on' : ''}}" data-mode="monthly" bindtap="setPayMode">按月薪折时薪</view>
+      <view class="seg-item {{payMode === 'hourly' ? 'on' : ''}}" data-mode="hourly" bindtap="setPayMode">直接给时薪</view>
+    </view>
+    <view wx:if="{{payMode === 'monthly'}}" class="field">
+      <view class="field-label">月工资</view>
+      <input class="field-ipt" type="digit" value="{{monthly}}" data-key="monthly" bindinput="onField" placeholder="12000" />
+      <view class="field-unit">元</view>
+    </view>
+    <view wx:else class="field">
+      <view class="field-label">时薪</view>
+      <input class="field-ipt" type="digit" value="{{hourly}}" data-key="hourly" bindinput="onField" placeholder="60" />
+      <view class="field-unit">元/小时</view>
+    </view>
+    <view class="field">
+      <view class="field-label">本月相同班次</view>
+      <input class="field-ipt" type="digit" value="{{otDays}}" data-key="otDays" bindinput="onField" placeholder="1" />
+      <view class="field-unit">天</view>
+    </view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 结果：大字结论 + 进度条 / 分月分布 + 明细 -->
+  <view wx:if="{{result}}" class="panel card anim-result">
+    <view class="card-heading">
+      <view class="card-title">{{result.title}}</view>
+      <view class="heading-tools">
+        <view wx:if="{{result.cal}}" class="copy-btn {{calBusy ? 'busy' : ''}}" bindtap="addCalendar">写入日历</view>
+        <view class="copy-btn" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制结果'}}</view>
+      </view>
+    </view>
+
+    <view wx:if="{{result.hero}}" class="hero-line {{result.hero.state}}">
+      <text class="hero-big">{{result.hero.big}}</text>
+      <text class="hero-label">{{result.hero.label}}</text>
+    </view>
+
+    <view wx:if="{{result.bar}}" class="track-wrap">
+      <view class="track"><view class="track-fill {{result.hero ? result.hero.state : 'run'}}" style="width:{{result.bar.pct}}%"></view></view>
+      <view class="track-foot">
+        <text class="mono">{{result.bar.from}}</text>
+        <text class="track-mid">{{result.bar.today}}</text>
+        <text class="mono">{{result.bar.to}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{result.rows}}" class="month-rows">
+      <view wx:for="{{result.rows}}" wx:key="name" class="month-row">
+        <text class="month-name">{{item.name}}</text>
+        <view class="month-bar"><view class="month-fill" style="width:{{item.pct}}%"></view></view>
+        <text class="month-val">{{item.val}} 天</text>
+        <text class="month-sub">{{item.sub}}</text>
+      </view>
+    </view>
+
+    <view class="result-box">
+      <view class="result-line" wx:for="{{result.lines}}" wx:key="k">
+        <text class="result-key">{{item.k}}</text>
+        <text class="result-val">{{item.v}}</text>
+      </view>
+    </view>
+
+    <view wx:if="{{result.note}}" class="note-box">
+      <text class="note-text">{{result.note}}</text>
+    </view>
+  </view>
+
+  <view class="tip-line">补偿、年假、加班费、逾期利息均为按现行常见口径的简化估算，仅供谈判与内部核对参考，不构成劳动、法务或税务结论。</view>
+</view>

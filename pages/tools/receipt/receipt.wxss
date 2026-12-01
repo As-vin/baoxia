@@ -1,0 +1,36 @@
+/* 借条收据：票据预览纸感 + 按钮行 */
+/* 票证感：米白纸张 + 红色双线框（套印感外实内细），顶部撕裂穿孔虚线与左右半圆缺口 */
+.doc-preview {
+  position: relative;
+  background: #FFFDF8;
+  border: 2rpx solid #E0B6B2;
+  box-shadow: inset 0 0 0 4rpx #FFFDF8, inset 0 0 0 6rpx #EBCCC9;
+  border-radius: 12rpx;
+  padding: 44rpx 28rpx 32rpx;
+  margin-bottom: 20rpx;
+}
+.doc-perf { position: absolute; top: 22rpx; left: 0; right: 0; border-top: 2rpx dashed #D9A45B; }
+.doc-perf::before, .doc-perf::after {
+  content: ''; position: absolute; top: -14rpx; width: 26rpx; height: 26rpx;
+  border-radius: 50%; background: #FFFFFF; border: 2rpx solid #EADBC4; box-sizing: border-box;
+}
+.doc-perf::before { left: -14rpx; }
+.doc-perf::after { right: -14rpx; }
+.doc-line { font-size: 26rpx; color: #2A3242; line-height: 1.8; word-break: break-all; }
+.doc-title { text-align: center; font-size: 40rpx; font-weight: 800; color: #9C3B34; letter-spacing: 8rpx; margin-bottom: 12rpx; }
+.doc-stamp { font-size: 20rpx; color: #B0A68F; text-align: center; margin-top: 20rpx; }
+
+/* 输出按钮组：与全局按钮同尺度（76rpx / 26rpx / 14rpx），主按钮微渐变但不做夸张阴影 */
+.rc-btns { display: flex; gap: 14rpx; margin-top: 8rpx; }
+.rc-btn { flex: 1; height: 76rpx; display: flex; align-items: center; justify-content: center; gap: 10rpx; border-radius: 14rpx; font-size: 26rpx; font-weight: 500; }
+.rc-btn.primary { background: linear-gradient(135deg, #242A3C, #4A5B78); color: #FFFFFF; box-shadow: 0 4rpx 12rpx rgba(46, 84, 120, 0.18); }
+.rc-btn.primary:active { transform: translateY(2rpx); box-shadow: 0 4rpx 12rpx rgba(46, 84, 120, 0.22); }
+.rc-btn.secondary { background: #F4F5FF; color: #2E5478; border: 1rpx solid #D9DDE5; }
+.rc-btn.secondary:active { background: #E8EAFB; }
+.rc-ico { font-size: 30rpx; }
+
+.err { color: #B4453A; font-size: 22rpx; margin: -6rpx 0 12rpx; }
+.tip-line { font-size: 20rpx; color: #9AA1B1; text-align: center; margin: 24rpx 0 8rpx; line-height: 1.6; }
+
+/* 离屏画布：保留节点但移出可视区域，canvas 2d 需真实渲染节点才能取到 */
+.offscreen-canvas { position: fixed; left: 200vw; top: 0; width: 690px; height: 1200px; }

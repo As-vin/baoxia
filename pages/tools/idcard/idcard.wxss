@@ -1,0 +1,31 @@
+/* 身份证号模拟工具特有样式（公共基础见 app.wxss） */
+.field { margin-bottom: 6rpx; }
+.field-label { font-size: 22rpx; color: #7B8497; margin-bottom: 10rpx; }
+.ipt, .picker-val { margin-bottom: 8rpx; }
+
+/* 性别选择：扁字块（84×68），无男女符号，文字靠 flex 上下左右居中；选中态实心靛蓝 */
+.g-group { display: flex; gap: 14rpx; }
+.g-box {
+  width: 84rpx;
+  height: 68rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12rpx;
+  background: #F1F2F8;
+  color: #6F7890;
+  border: 1rpx solid #E7EAF2;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+.g-box.on { background: #242A3C; color: #FFFFFF; border-color: #242A3C; }
+
+/* 结果号码：大号等宽突出显示 */
+.id-number {
+  font-size: 40rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  color: #2E5478;
+  word-break: break-all;
+  padding: 8rpx 0 4rpx;
+}

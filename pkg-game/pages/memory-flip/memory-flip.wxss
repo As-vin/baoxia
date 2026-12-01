@@ -1,0 +1,80 @@
+/* 记忆翻牌特有样式（公共 .card/.seg/.btn-row 见 app.wxss） */
+
+.stat-row { display: flex; margin-top: 4rpx; }
+.stat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4rpx; }
+.stat + .stat { border-left: 1rpx solid #EEF0F4; }
+.stat-num { font-size: 34rpx; font-weight: 800; color: #2E5478; }
+.stat-num.small { font-size: 24rpx; color: #57606F; }
+.stat-label { font-size: 19rpx; color: #98A0AE; }
+
+/* 主题切换行 */
+.theme-seg { margin-top: 12rpx; }
+.seg-item.small { font-size: 22rpx; padding: 8rpx 0; }
+
+/* 牌阵：CSS 网格，列数/行数/高度由内联 style 决定，行 1fr 拉伸铺满整屏 */
+.board-wrap { position: relative; }
+.board { display: grid; gap: 16rpx; margin: 24rpx 0; }
+.board.c6 { gap: 12rpx; }
+.board.c8 { gap: 8rpx; }
+.board.c6 .back .emoji { font-size: 48rpx; }
+.board.c8 .back .emoji { font-size: 38rpx; }
+.board.c6 .front .q, .board.c8 .front .q { font-size: 34rpx; }
+.preview-tag {
+  position: absolute; top: -8rpx; left: 50%; transform: translateX(-50%); z-index: 5;
+  background: rgba(36, 42, 60, 0.82); color: #FFFFFF; font-size: 22rpx;
+  padding: 8rpx 26rpx; border-radius: 999rpx;
+}
+.combo-tag {
+  position: absolute; top: -8rpx; right: 8rpx; z-index: 5;
+  background: #E8A33D; color: #FFFFFF; font-size: 22rpx; font-weight: 700;
+  padding: 8rpx 22rpx; border-radius: 999rpx;
+  animation: comboIn .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+@keyframes comboIn { from { transform: scale(0.5) translateY(10rpx); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+
+/* 3D 翻牌：cell 由网格拉伸占位（不再强制正方形），inner 绕 Y 轴旋转填满整格 */
+.cell { position: relative; perspective: 600rpx; min-height: 0; }
+.inner {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  transform-style: preserve-3d; transition: transform .38s cubic-bezier(.4,1.1,.6,1);
+}
+.cell.up .inner { transform: rotateY(180deg); }
+.face {
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 16rpx;
+}
+/* 背面：墨色渐变 + 问号 */
+.front { background: linear-gradient(135deg, #4A5B78, #242A3C); box-shadow: inset 0 0 0 2rpx rgba(255, 255, 255, 0.08); }
+.front .q { color: rgba(255, 255, 255, 0.55); font-size: 48rpx; font-weight: 800; }
+/* 正面：白底图案 */
+.back { background: #FFFFFF; transform: rotateY(180deg); border: 1rpx solid #E7EAEF; }
+.back .emoji { font-size: 60rpx; }
+.cell.done .back { background: #EAF3EC; border-color: #BEE0C8; opacity: 0.82; }
+/* 配对成功弹一下 / 错配水平抖动 */
+.cell.pop .inner { animation: cardPop .34s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes cardPop { 0% { transform: rotateY(180deg) scale(1); } 45% { transform: rotateY(180deg) scale(1.12); } 100% { transform: rotateY(180deg) scale(1); } }
+.cell.shake .inner { animation: cardShake .4s ease; }
+@keyframes cardShake {
+  0%, 100% { transform: rotateY(180deg) translateX(0); }
+  25% { transform: rotateY(180deg) translateX(-10rpx); }
+  55% { transform: rotateY(180deg) translateX(10rpx); }
+  80% { transform: rotateY(180deg) translateX(-6rpx); }
+}
+
+.btn-row.end { margin-top: 8rpx; }
+
+/* 过关遮罩：星级 + 最佳对比 */
+.win-mask { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(28, 33, 48, 0.5); display: flex; align-items: center; justify-content: center; z-index: 20; }
+.win-card { width: 70%; background: #FFFFFF; border-radius: 28rpx; padding: 48rpx 40rpx; text-align: center; animation: winPop .32s cubic-bezier(.34,1.56,.64,1); }
+.win-stars { display: flex; justify-content: center; gap: 12rpx; margin-bottom: 8rpx; }
+.star { font-size: 64rpx; color: #E2E6EE; }
+.star.on { color: #F2B73F; animation: starIn .4s cubic-bezier(.34, 1.56, .64, 1) both; }
+.win-stars .star:nth-child(2) { animation-delay: .12s; }
+.win-stars .star:nth-child(3) { animation-delay: .24s; }
+@keyframes starIn { from { transform: scale(0.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.win-title { font-size: 34rpx; font-weight: 800; margin: 16rpx 0 8rpx; }
+.win-sub { font-size: 24rpx; color: #79818F; margin-bottom: 10rpx; }
+.win-tip { font-size: 22rpx; color: #E8A33D; margin-bottom: 28rpx; }
+@keyframes winPop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }

@@ -1,0 +1,28 @@
+/* 分组排班助手：结果块与轮值行样式（公共 .card / .chip / .field / .ipt 见 app.wxss） */
+.res-block { padding: 16rpx 0; border-top: 1rpx solid #EEF0F6; }
+.res-block:first-of-type { border-top: 0; padding-top: 6rpx; }
+.res-title { font-size: 23rpx; font-weight: 700; color: #2E5478; margin-bottom: 6rpx; }
+.res-body { font-size: 25rpx; color: #23273A; line-height: 1.6; word-break: break-all; }
+
+.res-row { display: flex; gap: 16rpx; padding: 12rpx 0; border-top: 1rpx solid #EEF0F6; }
+.res-row:first-of-type { border-top: 0; }
+.res-day { flex-shrink: 0; width: 244rpx; font-size: 23rpx; color: #2E5478; font-weight: 700; }
+.res-who { flex: 1; min-width: 0; font-size: 25rpx; color: #23273A; word-break: break-all; }
+
+/* 规则说明：紧跟 seg，用弱字解释这条规则到底怎么排 */
+.rule-tip { margin: 10rpx 0 4rpx; font-size: 21rpx; color: #79818F; line-height: 1.6; }
+
+/* 分组结果概览一行：人数 + 组数 + 每组区间 */
+.group-note { padding: 4rpx 0 10rpx; font-size: 21rpx; color: #57606F; line-height: 1.6; }
+
+/* 每人值班次数柱：细轨道 + 钢蓝填充 */
+.duty-row { display: flex; align-items: center; gap: 14rpx; padding: 8rpx 0; }
+.duty-name { flex-shrink: 0; width: 130rpx; font-size: 23rpx; color: #23273A; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.duty-bar { flex: 1; min-width: 0; height: 14rpx; border-radius: 8rpx; background: #EEF0F4; overflow: hidden; }
+.duty-fill { height: 100%; border-radius: 8rpx; background: #5C87AE; }
+.duty-n { flex-shrink: 0; width: 92rpx; text-align: right; font-size: 22rpx; color: #57606F; }
+
+/* 导出画布：节点必须留在视口内被真实排版（真机上把它推到 200vw 外，渲染层很可能干脆不画，
+   canvasToTempFilePath 就拿不到内容 = 点了存为图片却没有任何反应）；
+   改用「留在视口 + 完全透明 + 沉到最底 + 不吃手势」把它藏起来，宽度固定 690px，高度由 JS 实测后行内写入 */
+.offscreen-canvas { position: fixed; left: 0; top: 0; width: 690px; z-index: -1; opacity: 0; pointer-events: none; }

@@ -1,0 +1,114 @@
+/* 书签管理器页面样式：B 型长列表骨架（同电话速查），徽章卡片 + 吸顶搜索 + 回顶按钮 */
+
+/* ====== 页面容器：显式覆盖 overflow，否则 sticky 失效 ====== */
+.page-scroll { height: 100vh; width: 100%; }
+.page-inner { padding: 32rpx; overflow: visible; width: 100%; box-sizing: border-box; min-height: 100vh; }
+
+/* ====== 页面头部（收藏按钮直接用 app.wxss 的全局定义） ====== */
+.tool-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16rpx; margin: 8rpx 0 20rpx; }
+.title-wrap { flex: 1; min-width: 0; }
+.tool-title { font-size: 38rpx; font-weight: 800; }
+.tool-subtitle { color: #79818F; font-size: 22rpx; line-height: 1.55; margin-top: 10rpx; }
+
+/* ====== 引导提示卡片 ====== */
+.notice { padding: 20rpx 24rpx; margin-bottom: 18rpx; border: 1rpx solid #E4E7EE; background: #EEF1F5; }
+.notice-title { color: #2E5478; font-size: 24rpx; font-weight: 750; margin-bottom: 6rpx; }
+.notice-text { color: #57606F; font-size: 21rpx; line-height: 1.6; }
+.import-card { padding: 28rpx 24rpx; text-align: center; }
+.import-tip { margin-top: 18rpx; text-align: left; }
+.import-err { text-align: center; margin-top: 16rpx; }
+
+/* ====== 顶部操作条：再导入 / 目录层级 / 清空 / 上锁 + 计数 ====== */
+/* 四个动作 + 计数：窄屏下允许换行，计数占位下一行居右，避免按钮被挤裁 */
+.action-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 14rpx; margin-bottom: 14rpx; }
+.act-btn { flex-shrink: 0; font-size: 23rpx; color: #2E5478; background: #EFF1F5; border-radius: 999rpx; padding: 18rpx 28rpx; line-height: 1.3; }
+.act-btn.picked { background: #242A3C; color: #FFFFFF; }
+.act-btn.danger { color: #B4453A; background: #FBEEF0; }
+.act-btn:active { opacity: 0.85; }
+.act-count { flex: 1 1 120rpx; min-width: 0; text-align: right; font-size: 22rpx; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+/* ====== 主密码锁屏：与「账号密码管理」同一形态 ====== */
+.lock-card { padding: 24rpx; margin-bottom: 22rpx; }
+.lock-card .ipt { margin: 12rpx 0; }
+.unlock-btn { text-align: center; margin-top: 12rpx; }
+.reset-line { text-align: center; margin-top: 18rpx; color: #B4453A; }
+
+/* ====== 固定搜索区 ====== */
+.sticky-search-wrap { position: sticky; top: 0; z-index: 50; background: #F4F5F7; margin: 0 -32rpx; padding: 8rpx 32rpx 0; box-sizing: border-box; }
+.sticky-search-wrap.is-sticky { box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06); }
+.search-box { display: flex; align-items: center; height: 84rpx; padding: 0 16rpx; margin-bottom: 12rpx; border: 1rpx solid #E7EAEF; }
+.search-symbol { color: #98A0AE; font-size: 36rpx; margin-right: 10rpx; }
+.search-box input { flex: 1; min-width: 0; font-size: 23rpx; }
+.clear-search { font-size: 34rpx; color: #98A0AE; padding: 0 6rpx; }
+
+/* ====== 文件夹标签栏 ====== */
+.category-scroll { white-space: nowrap; width: 100%; max-width: 100%; margin: 0; overflow: hidden; }
+.category-row { display: inline-flex; padding: 0 0 12rpx; gap: 12rpx; }
+.category-chip { display: inline-flex; align-items: center; padding: 15rpx 22rpx; background: #FFFFFF; color: #697287; border: 1rpx solid #E7EAEF; border-radius: 999rpx; font-size: 22rpx; }
+.category-chip.active { color: #FFFFFF; background: #242A3C; border-color: #242A3C; }
+
+/* ====== 列表头部 ====== */
+.list-heading { display: flex; align-items: center; justify-content: space-between; margin: 20rpx 2rpx 14rpx; }
+.list-title { font-size: 29rpx; font-weight: 800; }
+.list-count { color: #2E5478; font-size: 22rpx; }
+
+/* ====== 当前层级面包屑 ====== */
+.path-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 8rpx; margin: -4rpx 2rpx 16rpx; }
+.path-label { font-size: 20rpx; color: #98A0AE; margin-right: 2rpx; }
+.path-item { font-size: 21rpx; color: #2E5478; background: #EFF1F5; border-radius: 8rpx; padding: 8rpx 16rpx; }
+.path-item.last { color: #FFFFFF; background: #242A3C; }
+.path-sep { color: #98A0AE; font-size: 20rpx; }
+.path-exit { font-size: 20rpx; color: #57606F; padding: 8rpx 14rpx; }
+
+/* ====== 书签卡片 ====== */
+.bm-card { margin-bottom: 16rpx; padding: 22rpx 22rpx 14rpx; border: 1rpx solid #E7EAEF; overflow: hidden; }
+.bm-card-body { display: flex; align-items: flex-start; gap: 18rpx; }
+.bm-badge { flex-shrink: 0; width: 72rpx; height: 72rpx; display: flex; align-items: center; justify-content: center; border-radius: 14rpx; font-size: 32rpx; font-weight: 800; color: #FFFFFF; }
+.tone-blue { background: #2E5478; } .tone-teal { background: #2F6B62; } .tone-indigo { background: #242A3C; }
+.tone-amber { background: #A8762C; } .tone-violet { background: #55496E; } .tone-cyan { background: #2E6377; }
+.tone-orange { background: #A85A28; } .tone-slate { background: #64748B; }
+
+.bm-main { flex: 1; min-width: 0; }
+.bm-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 10rpx; }
+.bm-title { font-size: 26rpx; font-weight: 750; color: #1C2130; word-break: break-all; }
+.bm-cat { padding: 4rpx 12rpx; border-radius: 8rpx; background: #EEF1F5; color: #2E5478; font-size: 18rpx; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bm-date { font-size: 19rpx; margin-top: 6rpx; }
+
+.bm-card-footer { display: flex; align-items: center; justify-content: flex-end; gap: 12rpx; margin-top: 10rpx; padding: 0 4rpx; }
+/* 行内动作胶囊：主动作实心、删除红色描边弱化态，两者尺度完全一致 */
+.bm-act { display: flex; align-items: center; padding: 10rpx 24rpx; border-radius: 999rpx; font-size: 21rpx; line-height: 1.4; background: #EEF1F5; color: #2E5478; border: 2rpx solid #DCE3EC; }
+.bm-act.primary { background: #242A3C; color: #FFFFFF; border-color: #242A3C; }
+.bm-act.danger { color: #B4453A; background: rgba(255, 255, 255, 0.55); border-color: rgba(180, 69, 58, 0.3); }
+.bm-act:active { opacity: 0.85; }
+
+/* ====== 空态 / 截断提示 / 回顶 / 底部提示 ====== */
+.empty-state { text-align: center; padding: 48rpx 20rpx; margin-top: 20rpx; }
+.empty-title { font-size: 27rpx; font-weight: 700; margin-bottom: 12rpx; }
+.more-tip { text-align: center; font-size: 21rpx; padding: 12rpx 0 20rpx; }
+.back-to-top-btn { position: fixed; right: 48rpx; bottom: 120rpx; background: #242A3C; color: #FFFFFF; font-size: 22rpx; padding: 14rpx 28rpx; border-radius: 999rpx; box-shadow: 0 6rpx 20rpx rgba(46, 84, 120, 0.35); z-index: 20; }
+.tip-line { color: #98A0AE; text-align: center; font-size: 20rpx; line-height: 1.6; padding: 24rpx 0 30rpx; }
+.err { color: #B4453A; font-size: 21rpx; margin-top: 12rpx; }
+.muted { color: #79818F; }
+
+/* ====== 书签目录层级面板：底部弹层，z-index 高于吸顶搜索区（50），避免被遮挡 ====== */
+.tree-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(28, 33, 48, 0.45); z-index: 60; }
+.tree-drawer { position: fixed; left: 0; right: 0; bottom: 0; height: 76vh; background: #FFFFFF; z-index: 61; display: flex; flex-direction: column; border-radius: 28rpx 28rpx 0 0; box-shadow: 0 -8rpx 32rpx rgba(28, 33, 48, 0.14); animation: treeUp 0.22s ease-out; }
+@keyframes treeUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.tree-head { display: flex; align-items: center; justify-content: space-between; padding: 28rpx 28rpx 8rpx; }
+.th-title { font-size: 29rpx; font-weight: 750; color: #242A3C; }
+.th-close { font-size: 40rpx; line-height: 1; color: #98A0AE; width: 64rpx; height: 64rpx; display: flex; align-items: center; justify-content: center; border-radius: 999rpx; background: #F1F3F7; }
+.th-sub { padding: 0 28rpx 16rpx; color: #79818F; font-size: 20rpx; line-height: 1.5; border-bottom: 1rpx solid #EEF0F5; }
+.tree-list { flex: 1; min-height: 0; padding: 8rpx 0; }
+/* 行高 96rpx、箭头独立 64rpx 热区，保证单手好点 */
+.tree-item { display: flex; align-items: center; gap: 12rpx; min-height: 96rpx; padding-right: 28rpx; font-size: 25rpx; color: #3A4257; }
+.tree-item.root { margin-left: 0; font-weight: 700; color: #242A3C; background: #F7F8FA; }
+.tree-item.on { background: #EEF2F6; }
+.tree-item.on .ti-name { color: #2E5478; font-weight: 750; }
+.tree-item.on .ti-count { color: #242A3C; }
+.ti-fold { flex-shrink: 0; width: 64rpx; height: 64rpx; display: flex; align-items: center; justify-content: center; font-size: 26rpx; color: #57606F; }
+/* 有子层级才画出按钮底，叶节点只留空白占位 */
+.ti-fold.has { background: #F1F3F7; border-radius: 14rpx; }
+.ti-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.ti-count { flex-shrink: 0; font-size: 20rpx; color: #98A0AE; }
+.tree-foot { display: flex; gap: 16rpx; padding: 18rpx 28rpx calc(24rpx + env(safe-area-inset-bottom)); border-top: 1rpx solid #EEF0F5; }
+.tree-foot .primary-btn, .tree-foot .secondary-btn { flex: 1; }

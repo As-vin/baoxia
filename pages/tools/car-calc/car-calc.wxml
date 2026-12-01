@@ -1,0 +1,46 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">用车计算器</view>
+      <view class="tool-subtitle">百公里油耗测算与行程油费、过路费总成本预估。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="chip-row">
+    <view class="chip {{tab === 'fuel' ? 'on' : ''}}" data-tab="fuel" bindtap="setTab">百公里油耗</view>
+    <view class="chip {{tab === 'trip' ? 'on' : ''}}" data-tab="trip" bindtap="setTab">行程费用</view>
+  </view>
+
+  <view wx:if="{{tab === 'fuel'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">加油记录</view></view>
+    <view class="field"><view class="field-label">行驶里程</view><input class="field-ipt" type="digit" value="{{distance}}" data-key="distance" bindinput="onField" placeholder="0" /><view class="field-unit">km</view></view>
+    <view class="field"><view class="field-label">加油量</view><input class="field-ipt" type="digit" value="{{liters}}" data-key="liters" bindinput="onField" placeholder="0" /><view class="field-unit">L</view></view>
+    <view class="field"><view class="field-label">当前油价</view><input class="field-ipt" type="digit" value="{{oilPrice}}" data-key="oilPrice" bindinput="onField" placeholder="选填" /><view class="field-unit">元/L</view></view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <view wx:if="{{tab === 'trip'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">行程信息</view></view>
+    <view class="field"><view class="field-label">行驶里程</view><input class="field-ipt" type="digit" value="{{tDistance}}" data-key="tDistance" bindinput="onField" placeholder="0" /><view class="field-unit">km</view></view>
+    <view class="field"><view class="field-label">百公里油耗</view><input class="field-ipt" type="digit" value="{{tConsume}}" data-key="tConsume" bindinput="onField" placeholder="8" /><view class="field-unit">L</view></view>
+    <view class="field"><view class="field-label">油价</view><input class="field-ipt" type="digit" value="{{tPrice}}" data-key="tPrice" bindinput="onField" placeholder="7.8" /><view class="field-unit">元/L</view></view>
+    <view class="field"><view class="field-label">过路费</view><input class="field-ipt" type="digit" value="{{toll}}" data-key="toll" bindinput="onField" placeholder="0" /><view class="field-unit">元</view></view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <view wx:if="{{result}}" class="panel card anim-result">
+    <view class="card-heading">
+      <view class="card-title">{{result.title}}</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制结果'}}</view></view>
+    </view>
+    <view class="result-box">
+      <view class="result-line" wx:for="{{result.lines}}" wx:key="k">
+        <text class="result-key">{{item.k}}</text>
+        <text class="result-val">{{item.v}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip-line">油耗 = 加油量 ÷ 里程 × 100；行程成本含油费与过路费，仅供参考。</view>
+</view>

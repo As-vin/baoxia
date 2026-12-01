@@ -1,0 +1,186 @@
+<!-- SQL 语法大全：以 Oracle 为主的多数据库 SQL 语法速查工具 -->
+<!-- 标题和使用提示不固定；搜索框、分类标签上划到顶部时 sticky 固定 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+
+  <!-- ====== 页面头部：标题 + 副标题 + 收藏按钮（可滚动离开视口） ====== -->
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">SQL 语法大全</view>
+      <view class="tool-subtitle">
+        多数据库 SQL 语法速查，当前示例以 Oracle 为主。
+      </view>
+    </view>
+    <view
+      class="favorite-btn {{isFavorite ? 'favorited' : ''}}"
+      bindtap="toggleFavorite"
+    >
+      {{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}
+    </view>
+  </view>
+
+  <!-- ====== 使用提示（可滚动离开视口） ====== -->
+  <view class="notice panel">
+    <view class="notice-title">使用提示</view>
+    <view class="notice-text">
+      本工具只提供 SQL 示例，不连接数据库。请将表名、字段名替换为实际名称；执行 UPDATE / DELETE 前请先确认 WHERE 条件并做好备份。
+    </view>
+  </view>
+
+  <!-- ====== 固定搜索区：上划到顶部时 sticky 固定（picker + 搜索框 + 分类标签） ====== -->
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <!-- 搜索框 + 左侧数据库下拉筛选 -->
+    <view class="search-box panel">
+      <picker
+        mode="selector"
+        range="{{dbFilterOptions}}"
+        range-key="label"
+        value="{{dbPickerIndex}}"
+        bindchange="onDbPickerChange"
+      >
+        <view class="db-picker {{activeDb !== 'all' ? 'active' : ''}}">
+          <text class="db-picker-text">{{dbFilterOptions[dbPickerIndex].label}}</text>
+          <text class="db-picker-arrow">▾</text>
+        </view>
+      </picker>
+
+      <text class="search-symbol">⌕</text>
+      <input
+        placeholder="搜索语句名称、用途或关键词"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        confirm-type="search"
+      />
+      <text
+        wx:if="{{keyword}}"
+        class="clear-search"
+        catchtap="clearSearch"
+      >×</text>
+    </view>
+
+    <!-- 分类标签栏（横向滚动，enhanced 防冒泡） -->
+    <scroll-view
+      class="category-scroll"
+      scroll-x
+      enhanced
+      show-scrollbar="{{false}}"
+    >
+      <view class="category-row">
+        <view
+          wx:for="{{categories}}"
+          wx:key="*this"
+          class="category-chip {{activeCategory === item ? 'active' : ''}}"
+          data-category="{{item}}"
+          bindtap="selectCategory"
+        >
+          {{item}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ====== SQL 语句列表 ====== -->
+  <view class="list-heading">
+    <view class="list-title">语法模板</view>
+    <view class="list-count">
+      已渲染 {{statements.length}} / {{matchedCount}} 条
+    </view>
+  </view>
+
+  <!-- 还有未加载的语句卡时提示继续下滑 -->
+  <view wx:if="{{statements.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 条）</view>
+
+  <view
+    wx:for="{{statements}}"
+    wx:key="id"
+    class="sql-card panel"
+  >
+    <view class="sql-card-top">
+      <view class="sql-card-heading">
+        <!-- 主 SQL 适用数据库标签：根据当前筛选动态切换 -->
+        <view class="db-tags">
+          <view
+            wx:for="{{item.mainDbs}}"
+            wx:for-item="db"
+            wx:key="*this"
+            class="db-tag db-tag-{{db}}"
+          >{{db}}</view>
+        </view>
+        <view class="sql-title">{{item.title}}</view>
+        <view class="sql-category">{{item.category}}</view>
+      </view>
+      <view class="sql-desc">{{item.desc}}</view>
+    </view>
+
+    <!-- 主 SQL 代码块 + 紧随其下的复制按钮（右下角） -->
+    <view class="sql-code-wrap">
+      <scroll-view scroll-x enhanced class="sql-code-scroll">
+        <text class="sql-code">{{item.mainSql}}</text>
+      </scroll-view>
+    </view>
+    <view class="sql-code-footer">
+      <button
+        class="copy-inline-btn"
+        size="mini"
+        data-sql="{{item.mainSql}}"
+        bindtap="copySql"
+      >{{copiedSql === item.mainSql ? '已复制 ✓' : '复制 SQL'}}</button>
+    </view>
+
+    <!-- 其他数据库的完整 SQL 写法（相同语法已合并为一组，多图标 + 一份 SQL） -->
+    <view wx:if="{{item.otherAlts && item.otherAlts.length > 0}}" class="db-alts-section">
+      <view
+        wx:for="{{item.otherAlts}}"
+        wx:for-item="alt"
+        wx:key="key"
+        class="db-alt-block"
+      >
+        <view class="db-alt-header">
+          <view
+            wx:for="{{alt.dbs}}"
+            wx:for-item="db"
+            wx:key="*this"
+            class="db-tag db-tag-{{db}}"
+          >{{db}}</view>
+          <text class="db-alt-db-name">{{alt.label}}</text>
+        </view>
+        <view class="sql-code-wrap alt-code-wrap">
+          <scroll-view scroll-x enhanced class="sql-code-scroll">
+            <text class="sql-code">{{alt.sql}}</text>
+          </scroll-view>
+        </view>
+        <view class="sql-code-footer">
+          <button
+            class="copy-inline-btn"
+            size="mini"
+            data-sql="{{alt.sql}}"
+            bindtap="copySql"
+          >{{copiedSql === alt.sql ? '已复制 ✓' : '复制 SQL'}}</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ====== 空状态 ====== -->
+  <view
+    wx:if="{{statements.length === 0}}"
+    class="empty-state panel"
+  >
+    <view class="empty-title">没有找到匹配语句</view>
+    <view class="muted">换一个关键词，或切换上方分类/数据库筛选试试。</view>
+  </view>
+
+  <!-- ====== 底部提示 ====== -->
+  <view class="tip-line">
+    示例用于学习和参考，请在测试环境验证后再用于生产。
+  </view>
+
+  <!-- ====== 回到顶部按钮：滚动超过 200px 后显示 ====== -->
+  <view
+    wx:if="{{showBackToTop}}"
+    class="back-to-top-btn"
+    catchtap="scrollToTop"
+  >↑ 顶部</view>
+
+</view>
+</scroll-view>

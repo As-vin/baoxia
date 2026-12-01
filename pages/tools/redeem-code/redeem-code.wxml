@@ -1,0 +1,92 @@
+<!-- 兑换码提取：粘贴一段攻略帖 → 分档拆成一条条兑换码 → 逐条复制 / 整份复制 / 导出 TXT -->
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">兑换码提取</view>
+      <view class="tool-subtitle">把群里、攻略帖里复制来的一大段文字，拆成一个个兑换码：说明句、表头、奖励列自动剔掉，重复写法自动合并，剩下的逐条一键复制。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">粘贴原文</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="importFile">读聊天文件</view></view>
+    </view>
+    <textarea class="ipt mono area" value="{{input}}" bindinput="onInput" placeholder="粘贴包含兑换码的文本" placeholder-style="color:#B3B8C2" maxlength="-1" auto-height="{{false}}" />
+    <view class="card-sub">怎么拆</view>
+    <view class="pick-row">
+      <view class="pick {{split === 'auto' ? 'on' : ''}}" data-v="auto" bindtap="setSplit">
+        <view class="pick-name">自动拆分</view>
+        <view class="pick-cap">一行里用逗号、顿号、空格隔开的多个码，也拆开逐条判定</view>
+      </view>
+      <view class="pick {{split === 'line' ? 'on' : ''}}" data-v="line" bindtap="setSplit">
+        <view class="pick-name">整行一条</view>
+        <view class="pick-cap">严格按行拆、行内不切（确定一行就是一个码时用）</view>
+      </view>
+    </view>
+    <view class="chip-row">
+      <view class="chip {{dedupe ? 'on' : ''}}" bindtap="toggleDedupe">合并大小写重复</view>
+      <view class="chip {{loose ? 'on' : ''}}" bindtap="toggleLoose">宽松模式（疑似也算码）</view>
+    </view>
+    <view class="btn-row end">
+      <view class="copy-btn" bindtap="loadExample">载入示例</view>
+      <view class="copy-btn" bindtap="clearAll">清空</view>
+    </view>
+    <view wx:if="{{err}}" class="err">{{err}}</view>
+  </view>
+
+  <view class="panel card" wx:if="{{st.raw}}">
+    <view class="hero-line">
+      <view class="hero-big">{{st.a}}</view>
+      <view class="hero-label">个可用兑换码</view>
+    </view>
+    <view class="stat-row">
+      <view class="st ok">确定 {{st.a}}</view>
+      <view class="st warn">疑似 {{st.b}}</view>
+      <view class="st bad">剔除 {{st.c}}</view>
+      <view class="st idle">候选 {{st.raw}}</view>
+    </view>
+    <view class="desc">共读入 {{st.raw}} 个候选，重复合并掉 {{st.dup}} 条（同一码被写了两遍、大小写不同都算一条）。</view>
+
+    <view class="seg">
+      <view wx:for="{{tabs}}" wx:key="k" class="seg-item {{tab === item.k ? 'on' : ''}}" data-k="{{item.k}}" bindtap="setTab">{{item.name}}</view>
+    </view>
+    <input class="ipt" value="{{q}}" bindinput="onQ" placeholder="按关键字过滤，如只找带 666 的" placeholder-style="color:#B3B8C2" />
+
+    <view class="crow" wx:for="{{rows}}" wx:key="seq">
+      <view class="cno mono">{{item.seq}}</view>
+      <view class="cmain">
+        <view class="ccode mono" bindtap="copyOne" data-code="{{item.code}}">{{item.code}}</view>
+        <view class="cmeta">{{item.tag}}{{item.why ? ' · ' + item.why : ''}} · 第 {{item.line}} 行</view>
+        <view class="cmeta" wx:if="{{item.also}}">同一码的其他写法：{{item.also}}</view>
+        <view class="cmeta" wx:if="{{item.note}}">剥掉的括号注释：{{item.note}}</view>
+      </view>
+      <view class="cn" wx:if="{{item.n > 1}}">×{{item.n}}</view>
+      <view class="rowtools">
+        <view class="copy-btn" bindtap="copyOne" data-code="{{item.code}}">{{copiedCode === item.code ? '已复制 ✓' : '复制'}}</view>
+        <view class="copy-btn solid" wx:if="{{tab !== 'a'}}" data-i="{{item.i}}" catchtap="markPick">收下</view>
+        <view class="copy-btn" wx:if="{{tab !== 'c'}}" data-i="{{item.i}}" catchtap="markDrop">不是码</view>
+      </view>
+    </view>
+    <view class="empty" wx:if="{{!rows.length}}">这个档下没有条目{{q ? '（换个关键字试试）' : ''}}</view>
+    <view class="more-btn" wx:if="{{moreCount}}" bindtap="more">继续显示剩余 {{moreCount}} 条</view>
+
+    <view class="card-sub">整份出口</view>
+    <view class="chip-row">
+      <view wx:for="{{seps}}" wx:key="v" class="chip {{sep === item.v ? 'on' : ''}}" data-v="{{item.v}}" bindtap="setSep">{{item.name}}</view>
+    </view>
+    <view class="btn-row eq">
+      <button class="primary-btn btn-wide" bindtap="copyAll">{{copiedAll ? '已复制 ✓' : '复制全部 ' + st.a + ' 个'}}</button>
+      <button class="secondary-btn" bindtap="exportTxt" disabled="{{busy}}">导出 TXT</button>
+    </view>
+    <view class="btn-row end">
+      <view class="copy-btn" bindtap="copyNumbered">{{copiedNumbered ? '已复制 ✓' : '复制带序号对照'}}</view>
+      <view class="copy-btn" bindtap="toInput">结果转成输入</view>
+      <view class="copy-btn" bindtap="resetMarks">撤销人工改判</view>
+    </view>
+    <view class="note-box"><view class="note-text">拆之前先做一层预处理：表情与缺字方块（□、带问号那种）直接剔掉，成对括号连括号里的注释一起剔掉，行内的隔断按拆法切开；只留一个特例——括号在行首且右括号后面没正文（或只剩标点），那括号里的内容才当码看（【小镇夜话开场白】→ 小镇夜话开场白）。拆完再判档：「确定是码」只给两种硬形态——纯汉字 3–12 字、或字母打头的 ASCII 串；「疑似」是偏长偏短、结尾带“码/券/清单”、中英混排、被排版拆开的；「已剔除」命中了说明用词（兑换码 / 汇总 / 新增 / 奖励 / 钻石 / 序号）、表格表头与分隔线、日期版本号、超过 20 字的长串。看错档了就直接点「收下 / 不是码」，改判会一起存在本机，重算时优先于规则。</view></view>
+  </view>
+
+  <view class="tip-line">拆分与判定全部在本机完成，粘贴的内容不会上传。</view>
+</view>

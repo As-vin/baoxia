@@ -1,0 +1,152 @@
+<!-- 扫码采集：连续扫码 → 本机去重计数 → 清点标记 → 存图 / 导 CSV / 复制 -->
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">扫码采集</view>
+      <view class="tool-subtitle">收货、盘点、签到时一路扫下去，重复的自动累计次数；清完点一下就能存成表格图或导出 CSV。清单只存本机。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="card panel">
+    <view class="card-heading">
+      <view class="card-title">本次清单</view>
+      <view class="card-hint">名称只存本机</view>
+    </view>
+    <input class="ipt" value="{{name}}" placeholder="给这份清单起个名，如：10 月到货签收" bindinput="setName" />
+    <view class="seg">
+      <view class="seg-item {{auto ? 'on' : ''}}" bindtap="toggleAuto">连续扫码 {{auto ? '开' : '关'}}</view>
+      <view class="seg-item" wx:if="{{auto && !paused}}" bindtap="stopLoop">先停手</view>
+      <view class="seg-item" wx:if="{{auto && paused}}" bindtap="scan">接着扫</view>
+    </view>
+    <view wx:if="{{auto}}" class="card-sub">连续扫码速率</view>
+    <view wx:if="{{auto}}" class="seg mini speed-seg">
+      <view wx:for="{{speedList}}" wx:key="id" class="seg-item {{speed === item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="setSpeed">{{item.name}}</view>
+    </view>
+    <view class="card-sub">扫哪种码（勾得越少越快，认不出就先只留一种）</view>
+    <view class="seg mini">
+      <view wx:for="{{typeList}}" wx:key="key" class="seg-item {{item.on ? 'on' : ''}}" data-k="{{item.key}}" bindtap="toggleType">{{item.label}}</view>
+    </view>
+    <button class="primary-btn btn-wide" bindtap="scan">{{auto ? (paused ? '接着连续扫' : '开始连续扫码') : '扫一扫'}}</button>
+    <view wx:if="{{auto}}" class="desc">{{paused ? '已连续模式（已暂停）：开关还开着，点上面按钮接着扫。' : '连续模式下每扫一个会自动再开一次摄像头。'}}重复扫到同一个会重震动一下，「先停手」只是暂停，不会把开关关掉。</view>
+    <view wx:else class="desc">开关关掉就是一下扫一个；想一路扫下去，先把「连续扫码」拨开再点按钮（拨开关本身不会弹摄像头）。</view>
+    <view class="note-box"><view class="note-text">扫不出先看这里：① 只勾当前要扫的那一种码；② 条形码得用摄像头实时对准（相册照片只稳定认二维码），距 15–25cm、整条码横在取景框里慢慢平移；③ 开发者工具里扫不了码，必须真机预览；④ 提示隐私未声明时，要作者在小程序后台勾选「摄像头」。</view></view>
+    <view wx:if="{{err}}" class="err">{{err}}</view>
+  </view>
+
+  <view class="card panel">
+    <view class="card-heading">
+      <view class="card-title">不方便扫的时候</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="importFile">导入文件</view></view>
+    </view>
+    <textarea class="ipt area mono" value="{{manual}}" bindinput="onManual" placeholder="码面破损、对方发来一串编号时，一行一个粘进来（逗号、分号也能切开）" placeholder-style="color:#B3B8C2"></textarea>
+    <view class="btn-row end">
+      <view class="copy-btn" bindtap="addManual">并入清单</view>
+    </view>
+    <view class="note-box"><view class="note-text">导入只吃文本类文件（CSV / TXT）：默认取每行第一列当内容，会自动跳过表头和空行；重复内容并进已有条目累加次数，不会另起一行。</view></view>
+  </view>
+
+  <view class="card panel" wx:if="{{total}}">
+    <view class="view-list-btn" bindtap="openList">查看清单（{{total}} 条）</view>
+    <view class="hero-line">
+      <view class="hero-big">{{total}}</view>
+      <view class="hero-label">条去重内容 · 共扫 {{sum}} 次</view>
+    </view>
+    <view class="stat-row">
+      <view class="st warn">重复 {{dup}}</view>
+      <view class="st ok">已核 {{okN}}</view>
+      <view class="st bad">异常 {{badN}}</view>
+      <view class="st idle">未核 {{idleN}}</view>
+    </view>
+    <view class="seg mini">
+      <view class="seg-item {{filter === 'all' ? 'on' : ''}}" data-f="all" bindtap="setFilter">全部</view>
+      <view class="seg-item {{filter === 'dup' ? 'on' : ''}}" data-f="dup" bindtap="setFilter">重复</view>
+      <view class="seg-item {{filter === 'idle' ? 'on' : ''}}" data-f="idle" bindtap="setFilter">未核</view>
+      <view class="seg-item {{filter === 'ok' ? 'on' : ''}}" data-f="ok" bindtap="setFilter">已核</view>
+      <view class="seg-item {{filter === 'bad' ? 'on' : ''}}" data-f="bad" bindtap="setFilter">异常</view>
+    </view>
+
+    <view class="crow" wx:for="{{rows}}" wx:key="seq" bindlongpress="delItem" data-i="{{item.i}}" bindtap="showCode" data-code="{{item.code}}" data-kind="{{item.kind}}">
+      <view class="cno mono">{{item.seq}}</view>
+      <view class="cmain">
+        <view class="ccode mono">{{item.code}}</view>
+        <view class="cmeta">{{item.tag}} · {{item.kind}} · {{item.t}} · 点击显示码</view>
+      </view>
+      <view class="cn" wx:if="{{item.n > 1}}">×{{item.n}}</view>
+      <view class="cbadge {{item.st}}" data-i="{{item.i}}" catchtap="cycleSt">{{item.stName}}</view>
+    </view>
+    <view class="empty" wx:if="{{!rows.length}}">这个筛选下暂时没有条目</view>
+    <view class="more-btn" wx:if="{{moreCount}}" bindtap="more">继续显示剩余 {{moreCount}} 条</view>
+
+    <view class="btn-row eq export-row">
+      <button class="secondary-btn" bindtap="saveImage">存为图片</button>
+      <button class="secondary-btn" bindtap="exportCsv" data-bad="0">导出全部 CSV</button>
+      <button class="primary-btn {{busy ? 'disabled' : ''}}" bindtap="exportCsv" data-bad="1">只导异常</button>
+    </view>
+    <view class="btn-row end secondary-btn-row">
+      <view class="copy-btn" bindtap="copyList">{{copiedList ? '已复制 ✓' : '复制当前筛选'}}</view>
+      <view class="copy-btn" bindtap="saveBundle">存为历史清单</view>
+      <view class="copy-btn danger" bindtap="clearList">清空</view>
+    </view>
+    <view class="note-box"><view class="note-text">点状态徽标按「未核 → 已核 → 异常」轮转，点内容复制内容，长按一行删除。列表首屏只画 {{shownCap}} 条，其余点「继续显示」；导出与存图按全量计算（图片最多 60 行，超出会提示改用 CSV）。</view></view>
+  </view>
+
+  <view class="card panel" wx:if="{{bl.length}}">
+    <view class="card-heading">
+      <view class="card-title">历史清单</view>
+      <view class="card-hint">最近 {{keep}} 份</view>
+    </view>
+    <view class="crow" wx:for="{{bl}}" wx:key="id" data-id="{{item.id}}" bindtap="openBundle" bindlongpress="delBundle">
+      <view class="cmain">
+        <view class="ccode">{{item.name}}</view>
+        <view class="cmeta">{{item.at}} · 长按删除</view>
+      </view>
+      <view class="cn">{{item.count}} 条</view>
+    </view>
+    <view class="note-box"><view class="note-text">点开可以回到某一份继续采，会覆盖当前清单；历史只存在这台手机上，清缓存或卸载就没了，重要的记得先导出一份。</view></view>
+  </view>
+
+  <view class="tip-line">摄像头、相册写入、发送文件都用微信原生权限，全部在本机处理，不上传服务器。</view>
+
+  <!-- 查看清单浮层 -->
+  <view class="overlay" wx:if="{{showList}}" catchtap="closeList">
+    <view class="overlay-body" catchtap="">
+      <view class="overlay-head">
+        <view class="overlay-title">本次清单 · {{total}} 条</view>
+        <view class="overlay-close" bindtap="closeList">✕</view>
+      </view>
+      <scroll-view scroll-y class="overlay-scroll">
+        <view class="crow" wx:for="{{rows}}" wx:key="seq" bindtap="showCode" data-code="{{item.code}}" data-kind="{{item.kind}}">
+          <view class="cno mono">{{item.seq}}</view>
+          <view class="cmain">
+            <view class="ccode mono">{{item.code}}</view>
+            <view class="cmeta">{{item.tag}} · {{item.kind}} · 点击显示码</view>
+          </view>
+          <view class="cn" wx:if="{{item.n > 1}}">×{{item.n}}</view>
+          <view class="cbadge {{item.st}}">{{item.stName}}</view>
+        </view>
+        <view class="empty" wx:if="{{!rows.length}}">清单为空</view>
+        <view class="more-btn" wx:if="{{moreCount}}" bindtap="more">继续显示剩余 {{moreCount}} 条</view>
+      </scroll-view>
+    </view>
+  </view>
+
+  <!-- 显示码浮层（QR / 条形码） -->
+  <view class="overlay code-overlay" wx:if="{{codeOverlay}}" catchtap="closeCodeOverlay">
+    <view class="overlay-body code-body" catchtap="">
+      <view class="overlay-head">
+        <view class="overlay-title">{{codeOverlay.kind === 'qr' ? '二维码' : '条形码'}} · 让对方扫这个</view>
+        <view class="overlay-close" bindtap="closeCodeOverlay">✕</view>
+      </view>
+      <view class="code-canvas-wrap">
+        <canvas type="2d" id="codeCanvas" class="code-canvas"></canvas>
+      </view>
+      <view class="code-text mono">{{codeOverlay.code}}</view>
+      <view class="overlay-tip">把手机屏幕对准扫码设备即可识别</view>
+    </view>
+  </view>
+
+  <!-- 离屏画布：留在视口内但透明置底（移出视口真机不渲染，会导出空白图） -->
+  <canvas type="2d" id="scCanvas" class="offscreen-canvas" style="width: {{cvW}}px; height: {{cvH}}px;"></canvas>
+  <canvas canvas-id="scLegacy" id="scLegacy" class="offscreen-canvas" style="width: {{cvW}}px; height: {{cvH}}px;"></canvas>
+</view>

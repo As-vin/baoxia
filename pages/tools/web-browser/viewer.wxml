@@ -1,0 +1,14 @@
+<!-- web-view 全屏承载页：有合法 src 时铺满渲染网页，否则显示提示（暂不可用时走这一支） -->
+<web-view wx:if="{{src}}" src="{{src}}" bindmessage="onWebMessage"></web-view>
+<view wx:else class="page">
+  <view class="panel card">
+    <view class="v-title">{{errorMsg}}</view>
+    <view wx:if="{{notice}}" class="v-notice">{{notice}}</view>
+    <view wx:if="{{url}}" class="v-url">{{url}}</view>
+    <view wx:if="{{url}}" class="v-row">
+      <view class="primary-btn" bindtap="copyUrl">{{copied ? '已复制 ✓' : '复制网址'}}</view>
+      <view class="secondary-btn" bindtap="back">返回</view>
+    </view>
+    <view wx:else class="secondary-btn v-back" bindtap="back">返回重新输入</view>
+  </view>
+</view>

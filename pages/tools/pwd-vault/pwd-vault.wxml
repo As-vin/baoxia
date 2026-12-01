@@ -1,0 +1,81 @@
+<!-- 账号密码管理：主密码门槛 → 本地列表增删改查 → Chrome/Edge CSV 导入，全程本机 -->
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">账号密码管理</view>
+      <view class="tool-subtitle">本机保存账号密码，支持搜索、复制与导入 Chrome/Edge 导出的密码 CSV 文件。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 锁：设置或输入主密码 -->
+  <block wx:if="{{locked}}">
+    <view class="panel card lock-card">
+      <view class="card-heading"><view class="card-title">{{firstTime ? '首次使用：设置主密码' : '输入主密码解锁'}}</view></view>
+      <input class="ipt" type="text" password value="{{pwdInput}}" bindinput="onPwdInput" bindconfirm="submitPwd" placeholder="{{firstTime ? '至少 4 位，仅本机校验、不保存原文' : '主密码'}}" />
+      <view wx:if="{{pwdError}}" class="err">{{pwdError}}</view>
+      <view class="primary-btn unlock-btn" bindtap="submitPwd">{{firstTime ? '设置并进入' : '解锁'}}</view>
+      <view wx:if="{{!firstTime}}" class="desc reset-line" bindtap="resetVault">忘记主密码？清空并重置（将删除全部已存账号）</view>
+      <view class="desc">安全说明：数据仅保存在手机本地缓存，不联网、不上报；主密码只保存 SHA-256 摘要作为进入门槛，防顺手翻看，不等于强加密。</view>
+    </view>
+  </block>
+
+  <!-- 解锁后：列表与操作 -->
+  <block wx:else>
+    <view class="panel card">
+      <view class="search-row">
+        <input class="ipt search-ipt" value="{{keyword}}" bindinput="onSearchInput" placeholder="搜索名称 / 网址 / 账号 / 备注" />
+        <view class="nav-btn" bindtap="openAdd">＋ 新增</view>
+        <view class="nav-btn" bindtap="openImportGuide">导入 CSV</view>
+      </view>
+      <view class="desc">共 {{count}} 条。Chrome 导入路径：密码管理器 → 三个点 → 导出密码（.csv），发到微信后在此选择导入；已按「网址+账号」去重。</view>
+    </view>
+
+    <view wx:if="{{!list.length}}" class="panel card empty muted">{{keyword ? '没有匹配的账号' : '还没有账号，点「新增」或「导入 CSV」开始'}}</view>
+
+    <view wx:for="{{list}}" wx:key="id" class="panel card item-card">
+      <view class="card-heading">
+        <view class="card-title ellip">{{item.title}}</view>
+        <view class="heading-tools">
+          <view class="copy-btn" data-id="{{item.id}}" bindtap="openEdit">编辑</view>
+          <view class="copy-btn del-btn" data-id="{{item.id}}" bindtap="removeItem">删除</view>
+        </view>
+      </view>
+      <view wx:if="{{item.url}}" class="line"><text class="lb muted">网址</text><text class="vl ellip2">{{item.url}}</text><view class="copy-btn" data-text="{{item.url}}" bindtap="copyField">{{copied ? '已复制 ✓' : '复制'}}</view></view>
+      <view wx:if="{{item.username}}" class="line"><text class="lb muted">账号</text><text class="vl">{{item.username}}</text><view class="copy-btn" data-text="{{item.username}}" bindtap="copyField">{{copied ? '已复制 ✓' : '复制'}}</view></view>
+      <view class="line"><text class="lb muted">密码</text><text class="vl">{{item.id === showId ? showPwd : item.password}}</text>
+        <view class="copy-btn" data-id="{{item.id}}" bindtap="toggleShow">{{item.id === showId ? '隐藏' : '显示'}}</view>
+        <view class="copy-btn" data-id="{{item.id}}" data-field="password" bindtap="copyField">{{copied ? '已复制 ✓' : '复制'}}</view>
+      </view>
+      <view wx:if="{{item.note}}" class="line"><text class="lb muted">备注</text><text class="vl ellip2">{{item.note}}</text></view>
+    </view>
+  </block>
+
+  <!-- 新增/编辑弹层 -->
+  <view wx:if="{{formVisible}}" class="mask" bindtap="closeForm"></view>
+  <view wx:if="{{formVisible}}" class="panel card form-pop">
+    <view class="card-heading"><view class="card-title">{{form.id ? '编辑账号' : '新增账号'}}</view><view class="card-hint" bindtap="closeForm">收起</view></view>
+    <input class="ipt form-ipt" data-key="title" value="{{form.title}}" bindinput="onFormInput" placeholder="名称（如：某购物网站）" />
+    <input class="ipt form-ipt" data-key="url" value="{{form.url}}" bindinput="onFormInput" placeholder="网址（https://…，可留空）" />
+    <input class="ipt form-ipt" data-key="username" value="{{form.username}}" bindinput="onFormInput" placeholder="账号 / 邮箱 / 手机号" />
+    <view class="pwd-wrap">
+      <input class="ipt form-ipt pwd-ipt" data-key="password" value="{{form.password}}" bindinput="onFormInput" password="{{!showFormPwd}}" placeholder="密码" />
+      <view class="copy-btn eye" bindtap="toggleFormPwd">{{showFormPwd ? '隐藏' : '显示'}}</view>
+    </view>
+    <textarea class="ipt form-ipt area" data-key="note" value="{{form.note}}" bindinput="onFormInput" placeholder="备注（可选）" auto-height maxlength="200" />
+    <view class="primary-btn save-btn" bindtap="saveForm">保存</view>
+  </view>
+
+  <!-- CSV 选择引导弹层：与 Excel 解析器同形态 -->
+  <view wx:if="{{showImportGuide}}" class="mask" bindtap="closeImportGuide"></view>
+  <view wx:if="{{showImportGuide}}" class="panel card form-pop">
+    <view class="card-heading"><view class="card-title">导入 Chrome/Edge 密码 CSV</view><view class="card-hint" bindtap="closeImportGuide">收起</view></view>
+    <view class="guide-step"><view class="guide-num">1</view><view class="guide-text">电脑 Chrome 打开「密码管理器」→ 右上角三个点 → 导出密码，得到 .csv 文件</view></view>
+    <view class="guide-step"><view class="guide-num">2</view><view class="guide-text">把该 csv 文件发送到「文件传输助手」或任意微信联系人</view></view>
+    <view class="guide-step"><view class="guide-num">3</view><view class="guide-text">点下方「选择文件」，在会话列表中选中该文件即可导入</view></view>
+    <view class="primary-btn save-btn" bindtap="guidePickFile">选择文件</view>
+    <view class="desc">导入按「网址 + 账号」去重，重复条目不会叠加；数据仍只保存在本机。</view>
+  </view>
+
+  <view class="tip-line">解锁状态退出页面即失效；数据仅存本机缓存，清除小程序数据会一并清空，重要账号请另行备份。</view>
+</view>

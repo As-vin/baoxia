@@ -1,0 +1,25 @@
+/* 进制转换工具特有样式（公共基础见 app.wxss） */
+.end-row { margin-top: 4rpx; justify-content: flex-end; }
+.res-row { display: flex; align-items: center; gap: 14rpx; padding: 14rpx 0; border-bottom: 1rpx solid #F1F2F8; }
+.res-row:last-child { border-bottom: none; }
+.res-main { flex: 1; min-width: 0; }
+.res-label { font-size: 20rpx; color: #9AA1B1; }
+.res-val { font-size: 26rpx; color: #1C2130; word-break: break-all; margin-top: 4rpx; }
+.res-row .copy-btn { flex-shrink: 0; align-self: center; }
+.res-row.is-src { background: #F5F6FF; border-radius: 12rpx; }
+.res-row.is-src .res-label { color: #2E5478; font-weight: 700; }
+
+/* 换算双向图：源数胶囊 → 流动箭头 → 各进制幂展开列表，箭头虚线持续流动表示转换方向 */
+.flow { display: flex; align-items: center; gap: 16rpx; padding: 8rpx 0; }
+.flow-src { flex-shrink: 0; width: 190rpx; background: linear-gradient(135deg, #242A3C, #4A5B78); border-radius: 16rpx; padding: 18rpx 14rpx; color: #FFFFFF; text-align: center; }
+.flow-base { font-size: 19rpx; opacity: .85; }
+.flow-val { font-size: 30rpx; font-weight: 800; word-break: break-all; margin-top: 4rpx; }
+.flow-arrow { flex-shrink: 0; width: 76rpx; display: flex; align-items: center; }
+.arrow-shaft { flex: 1; height: 4rpx; background: repeating-linear-gradient(90deg, #4A5B78 0 10rpx, transparent 10rpx 18rpx); animation: arrowFlow .7s linear infinite; }
+.arrow-head { width: 0; height: 0; border-left: 14rpx solid #4A5B78; border-top: 9rpx solid transparent; border-bottom: 9rpx solid transparent; }
+@keyframes arrowFlow { from { background-position-x: 0; } to { background-position-x: 18rpx; } }
+.flow-dst { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8rpx; }
+.flow-pill { display: flex; align-items: center; gap: 10rpx; background: #F8F9FC; border: 1rpx solid #E7EAEF; border-radius: 12rpx; padding: 8rpx 14rpx; animation: pillIn .35s ease-out both; }
+.fp-base { flex-shrink: 0; min-width: 44rpx; text-align: center; font-size: 19rpx; font-weight: 800; color: #2E5478; background: #EEF1FF; border-radius: 8rpx; padding: 2rpx 8rpx; font-family: monospace; }
+.fp-txt { font-size: 21rpx; color: #2A3242; font-family: monospace; word-break: break-all; }
+@keyframes pillIn { from { opacity: 0; transform: translateX(-18rpx); } to { opacity: 1; transform: translateX(0); } }

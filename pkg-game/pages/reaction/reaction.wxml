@@ -1,0 +1,147 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">反应速度测试</view>
+      <view class="tool-subtitle">三种玩法都能选难度：简单反应测转绿落指毫秒；找不同按难度换字阵大小；舒尔特困难档还要点非连续数字。成绩收在「我的成绩」里单独看。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- ========== 第一步：玩法入口（仿谁是卧底模式卡片，点卡片进测试） ========== -->
+  <block wx:if="{{view === 'mode'}}">
+    <view class="mode-choose">
+      <view class="mode-choice" bindtap="selectMode" data-mode="simple">
+        <view class="mc-title">⚡ 简单反应</view>
+        <view class="mc-desc">屏幕变绿的瞬间落指，测你到毫秒的真实反应速度。</view>
+        <view class="mc-tag simple">转绿即点 · 毫秒计</view>
+      </view>
+      <view class="mode-choice" bindtap="selectMode" data-mode="find">
+        <view class="mc-title">🔍 找不同</view>
+        <view class="mc-desc">形近字阵里只有一个不一样，五关连测比总用时，难度越高字阵越大。</view>
+        <view class="mc-tag find">3×3 / 4×4 / 5×5 三难度</view>
+      </view>
+      <view class="mode-choice" bindtap="selectMode" data-mode="schulte">
+        <view class="mc-title">🔢 舒尔特方格</view>
+        <view class="mc-desc">按顺序点完全部数字格，困难档是不连续随机数，专注力与搜索效率一起练。</view>
+        <view class="mc-tag schulte">困难档 1~50 抽 25 数</view>
+      </view>
+      <view class="mode-choice stats-choose" bindtap="openStats">
+        <view class="mc-title">🏆 我的成绩</view>
+        <view class="mc-desc">三玩法各自的最佳、平均、次数与最近趋势，按难度分账，单独存放不混在玩法里。</view>
+        <view class="mc-tag stats">成绩集合</view>
+      </view>
+    </view>
+    <view class="tip-line">成绩按玩法与难度分开保存在本机，不联网。普通人简单反应约 200~350 毫秒，舒尔特 5×5 常见 30~60 秒。</view>
+  </block>
+
+  <!-- ========== 第二步：成绩集合独立页（与玩法不混排） ========== -->
+  <block wx:elif="{{view === 'stats'}}">
+    <view wx:for="{{statCards}}" wx:key="mode" class="panel card">
+      <view class="st-head">
+        <text class="st-name">{{item.name}}</text>
+        <text wx:if="{{item.diffText}}" class="st-diff">{{item.diffText}}</text>
+        <view class="copy-btn danger st-clear" data-mode="{{item.mode}}" bindtap="reset">清空</view>
+      </view>
+      <view class="sum-card">
+        <view class="sum-cell"><text class="sum-num mono">{{item.best || '—'}}</text><text class="sum-label">最佳（{{item.unit}}）</text></view>
+        <view class="sum-cell"><text class="sum-num mono">{{item.avg || '—'}}</text><text class="sum-label">平均（{{item.unit}}）</text></view>
+        <view class="sum-cell"><text class="sum-num mono">{{item.count}}</text><text class="sum-label">测试次数</text></view>
+      </view>
+      <view wx:if="{{item.bars.length}}" class="bars">
+        <view wx:for="{{item.bars}}" wx:for-item="b" wx:key="index" class="bar-slot">
+          <view class="bar" style="height:{{b.h}}%"></view>
+        </view>
+        <view class="bars-label">最近 {{item.bars.length}} 次（越矮越快）</view>
+      </view>
+      <view wx:else class="st-empty">还没有记录，换个玩法测一次</view>
+    </view>
+    <view class="btn-row end"><view class="secondary-btn" bindtap="backToMode">返回入口</view></view>
+  </block>
+
+  <!-- ========== 第二步：测试页（当前玩法提示 + 返回入口 + 玩法区） ========== -->
+  <block wx:else>
+  <view class="mode-bar">
+    <view class="mode-now">当前玩法：<text class="mode-strong">{{modeName}}</text></view>
+    <view class="mode-change-btn" bindtap="backToMode">‹ 换个玩法</view>
+  </view>
+
+    <!-- 难度选择：仅找不同 / 舒尔特需要 -->
+    <view wx:if="{{mode !== 'simple'}}" class="diff-row">
+      <block wx:for="{{diffs}}" wx:key="key">
+        <view class="chip {{(mode === 'find' ? findDiff : scDiff) === item.key ? 'on' : ''}}"
+          data-k="{{mode === 'find' ? 'find' : 'schulte'}}" data-d="{{item.key}}" bindtap="setDiff">{{item.name}}</view>
+      </block>
+      <text class="diff-note" wx:if="{{mode === 'find'}}">{{findDiff === 'easy' ? '3×3 字阵' : (findDiff === 'mid' ? '4×4 字阵' : '5×5 字阵')}}</text>
+      <text class="diff-note" wx:else>{{scDiff === 'easy' ? '3×3 连续' : (scDiff === 'mid' ? '4×4 连续' : '5×5 非连续数字')}}</text>
+    </view>
+
+    <!-- 玩法一：反应垫 -->
+    <block wx:if="{{mode === 'simple'}}">
+      <view class="pad {{phase}}" bindtap="tapPad">
+        <view wx:if="{{phase === 'done'}}" class="pad-result">
+          <text class="pad-ms mono">{{last}}<text class="pad-unit"> ms</text></text>
+          <text class="pad-grade" style="color:{{gradeTag.color}}">{{gradeTag.tag}}</text>
+          <text wx:if="{{deltaText}}" class="pad-delta {{newRecord ? 'up' : ''}}">{{deltaText}}</text>
+          <text class="pad-sub">再点一次立即测下一把</text>
+        </view>
+        <text wx:else class="pad-text">{{padText}}</text>
+      </view>
+    </block>
+
+    <!-- 玩法二：找不同 -->
+    <block wx:elif="{{mode === 'find'}}">
+      <view wx:if="{{findPhase === 'idle'}}" class="pad find-intro" bindtap="findStart">
+        <view class="pad-result">
+          <text class="pad-text">找出唯一的形近字</text>
+          <text class="pad-sub">{{findTotal}} 关连测 · 点中即过，点错计失误</text>
+          <text class="pad-go">开始挑战</text>
+        </view>
+      </view>
+      <block wx:elif="{{findPhase === 'run'}}">
+        <view class="run-head">
+          <text>第 {{findRound}}/{{findTotal}} 关</text>
+          <text class="run-err">失误 {{findErr}}</text>
+        </view>
+        <view class="glyph-grid" style="grid-template-columns: repeat({{findSize}}, 1fr);">
+          <view wx:for="{{findCells}}" wx:key="index" class="gc {{item.fx === 'wrong' ? 'wrong' : ''}} {{item.done ? 'ok' : ''}}" data-index="{{index}}" bindtap="findTap"><text>{{item.ch}}</text></view>
+        </view>
+      </block>
+      <view wx:else class="pad find-done" bindtap="findStart">
+        <view class="pad-result">
+          <text class="pad-ms mono">{{findSec}}<text class="pad-unit"> 秒</text></text>
+          <text class="pad-grade" style="color:{{findGrade.color}}">{{findGrade.tag}}</text>
+          <text class="pad-sub">失误 {{findErr}} 次 · 点屏幕再来一轮</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 玩法三：舒尔特方格 -->
+    <block wx:else>
+      <view wx:if="{{scPhase === 'idle'}}" class="pad find-intro" bindtap="scStart">
+        <view class="pad-result">
+          <text class="pad-text">{{scDiff === 'hard' ? '按升序点完 25 个随机数' : '按顺序点完 1 → ' + scTotal}}</text>
+          <text class="pad-sub">{{scDiff === 'hard' ? '数字不连续，先找最小的一档' : '错点会抖动计数，尽量又快又准'}}</text>
+          <text class="pad-go">开始计时</text>
+        </view>
+      </view>
+      <block wx:elif="{{scPhase === 'run'}}">
+        <view class="run-head">
+          <text>下一个点：{{scNext}}</text>
+          <text class="run-err">错点 {{scErr}}</text>
+        </view>
+        <view class="sch-grid" style="grid-template-columns: repeat({{scSize}}, 1fr);">
+          <view wx:for="{{scCells}}" wx:key="v" class="sc2 {{item.done ? 'ok' : ''}} {{item.fx === 'wrong' ? 'wrong' : ''}}" data-index="{{index}}" bindtap="scTap"><text>{{item.v}}</text></view>
+        </view>
+      </block>
+      <view wx:else class="pad find-done" bindtap="scStart">
+        <view class="pad-result">
+          <text class="pad-ms mono">{{scSec}}<text class="pad-unit"> 秒</text></text>
+          <text class="pad-grade" style="color:{{scGrade.color}}">{{scGrade.tag}}</text>
+          <text class="pad-sub">错点 {{scErr}} 次 · 点屏幕再来一轮</text>
+        </view>
+      </view>
+    </block>
+  </block>
+
+  <view wx:if="{{view !== 'mode'}}" class="tip-line">成绩按玩法与难度分开保存在本机，不联网。普通人简单反应约 200~350 毫秒，舒尔特 5×5 常见 30~60 秒。</view>
+</view>

@@ -1,0 +1,116 @@
+<!-- 图片处理：证件照尺寸 / 压缩到指定 KB / 复印件水印，三段共用一张源图与一份成品 -->
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">图片处理</view>
+      <view class="tool-subtitle">证件照改尺寸、压到指定 KB、复印件斜铺水印，成品直接存相册；全程本机处理，不上传。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="seg">
+    <view class="seg-item {{tab === 'id' ? 'on' : ''}}" data-tab="id" bindtap="setTab">证件照尺寸</view>
+    <view class="seg-item {{tab === 'zip' ? 'on' : ''}}" data-tab="zip" bindtap="setTab">压缩到 KB</view>
+    <view class="seg-item {{tab === 'mark' ? 'on' : ''}}" data-tab="mark" bindtap="setTab">复印件水印</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">选一张照片</view>
+      <view class="heading-tools"><view wx:if="{{src}}" class="copy-btn" bindtap="reset">换一张</view></view>
+    </view>
+    <block wx:if="{{src}}">
+      <image class="src-img" src="{{src.path}}" mode="aspectFit" bindtap="pick" />
+      <view class="desc">原图 {{srcText}}，点图可重新选。</view>
+    </block>
+    <view wx:else class="upload-area" bindtap="pick">
+      <view class="upload-icon">▧</view>
+      <view class="upload-title">从相册选一张，或现场拍一张</view>
+      <view class="upload-hint">证件照、毕业证、合同页都行；图片只在本机处理，不上传</view>
+      <view class="primary-btn upload-btn">选照片</view>
+    </view>
+    <view wx:if="{{err}}" class="err">{{err}}</view>
+  </view>
+
+  <!-- 证件照：规格 → 目标像素（换算由 photo-spec 现算，不写死数字） -->
+  <view wx:if="{{tab === 'id'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">要办什么证件</view><view class="card-hint">尺寸以办理机构要求为准</view></view>
+    <view class="chip-row">
+      <view wx:for="{{specs}}" wx:key="id" class="chip {{specId === item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="setSpec">{{item.name}}</view>
+    </view>
+    <view wx:if="{{specId === 'custom'}}" class="duo">
+      <input class="ipt" type="digit" placeholder="宽 px" value="{{customW}}" data-k="customW" bindblur="onCustom" />
+      <input class="ipt" type="digit" placeholder="高 px" value="{{customH}}" data-k="customH" bindblur="onCustom" />
+    </view>
+    <view class="card-sub">裁切方式（原图比例和目标不一致时才有效果）</view>
+    <view class="seg">
+      <view class="seg-item {{mode === 'cover' ? 'on' : ''}}" data-m="cover" bindtap="setMode">居中裁切填满</view>
+      <view class="seg-item {{mode === 'contain' ? 'on' : ''}}" data-m="contain" bindtap="setMode">整图留白</view>
+    </view>
+    <view class="card-sub">留白与边底的填充色（只补空白区，不做人像换底）</view>
+    <view class="seg">
+      <view class="seg-item {{bg === 'white' ? 'on' : ''}}" data-bg="white" bindtap="setBg">白</view>
+      <view class="seg-item {{bg === 'blue' ? 'on' : ''}}" data-bg="blue" bindtap="setBg">蓝</view>
+      <view class="seg-item {{bg === 'red' ? 'on' : ''}}" data-bg="red" bindtap="setBg">红</view>
+      <view class="seg-item {{bg === 'gray' ? 'on' : ''}}" data-bg="gray" bindtap="setBg">浅灰</view>
+    </view>
+    <view class="note-box"><view class="note-text">换底色只影响留白部分，人像原本的背景不会被替换（抠图做不到，这里不自称能换底）。要交纸质件的，选「居中裁切填满」并按 300dpi 出图。</view></view>
+  </view>
+
+  <!-- 压缩：目标大小 + 逐档试探 -->
+  <view wx:if="{{tab === 'zip'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">压到多大</view><view class="card-hint">单位 KB</view></view>
+    <view class="chip-row">
+      <view wx:for="{{targets}}" wx:key="*this" class="chip {{targetKB === item ? 'on' : ''}}" data-kb="{{item}}" bindtap="useTarget">{{item}} KB</view>
+    </view>
+    <view class="field">
+      <input class="ipt" type="number" placeholder="自定义目标 KB（1–5000）" value="{{targetKB}}" bindinput="onTargetInput" bindblur="runTarget" />
+    </view>
+    <view class="note-box"><view class="note-text">先按原尺寸逐档降质量，压不到目标就等比缩尺寸再试一轮；短边缩到 240px 仍不达标会如实告诉你，不自欺欺人。输出统一 JPG，透明图会铺白底。</view></view>
+  </view>
+
+  <!-- 复印件水印：措辞 + 密度 + 纸面 -->
+  <view wx:if="{{tab === 'mark'}}" class="panel card">
+    <view class="card-heading"><view class="card-title">复印件标注</view><view class="card-hint">斜向平铺，剪不掉</view></view>
+    <view class="field">
+      <input class="ipt" placeholder="用途，如：办理手机号实名登记" value="{{purpose}}" bindinput="setPurpose" bindblur="savePurpose" />
+    </view>
+    <view class="desc">出图文字：仅供{{purpose || '办理业务'}}使用，他用无效{{withDate ? ' ' + todayText : ''}}</view>
+    <view class="seg">
+      <view class="seg-item {{withDate ? 'on' : ''}}" bindtap="toggleDate">带上日期</view>
+      <view class="seg-item {{gray ? 'on' : ''}}" bindtap="toggleGray">黑白增强</view>
+    </view>
+    <view class="card-sub">水印密度</view>
+    <view class="seg">
+      <view class="seg-item {{density === 'loose' ? 'on' : ''}}" data-d="loose" bindtap="setDensity">疏</view>
+      <view class="seg-item {{density === 'normal' ? 'on' : ''}}" data-d="normal" bindtap="setDensity">中</view>
+      <view class="seg-item {{density === 'dense' ? 'on' : ''}}" data-d="dense" bindtap="setDensity">密</view>
+    </view>
+    <view class="card-sub">输出纸面</view>
+    <view class="seg">
+      <view class="seg-item {{paper === 'a4' ? 'on' : ''}}" data-p="a4" bindtap="setPaper">A4 排版</view>
+      <view class="seg-item {{paper === 'keep' ? 'on' : ''}}" data-p="keep" bindtap="setPaper">按原图比例</view>
+    </view>
+    <view class="note-box"><view class="note-text">「黑白增强」是把彩底压暗、纸面提亮的复印件化处理，让彩色扫描件打印后接近黑白复印件，不等于精确去彩；个别机型读不到像素时会跳过并说明。</view></view>
+  </view>
+
+  <view wx:if="{{out}}" class="panel card">
+    <view class="card-heading">
+      <view class="card-title">成品</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="run">重出一版</view></view>
+    </view>
+    <image class="out-img" src="{{out.path}}" mode="aspectFit" />
+    <view class="out-meta">{{out.w}}×{{out.h}} px · {{out.sizeText}}</view>
+    <view class="desc">{{note}}</view>
+    <view class="btn-row eq">
+      <button class="primary-btn" bindtap="saveOut">保存到相册</button>
+      <button class="secondary-btn" bindtap="pick">换源图</button>
+    </view>
+  </view>
+
+  <view class="tip-line">参数与用途说明只存本机；成品保存后要发出去，走微信自己的分享。</view>
+
+  <!-- 离屏画布：留在视口内但透明置底（移出视口真机不渲染），两条通道共用同一套尺寸 -->
+  <canvas type="2d" id="pcCanvas" class="offscreen-canvas" style="width: {{cvW}}px; height: {{cvH}}px;"></canvas>
+  <canvas canvas-id="pcLegacy" id="pcLegacy" class="offscreen-canvas" style="width: {{cvW}}px; height: {{cvH}}px;"></canvas>
+</view>

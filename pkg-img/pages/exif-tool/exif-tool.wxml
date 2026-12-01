@@ -1,0 +1,47 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">图片 EXIF 查看 / 抹除</view>
+      <view class="tool-subtitle">选一张照片，本机读取相机、参数、时间、GPS 等元数据；可无损抹除后再分享，保护你的位置与设备隐私。全程本机、不上传。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 未选择：上传引导 -->
+  <view wx:if="{{!loaded}}" class="panel card upload-area">
+    <view class="upload-icon">🖼️</view>
+    <view class="upload-title">选择一张照片</view>
+    <view class="upload-hint">从相册或拍摄选取，本机解析 JPEG 元数据</view>
+    <button class="primary-btn upload-btn" bindtap="pick">选择照片</button>
+  </view>
+
+  <block wx:else>
+    <!-- 预览 + 操作 -->
+    <view class="panel card">
+      <image class="pv" src="{{src}}" mode="aspectFit" />
+      <view class="pv-meta">原图体积 {{sizeText}}<text wx:if="{{stripped}}"> · 抹除后 {{afterText}}（省 {{savedFree}}）</text></view>
+      <view class="btn-row">
+        <button class="secondary-btn" bindtap="reset">换一张</button>
+        <button class="primary-btn" wx:if="{{hasExif}}" bindtap="strip">{{stripped ? '重新抹除' : '抹除元数据'}}</button>
+      </view>
+      <view wx:if="{{stripped}}" class="btn-row end">
+        <button class="primary-btn" bindtap="saveAlbum">{{saved ? '✓ 已存相册' : '保存到相册'}}</button>
+      </view>
+    </view>
+
+    <!-- 元数据字段 -->
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">元数据信息</view></view>
+      <view wx:if="{{hasExif && fields.length}}" class="exif-list">
+        <view wx:for="{{fields}}" wx:key="index" class="exif-row">
+          <text class="exif-label">{{item.label}}</text>
+          <text class="exif-val mono">{{item.value}}</text>
+        </view>
+      </view>
+      <view wx:elif="{{hasExif}}" class="muted center">含 EXIF 段，但无可读常用字段</view>
+      <view wx:else class="muted center">该图片未检测到 EXIF 元数据</view>
+    </view>
+  </block>
+
+  <view class="tip-line">仅支持 JPEG；抹除按分段结构去掉元数据、像素与画质不重新压缩，完全无损。PNG/WebP 的文本信息不在处理范围。</view>
+</view>

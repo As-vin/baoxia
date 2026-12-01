@@ -1,0 +1,56 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">二维码生成</view>
+      <view class="tool-subtitle">文本/链接生成二维码或 Code128 条形码，支持扫码读取回填，本机绘制。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="seg">
+    <view class="seg-item {{mode === 'qr' ? 'on' : ''}}" data-mode="qr" bindtap="setMode">二维码 QR</view>
+    <view class="seg-item {{mode === 'bar' ? 'on' : ''}}" data-mode="bar" bindtap="setMode">条形码 128</view>
+  </view>
+  <view class="desc">二维码能装中文、链接、长文本；条形码（Code128）按国际标准只能装数字、字母和常用符号，适合编号、SKU、工号这类纯 ASCII 内容。</view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">内容</view></view>
+    <textarea class="ipt mono area" value="{{content}}" bindinput="onContent" placeholder="{{mode === 'bar' ? '输入 ASCII 内容' : '输入要编码的内容'}}" maxlength="-1" auto-height="{{false}}" />
+    <view class="btn-row">
+      <view class="copy-btn" bindtap="loadExample">载入示例</view>
+      <view class="copy-btn" bindtap="scanRead">扫码读取</view>
+    </view>
+    <view class="eg-hint">当前示例：{{example}}（随码制切换，条形码只给纯 ASCII 示例）</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">导出清晰度</view><view class="card-hint">预览大小固定，导出像素随档位变化</view></view>
+    <view class="chip-row">
+      <view wx:for="{{sizePresets}}" wx:key="id" class="chip {{sizeId === item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="setSize">{{item.name}} {{item.px}}</view>
+    </view>
+    <view class="card-sub">前景色</view>
+    <view class="swatch-row">
+      <view wx:for="{{fgColors}}" wx:key="*this" class="swatch {{fg === item ? 'on' : ''}}" data-color="{{item}}" bindtap="setFg" style="background:{{item}}"></view>
+    </view>
+    <view class="card-sub">背景色</view>
+    <view class="swatch-row">
+      <view wx:for="{{bgColors}}" wx:key="*this" class="swatch bg-sw {{bg === item ? 'on' : ''}}" data-color="{{item}}" bindtap="setBg" style="background-color:{{item}}"></view>
+    </view>
+    <view class="desc">深色前景 × 浅色背景最易识别；扫码成功率优先选黑/深蓝/深绿前景配白底。</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">预览</view>
+      <view class="heading-tools"><text class="card-hint">{{info}}</text></view>
+    </view>
+    <view class="canvas-wrap">
+      <canvas type="2d" id="qrCanvas" class="qr-canvas"></canvas>
+    </view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+    <view wx:if="{{barBlocked}}" class="btn-row"><view class="copy-btn" bindtap="switchToQR">改用二维码生成</view></view>
+    <button class="primary-btn btn-wide save-btn" bindtap="save">保存到相册</button>
+  </view>
+
+  <view class="tip-line">编码与绘制均在本机完成，内容不会上传。</view>
+</view>

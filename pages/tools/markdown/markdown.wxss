@@ -1,0 +1,5 @@
+/* Markdown 预览工具特有样式（公共基础见 app.wxss） */
+.md-ipt { min-height: 320rpx; }
+.btn-row .copy-btn { align-self: center; }
+.save-tip { font-size: 18rpx; color: #2F6B54; }
+.md-preview { background: #FFFFFF; border-radius: 14rpx; padding: 8rpx 4rpx; overflow: hidden; width: 100%; }

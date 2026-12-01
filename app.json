@@ -1,0 +1,187 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/tools/json/json",
+    "pages/tools/undercover/undercover",
+    "pages/tools/timestamp/timestamp",
+    "pages/tools/uuid/uuid",
+    "pages/tools/cron/cron",
+    "pages/tools/regex/regex",
+    "pages/tools/base64/base64",
+    "pages/tools/url-param/url-param",
+    "pages/tools/unicode/unicode",
+    "pages/tools/hash/hash",
+    "pages/tools/jwt/jwt",
+    "pages/tools/ascii/ascii",
+    "pages/tools/text-line/text-line",
+    "pages/tools/redeem-code/redeem-code",
+    "pages/tools/case-convert/case-convert",
+    "pages/tools/text-stat/text-stat",
+    "pages/tools/markdown/markdown",
+    "pages/tools/qrcode/qrcode",
+    "pages/tools/text-diff/text-diff",
+    "pages/tools/hex-convert/hex-convert",
+    "pages/tools/color/color",
+    "pages/tools/yaml/yaml",
+    "pages/tools/xml/xml",
+    "pages/tools/unit-calc/unit-calc",
+    "pages/tools/ip-calc/ip-calc",
+    "pages/tools/base-calc/base-calc",
+    "pages/tools/date-calc/date-calc",
+    "pages/tools/rmb-calc/rmb-calc",
+    "pages/tools/random-draw/random-draw",
+    "pages/tools/pwd-check/pwd-check",
+    "pages/tools/idcard/idcard",
+    "pages/tools/holiday/holiday",
+    "pages/tools/todo/todo",
+    "pages/tools/mortgage/mortgage",
+    "pages/tools/income-tax/income-tax",
+    "pages/tools/biz-calc/biz-calc",
+    "pages/tools/house-calc/house-calc",
+    "pages/tools/car-calc/car-calc",
+    "pages/tools/date-plan/date-plan",
+    "pages/tools/convert-pack/convert-pack",
+    "pages/tools/reminder/reminder",
+    "pages/tools/group-tool/group-tool",
+    "pages/tools/schedule-gen/schedule-gen",
+    "pages/tools/lang-tool/lang-tool",
+    "pages/tools/morse/morse",
+    "pages/tools/braille/braille",
+    "pages/tools/epub-reader/epub-reader",
+    "pages/tools/pwd-vault/pwd-vault",
+    "pages/tools/web-browser/web-browser",
+    "pages/tools/web-browser/viewer",
+    "pages/tools/bookmark-manager/bookmark-manager",
+    "pages/tools/calc-hub/calc-hub",
+    "pages/tools/study-hub/study-hub",
+    "pages/tools/dev-hub/dev-hub",
+    "pages/tools/receipt/receipt",
+    "pages/tools/enterprise-system/enterprise-system",
+    "pages/tools/decision/decision",
+    "pages/tools/text-clean/text-clean",
+    "pages/tools/gift-ledger/gift-ledger"
+  ],
+  "subPackages": [
+    {
+      "root": "pkg-verify",
+      "pages": [
+        "pages/check-hub/check-hub",
+        "pages/batch-verify/batch-verify"
+      ]
+    },
+    {
+      "root": "pkg-ref-dev",
+      "pages": [
+        "pages/sql/sql",
+        "pages/linux/linux",
+        "pages/git/git",
+        "pages/docker/docker",
+        "pages/redis/redis",
+        "pages/http-code/http-code",
+        "pages/mime/mime",
+        "pages/port-ref/port-ref"
+      ]
+    },
+    {
+      "root": "pkg-ref-life",
+      "pages": [
+        "pages/spec-ref/spec-ref",
+        "pages/geo-ref/geo-ref",
+        "pages/body-ref/body-ref",
+        "pages/periodic/periodic",
+        "pages/phone/phone",
+        "pages/website/website",
+        "pages/jokes/jokes"
+      ]
+    },
+    {
+      "root": "pkg-excel",
+      "pages": [
+        "pages/excel/excel"
+      ]
+    },
+    {
+      "root": "pkg-travel",
+      "pages": [
+        "pages/travel-talk/travel-talk"
+      ]
+    },
+    {
+      "root": "pkg-doc",
+      "pages": [
+        "pages/doc-tpl/doc-tpl"
+      ]
+    },
+    {
+      "root": "pkg-edu",
+      "pages": [
+        "pages/medicine/medicine",
+        "pages/knowledge/knowledge"
+      ]
+    },
+    {
+      "root": "pkg-color",
+      "pages": [
+        "pages/palette/palette"
+      ]
+    },
+    {
+      "root": "pkg-img",
+      "pages": [
+        "pages/photo-tool/photo-tool",
+        "pages/scan-collect/scan-collect",
+        "pages/zip-viewer/zip-viewer",
+        "pages/exif-tool/exif-tool"
+      ]
+    },
+    {
+      "root": "pkg-game",
+      "pages": [
+        "pages/reaction/reaction",
+        "pages/memory-flip/memory-flip",
+        "pages/game2048/game2048",
+        "pages/mines/mines",
+        "pages/sudoku/sudoku",
+        "pages/truth-dare/truth-dare"
+      ]
+    },
+    {
+      "root": "pkg-text",
+      "pages": [
+        "pages/s2t/s2t",
+        "pages/prompt-lib/prompt-lib"
+      ]
+    },
+    {
+      "root": "pkg-tcm",
+      "pages": [
+        "pages/pulse/pulse"
+      ]
+    },
+    {
+      "root": "pkg-teach",
+      "pages": [
+        "pages/plan-list/plan-list",
+        "pages/plan-setup/plan-setup",
+        "pages/plan-board/plan-board",
+        "pages/plan-students/plan-students"
+      ]
+    }
+  ],
+  "lazyCodeLoading": "requiredComponents",
+  "preloadRule": {
+    "pages/index/index": {
+      "network": "all",
+      "packages": ["pkg-ref-dev"]
+    }
+  },
+  "window": {
+    "navigationBarTitleText": "藏宝侠-工具集合",
+    "navigationBarBackgroundColor": "#F6F7FB",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F6F7FB",
+    "enablePullDownRefresh": false
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

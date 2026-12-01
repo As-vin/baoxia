@@ -1,0 +1,80 @@
+<!-- 中医二十八脉模拟器：波形示意 + 振动模拟 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+
+  <!-- 页面头部 -->
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">中医脉象模拟</view>
+      <view class="tool-subtitle">
+        二十八脉振动模拟，点击播放感受不同脉象节奏。波形为示意动画，仅供学习参考，不能代替医师诊断。
+      </view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">
+      {{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}
+    </view>
+  </view>
+
+  <!-- 搜索区 -->
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input placeholder="搜索脉名或特征" value="{{keyword}}" bindinput="onSearchInput" confirm-type="search" />
+      <text wx:if="{{keyword}}" class="clear-search" catchtap="clearSearch">×</text>
+    </view>
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view wx:for="{{groups}}" wx:key="*this" class="category-chip {{activeGroup === item ? 'active' : ''}}" data-group="{{item}}" bindtap="selectGroup">
+          {{item}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 脉象列表 -->
+  <view class="list-heading">
+    <view class="list-title">二十八脉</view>
+    <view class="list-count">共 {{totalCount}} 种脉象</view>
+  </view>
+
+  <view wx:for="{{cards}}" wx:key="id" class="pulse-card panel {{item.playing ? 'playing' : ''}}">
+    <!-- 脉名 + 特征 -->
+    <view class="pulse-head" bindtap="toggleDetail" data-id="{{item.id}}">
+      <view class="pulse-name">{{item.name}}</view>
+      <view class="pulse-desc">{{item.desc}}</view>
+    </view>
+
+    <!-- 波形动画区（心电图风格） -->
+    <view class="wave-area {{item.wave}} {{item.playing ? 'wave-active' : ''}}">
+      <canvas type="2d" class="ecg-canvas" id="ecg-{{item.id}}"></canvas>
+    </view>
+
+    <!-- 播放按钮 -->
+    <view class="pulse-actions">
+      <view class="play-btn {{item.playing ? 'active' : ''}}" bindtap="playPulse" data-id="{{item.id}}">
+        {{item.playing ? '■ 停止' : '▶ 感受脉象'}}
+      </view>
+    </view>
+
+    <!-- 展开详情 -->
+    <view wx:if="{{item.expanded}}" class="pulse-detail">
+      <view class="detail-text">{{item.detail}}</view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view wx:if="{{cards.length === 0}}" class="empty-state panel">
+    <view class="empty-title">没有找到匹配的脉象</view>
+    <view class="muted">换一个关键词，或切换上方分类试试。</view>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="tip-line">
+    振动模拟仅为学习参考，非真实脉象。实际诊断请以专业医师为准。
+  </view>
+
+  <!-- 回顶 -->
+  <view wx:if="{{showBackToTop}}" class="back-to-top-btn" catchtap="scrollToTop">↑ 顶部</view>
+
+</view>
+</scroll-view>

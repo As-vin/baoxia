@@ -1,0 +1,34 @@
+/* 日期测算台：结论区局部样式。
+   配色只取三档语义——进行中/正常用钢蓝、超期用砖红、未开始用灰，其余交给 app.wxss 令牌。 */
+
+/* 写入日历进行中：头部动作钮置灰不可点 */
+.copy-btn.busy { opacity: .45; }
+
+/* 快捷锚点、账期档位用更薄的一档 chip，与「切换 Tab 的 chip」在视觉上区分主次 */
+.chip.mini { font-size: 19rpx; padding: 6rpx 16rpx; background: #F5F6F9; color: #6B7382; border: 1rpx solid #E7EAEF; }
+.chip.mini.on { background: #242A3C; color: #FFFFFF; border-color: #242A3C; }
+
+/* 同一行的两个 picker（上班/下班打卡） */
+.field-row { display: flex; gap: 16rpx; }
+.field-row .half { flex: 1; min-width: 0; }
+
+/* 时间轴进度：细轨道 + 语义色填充，两端标注起止，中间标注今天落点（大字结论 .hero-* 已入 app.wxss） */
+.track-wrap { margin-bottom: 18rpx; }
+.track { height: 10rpx; border-radius: 999rpx; background: #EEF0F4; overflow: hidden; }
+.track-fill { height: 100%; border-radius: 999rpx; background: #2E5478; transition: width .25s ease; }
+.track-fill.late { background: #B4453A; }
+.track-fill.idle { background: #C6CBD4; }
+.track-foot { display: flex; justify-content: space-between; align-items: center; gap: 12rpx; margin-top: 10rpx; }
+.track-foot text { font-size: 20rpx; color: #98A0AE; }
+.track-mid { color: #57606F !important; }
+
+/* 分月工作日均柱状分布，一眼看出哪个月排得密 */
+.month-rows { display: flex; flex-direction: column; gap: 14rpx; margin-bottom: 20rpx; }
+.month-row { display: flex; align-items: center; gap: 12rpx; }
+.month-name { width: 150rpx; flex-shrink: 0; font-size: 21rpx; color: #57606F; }
+.month-bar { flex: 1; min-width: 0; height: 14rpx; background: #EEF0F4; border-radius: 999rpx; overflow: hidden; }
+.month-fill { height: 100%; background: #5C87AE; border-radius: 999rpx; }
+.month-val { width: 96rpx; flex-shrink: 0; text-align: right; font-size: 21rpx; color: #242A3C; }
+.month-sub { width: 130rpx; flex-shrink: 0; text-align: right; font-size: 19rpx; color: #98A0AE; }
+
+/* 口径与法规提示：弱化成脚注，不与结果抢层级 */

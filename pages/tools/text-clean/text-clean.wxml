@@ -1,0 +1,54 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">中文排版清洗</view>
+      <view class="tool-subtitle">粘贴一段中英混排、全半角混乱、带零宽字符的文本，勾选规则实时生成规范结果，纯本机完成。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">输入文本</view></view>
+    <textarea class="ipt area" adjust-position="{{false}}" value="{{input}}" bindinput="onInput" placeholder="粘贴需要清洗的文本" maxlength="-1" auto-height="{{false}}" />
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">清洗规则</view></view>
+    <view class="card-sub">全角 / 半角</view>
+    <view class="seg">
+      <view class="seg-item {{opts.width === 'none' ? 'on' : ''}}" data-width="none" bindtap="setWidth">不变</view>
+      <view class="seg-item {{opts.width === 'half' ? 'on' : ''}}" data-width="half" bindtap="setWidth">转半角</view>
+      <view class="seg-item {{opts.width === 'full' ? 'on' : ''}}" data-width="full" bindtap="setWidth">转全角</view>
+    </view>
+    <view class="card-sub">其他规则（可多选，按固定顺序依次处理）</view>
+    <view class="chip-row">
+      <view class="chip {{opts.dropZeroWidth ? 'on' : ''}}" data-key="dropZeroWidth" bindtap="toggleOpt">去零宽/不可见字符</view>
+      <view class="chip {{opts.spaceCnEn ? 'on' : ''}}" data-key="spaceCnEn" bindtap="toggleOpt">中英文之间加空格</view>
+      <view class="chip {{opts.mergeSpace ? 'on' : ''}}" data-key="mergeSpace" bindtap="toggleOpt">合并连续空格</view>
+      <view class="chip {{opts.trimLine ? 'on' : ''}}" data-key="trimLine" bindtap="toggleOpt">去行首尾空格</view>
+      <view class="chip {{opts.dropEmpty ? 'on' : ''}}" data-key="dropEmpty" bindtap="toggleOpt">删空行</view>
+    </view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">清洗结果</view>
+      <view class="heading-tools">
+        <text class="card-hint">{{inLen}} → {{outLen}} 字{{changed ? ' · 有改动' : ''}}</text>
+        <view class="copy-btn {{output ? '' : 'disabled'}}" bindtap="copyOutput">{{copied ? '已复制 ✓' : '复制'}}</view>
+      </view>
+    </view>
+    <!-- 结果区固定高度 + 内部滚动，逐字输入不撑高页面、不跳动 -->
+    <scroll-view class="result-scroll mono" scroll-y>
+      <view class="result-body">{{output || '清洗结果将实时显示在这里'}}</view>
+    </scroll-view>
+    <view wx:if="{{applied}}" class="applied-line">已应用：{{applied}}</view>
+    <view class="btn-row end-row">
+      <view class="copy-btn" bindtap="loadExample">载入示例</view>
+      <view class="copy-btn" bindtap="clearAll">清空</view>
+      <view class="copy-btn {{output ? '' : 'disabled'}}" bindtap="useAsInput">结果转输入</view>
+    </view>
+  </view>
+
+  <view class="tip-line">清洗规则按固定顺序组成流水线，同样输入同样勾选必得同样输出。文本全程留在本机，不会上传。</view>
+</view>

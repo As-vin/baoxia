@@ -1,0 +1,160 @@
+<view class="pb-page">
+  <!-- 头部：课表名 + 状态徽标 + 生成规则三档 -->
+  <view class="pb-head">
+    <view class="hd-line">
+      <view class="hd-title-wrap">
+        <view class="tool-title pb-name">{{name}}</view>
+        <view class="pb-tags">
+          <text wx:if="{{temp}}" class="pb-tag tmp">临时课表</text>
+          <text wx:if="{{locked}}" class="pb-tag lock">已锁定</text>
+          <text wx:if="{{badCount}}" class="pb-tag bad">{{badCount}} 处待调</text>
+          <text wx:if="{{crossN}}" class="pb-tag cross">{{crossN}} 处跨班撞课</text>
+        </view>
+      </view>
+      <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '★' : '☆'}}</view>
+    </view>
+    <view class="tool-subtitle pb-sub">{{meta}} · {{ruleName}}{{note ? ' · ' + note : ''}}</view>
+    <view class="seg pb-seg">
+      <view wx:for="{{ruleOpts}}" wx:key="key" class="seg-item {{rule === item.key ? 'on' : ''}}" data-key="{{item.key}}" bindtap="setRule">
+        <text class="sg-n">{{item.name}}</text>
+        <text class="sg-h">{{item.hint}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 课表本体：固定单屏，行高按舞台剩余高度算出来的 px，拖拽手势不被页面滚动抢走 -->
+  <view class="pb-stage">
+    <view class="pb-board" catchtouchmove="onMove" bindtouchend="onDrop" bindtouchcancel="onDrop">
+      <view class="pb-row hd-row">
+        <view class="pb-lab hd" style="width: {{labW}}px; height: {{headH}}px">节次 / 星期</view>
+        <view wx:for="{{dayNames}}" wx:key="*this" class="pb-hd-c" style="width: {{cellW}}px; height: {{headH}}px">{{item}}</view>
+      </view>
+      <view class="pb-row" wx:for="{{rows}}" wx:key="i">
+        <view class="pb-lab" style="width: {{labW}}px; height: {{rowH}}px">
+          <text class="lb-t">{{item.label}}</text>
+          <text class="lb-s" wx:if="{{item.time}}">{{item.time}}</text>
+        </view>
+        <view wx:for="{{item.cells}}" wx:for-item="c" wx:key="k"
+              class="pb-cell {{c.has ? 'fill' : 'gap'}} {{c.hollow ? 'hollow' : ''}} {{c.bad ? 'bad' : ''}} {{c.over ? 'over' : ''}}"
+              style="width: {{cellW}}px; height: {{rowH}}px; font-size: {{fs}}rpx; {{c.st}}"
+              data-d="{{c.d}}" data-p="{{c.p}}"
+              bindtap="onCellTap" bindtouchstart="onTouchStart" bindlongpress="onHold">
+          <block wx:if="{{c.has && !c.hollow}}">
+            <text class="cb-name">{{c.name}}</text>
+            <text wx:if="{{c.tea}}" class="cb-tea">{{c.tea}}老师</text>
+          </block>
+          <text wx:elif="{{c.ghost}}" class="cb-x">已删</text>
+          <text wx:else class="cb-plus">+</text>
+        </view>
+      </view>
+
+      <!-- 被扣起来跟着手指走的那块砖：放在课表容器内，坐标与格子同一套，不会「手指在这、砖在那」 -->
+      <view wx:if="{{pick}}" class="pb-brick"
+            style="transform: translate3d({{pick.x}}px, {{pick.y}}px, 0); width: {{pick.w}}px; height: {{pick.h}}px; background: {{pick.color}}; color: {{pick.ink}}; font-size: {{fs}}rpx">
+        <text class="cb-name">{{pick.name}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 拖拽时顶到屏幕上的说明条：格子太小，只靠描边看不出要跟谁换 -->
+  <view wx:if="{{pick}}" class="pb-dragbar">{{dragTip}}</view>
+
+  <view class="pb-foot">
+    <view class="btn-row eq">
+      <view class="secondary-btn" bindtap="regen">重新生成</view>
+      <view class="primary-btn pb-lock {{locked ? 'off' : ''}}" bindtap="toggleLock">{{locked ? '解锁微调' : '锁定课表'}}</view>
+    </view>
+    <view class="mini-row pb-mini">
+      <view class="mini-btn {{badCount ? 'warn' : ''}}" bindtap="openSheet">校验{{badCount ? ' · ' + badCount : ''}}</view>
+      <view class="mini-btn" bindtap="exportPack">{{busy === 'export' ? '导出中…' : '导出课表包'}}</view>
+      <view class="mini-btn" bindtap="exportText">复制文本</view>
+      <view class="mini-btn" bindtap="openSetup">改配置</view>
+      <view class="mini-btn" bindtap="openStudents">学生名单</view>
+      <view wx:if="{{temp}}" class="mini-btn go" bindtap="promote">存为正式</view>
+    </view>
+    <view class="tip-line pb-tip">{{locked ? '已锁定：不能拖动与重排，可放心导出分享' : '长按一节课把它「扣」起来，拖到别的格子松手即交换'}}</view>
+  </view>
+</view>
+
+<!-- 放大卡：点卡片翻面（正面老师，背面班级），点空白或右上角关闭 -->
+<view wx:if="{{card}}" class="pb-mask" catchtouchmove="noop" bindtap="closeCard"></view>
+<view wx:if="{{card}}" class="pb-zoom">
+  <!-- .pb-zin 只负责入场放大，.pb-flip 只负责绕 Y 轴翻页，两层各管一个 transform 才不会互相打架 -->
+  <view class="pb-zin">
+  <view class="pb-flip {{card.flipped ? 'turn' : ''}}" bindtap="flipCard">
+    <view class="pb-face front">
+      <view class="zc-band" style="background: {{card.color}}; color: {{card.ink}}">
+        <view class="zc-course">{{card.course}}</view>
+        <view class="zc-when">{{card.when}}{{card.time ? ' · ' + card.time : ''}}</view>
+      </view>
+      <view class="zc-body">
+        <block wx:if="{{card.teacher}}">
+          <view class="zc-tea">
+            <view class="zc-ava">{{card.teacher.initial}}</view>
+            <view class="zc-tea-n">
+              <view class="zc-name">{{card.teacher.name}}</view>
+              <view class="zc-sub">任课老师 · {{card.teacher.subject}}</view>
+            </view>
+          </view>
+          <view class="zc-row" wx:if="{{card.teacher.phone}}">
+            <text class="zc-lb">联系方式</text><text class="zc-v">{{card.teacher.phone}}</text>
+            <view class="mini-btn" catchtap="copyPhone">复制</view>
+          </view>
+          <view wx:else class="zc-none">这位老师还没填联系方式，去配置页「老师档案」补上。</view>
+        </block>
+        <view wx:else class="zc-none">这门课还没指定任课老师，去配置页「科目 · 权重 · 下限」里关联。</view>
+      </view>
+      <view class="zc-hint">点卡片翻面看班级人数 · 点空白关闭</view>
+    </view>
+    <view class="pb-face back">
+      <view class="zc-band" style="background: {{card.color}}; color: {{card.ink}}">
+        <view class="zc-course">{{card.course}}</view>
+        <view class="zc-when">{{card.klass ? card.klass.name : '班级名单'}}</view>
+      </view>
+      <view class="zc-cells" wx:if="{{card.klass}}">
+        <view class="zc-cell"><text class="zc-big">{{card.klass.total}}</text><text class="zc-lb2">班级人数</text></view>
+        <view class="zc-cell"><text class="zc-big">{{card.klass.boy}} / {{card.klass.girl}}</text><text class="zc-lb2">男生 / 女生</text></view>
+        <view class="zc-cell"><text class="zc-big">{{card.klass.mon}}</text><text class="zc-lb2">班干部</text></view>
+      </view>
+      <view class="zc-body" wx:if="{{card.noStu}}">
+        <view class="zc-none">这份课表还没关联班级名单。导入同事发来的课表包会自带名单，也可以自己导 CSV。</view>
+      </view>
+      <view class="zc-foot">
+        <view class="mini-btn" catchtap="goStudents">管理名单</view>
+      </view>
+      <view class="zc-hint">再点一下翻回正面</view>
+    </view>
+  </view>
+  </view>
+  <view class="pb-zclose" catchtap="closeCard">×</view>
+</view>
+
+<!-- 校验面板：逐条说清差在哪，对应格子已标红；跨班撞课要横向比所有模板 -->
+<view wx:if="{{sheet}}" class="pb-mask" catchtouchmove="noop" bindtap="closeSheet"></view>
+<view wx:if="{{sheet}}" class="pb-sheet">
+  <view class="sh-grip"></view>
+  <view class="sh-head">
+    <view class="sh-title">约束校验</view>
+    <view class="sh-sub">标红的格子就是这里没满足</view>
+    <view class="copy-btn" bindtap="closeSheet">关闭</view>
+  </view>
+  <scroll-view scroll-y enhanced class="sh-body" style="height: {{sheetH}}px">
+    <view wx:if="{{sheet.empty}}" class="sh-ok">这份课表满足全部权重下限与硬约束，也没有跨班撞课。</view>
+    <block wx:if="{{sheet.issues.length}}">
+      <view class="sh-h">本节课表（{{sheet.issues.length}} 处）</view>
+      <view wx:for="{{sheet.issues}}" wx:key="index" class="sh-li">{{item.text}}</view>
+    </block>
+    <view class="sh-h">每科实际节数</view>
+    <view wx:for="{{sheet.stats}}" wx:key="name" class="sh-st">
+      <view class="sh-dot" style="background: {{item.color}}"></view>
+      <view class="sh-nm">{{item.name}}</view>
+      <view class="sh-v">{{item.week}} 节</view>
+      <view class="sh-r">周{{item.weekMin}}–{{item.weekMax}} · 天{{item.dayMin}}–{{item.dayMax}}</view>
+    </view>
+    <block wx:if="{{sheet.clash.length}}">
+      <view class="sh-h">跨班撞课（同一位老师同一节排在两个班）</view>
+      <view wx:for="{{sheet.clash}}" wx:key="index" class="sh-li">{{item.text}}</view>
+      <view class="guide-note">撞课要改其中一张表：到那个班重新生成，或在两张表里把这位老师的课错开节次。</view>
+    </block>
+  </scroll-view>
+</view>

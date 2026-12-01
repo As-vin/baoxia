@@ -1,0 +1,260 @@
+/* 全局设计令牌：需要统一调整颜色、圆角、间距时优先改这里。
+   色盘约定（去「一个主色刷到底」的模板感）：
+   • 主行动按钮用墨色而不是一种彩色铺满全站；彩色只留给分类图标、选中下划线、图表与状态提示；
+   • 中性色带一点冷调（#F4F5F7 底 / #FFFFFF 卡 / #E7EAEF 线 / #1C2130 墨），避开纯灰与纯紫；
+   • 需要强调时用钢蓝 #2E5478（仅小面积：文字、细线、图标），不使用霞紫大面积背景。 */
+page {
+  --bg: #F4F5F7;
+  --card: #FFFFFF;
+  --line: #E7EAEF;
+  --ink: #1C2130;
+  --ink-2: #57606F;
+  --ink-3: #98A0AE;
+  --accent: #2E5478;
+  --ink-btn: #242A3C;
+  background: #F4F5F7;
+  color: #1C2130;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  font-size: 28rpx;
+  box-sizing: border-box;
+
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+view, text, button, input, textarea, scroll-view, swiper, image, cover-view, rich-text { 
+  box-sizing: border-box; 
+}
+button { margin: 0; }
+button::after { border: 0; }
+.page { padding: 32rpx; overflow: hidden; width: 100%; }
+.muted { color: #79818F; }
+.panel { background: #FFFFFF; border-radius: 24rpx; }
+/* 卡片统一改用「细描边 + 极软阴影」而不是靠阴影堆高，降低“浮起的彩色块”观感 */
+.panel, .card, .guide-card {
+  border: 1rpx solid rgba(231, 234, 239, 0.92);
+  box-shadow: 0 2rpx 10rpx rgba(28, 33, 48, 0.035);
+}
+/* ===== 全局按钮令牌（统一尺度：同字号、同高度、同圆角，避免某个按钮过大过突出） =====
+   以 JSON 工具的动作行为基准尺度：26rpx 字号 + 76rpx 行高 + 14rpx 圆角。
+   height/line-height 双写：覆盖微信 button 默认 height:46px，同时让 <view class="primary-btn"> 也同高。
+   主按钮用墨色实心（而非彩色），次按钮白底描边，靠形态而不是颜色区分层级。 */
+.primary-btn {
+  background: #242A3C; color: #FFFFFF; border-radius: 14rpx;
+  font-size: 26rpx; font-weight: 500; height: 76rpx; line-height: 76rpx;
+  padding: 0 32rpx; width: auto; text-align: center; white-space: nowrap;
+}
+.secondary-btn {
+  background: #FFFFFF; color: #2A3040; border: 1rpx solid #DDE1E8; border-radius: 14rpx;
+  font-size: 26rpx; font-weight: 500; height: 76rpx; line-height: 76rpx;
+  padding: 0 28rpx; width: auto; text-align: center; white-space: nowrap;
+}
+/* 点击态统一反馈：主按钮下沉变深、次按钮变冷灰底 */
+.primary-btn:active { background: #151A28; }
+.secondary-btn:active { background: #F0F2F6; }
+
+/* 拟态玻璃胶囊：只用于悬浮在内容之上的小面积控件（顶部展开/收起、回顶、搜索条），
+   绝不得用于列表卡片背板（每张卡片一层实时模糊会拖低滑动帧率）。 */
+.glass-cap {
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(18rpx) saturate(1.4); backdrop-filter: blur(18rpx) saturate(1.4);
+  border: 1rpx solid rgba(255, 255, 255, 0.72);
+  box-shadow: 0 6rpx 18rpx rgba(28, 33, 48, 0.09);
+  color: #2A3040; border-radius: 999rpx;
+}
+.glass-cap:active { background: rgba(255, 255, 255, 0.9); }
+
+/* ============================================================
+   A 型「输入/输出交互型」工具公共基础样式（规范 6.4：公共样式经 app.wxss 继承）
+   各工具页面 wxss 可再定义同名局部样式覆盖，互不影响。
+   ============================================================ */
+.tool-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 18rpx; margin: 8rpx 0 28rpx; }
+.tool-title { font-size: 38rpx; font-weight: 800; }
+.tool-subtitle { color: #79818F; font-size: 22rpx; line-height: 1.5; margin-top: 10rpx; }
+.favorite-btn { flex-shrink: 0; padding: 13rpx 18rpx; border-radius: 999rpx; background: #FFFFFF; color: #6B7382; border: 1rpx solid #E2E5EB; font-size: 22rpx; }
+.favorite-btn.favorited { background: #FDF0F1; color: #C24A63; border-color: #F2D7DC; }
+
+.card { padding: 24rpx; margin-bottom: 22rpx; overflow: hidden; }
+.card-heading { display: flex; justify-content: space-between; align-items: center; gap: 12rpx; margin-bottom: 16rpx; flex-wrap: nowrap; }
+.card-title { font-size: 27rpx; font-weight: 750; flex-shrink: 0; }
+.card-hint { color: #98A0AE; font-size: 20rpx; flex-shrink: 0; }
+.card-sub { color: #79818F; font-size: 21rpx; margin: 16rpx 0 10rpx; }
+/* 头部右侧操作组：与标题同行不换行（规范 4.3），小按钮用 view 胶囊 */
+.heading-tools { display: flex; align-items: center; gap: 12rpx; flex-shrink: 0; flex-wrap: nowrap; }
+.copy-btn { font-size: 20rpx; color: #3A4256; background: #F1F3F7; border-radius: 999rpx; padding: 6rpx 18rpx; line-height: 1.6; white-space: nowrap; }
+.copy-btn.disabled { color: #B3B8C2; background: #F2F3F6; }
+
+/* 单行输入用 min-height 撑出舒适高度、去掉 overflow:hidden（旧值会裁剪长内容）；
+   多行 .area 保留较大行高以便阅读。字号 28rpx、内边距加大，避免“看着像空白按钮”。 */
+.ipt { width: 100%; background: #F7F8FA; border: 1rpx solid #E6E9EF; border-radius: 16rpx; padding: 22rpx 24rpx; font-size: 28rpx; line-height: 1.5; margin-bottom: 16rpx; min-height: 88rpx; }
+.ipt.area { min-height: 260rpx; line-height: 1.6; }
+.mono { font-family: monospace; }
+.picker-val { background: #F7F8FA; border: 1rpx solid #E6E9EF; border-radius: 16rpx; padding: 22rpx 24rpx; font-size: 28rpx; line-height: 1.5; margin-bottom: 16rpx; min-height: 88rpx; }
+
+/* 计算类工具「标签 + 输入 + 单位」单行字段：输入框留足高度与内边距，右对齐贴合单位，避免内容被裁剪 */
+.field { display: flex; align-items: center; gap: 12rpx; margin-bottom: 14rpx; }
+.field:last-child { margin-bottom: 0; }
+.field-label { width: 150rpx; flex-shrink: 0; font-size: 24rpx; color: #57606F; }
+.field-ipt { flex: 1; min-width: 0; background: #F7F8FA; border: 1rpx solid #E6E9EF; border-radius: 14rpx; padding: 16rpx 20rpx; font-size: 28rpx; line-height: 1.4; min-height: 72rpx; text-align: right; }
+.field-unit { width: 84rpx; flex-shrink: 0; font-size: 22rpx; color: #98A0AE; }
+
+/* 分段选择器：选中项用墨色实心（而非彩色），与主按钮同一层级语言 */
+.seg { display: flex; gap: 10rpx; margin-bottom: 16rpx; }
+.seg-item { flex: 1; text-align: center; padding: 12rpx 0; border-radius: 12rpx; background: #EFF1F5; color: #6B7382; font-size: 22rpx; }
+.seg-item.on { background: #242A3C; color: #FFFFFF; }
+.chip-row { display: flex; flex-wrap: wrap; gap: 12rpx; margin-bottom: 18rpx; }
+.chip { font-size: 20rpx; color: #4A5468; background: #F1F3F7; border-radius: 999rpx; padding: 8rpx 18rpx; }
+.chip.on { background: #242A3C; color: #FFFFFF; }
+/* 动作行：一行内并排展示，禁止换行；按钮按内容自适应宽度（不再撑满整行）
+   需要整行等分时（如两个同权动作）在容器上追加 .eq；只有小胶囊时追加 .end 靠右 */
+.btn-row { display: flex; align-items: center; gap: 14rpx; flex-wrap: nowrap; }
+.btn-row button { flex: 0 1 auto; min-width: 0; }
+.btn-row.eq button { flex: 1; }
+/* 等分行里按钮宽度变窄，收回左右内边距，保证三字+图标标签不被 nowrap 裁掉 */
+.btn-row.eq button, .btn-row.eq view { padding-left: 8rpx; padding-right: 8rpx; }
+.btn-row.eq button, .btn-row.eq view { text-align: center; }
+.btn-row.end { justify-content: flex-end; }
+/* 卡片内唯一主行动：整行等宽（与表单提交习惯一致），不加左右内边距避免文字偏移 */
+.btn-wide { width: 100%; padding: 0; text-align: center; }
+
+/* ===== 二级动作胶囊（全局）=====
+   曾经只在某一页的 wxss 里定义，其他页引同名 class 就变成“裸文字按钮”（看着不像能点），
+   因此抬到全局：主按钮下面的次要动作（导出 / 复制 / 重命名 / 删除）统一用这一套。 */
+.mini-row { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.mini-btn {
+  font-size: 21rpx; color: #3A4256; background: #F1F3F7; border: 1rpx solid transparent;
+  border-radius: 999rpx; padding: 9rpx 20rpx; line-height: 1.5; white-space: nowrap;
+  transition: background .18s ease, color .18s ease, transform .15s ease;
+}
+.mini-btn:active { background: #E3E7EE; transform: scale(0.96); }
+.mini-btn.del { color: #8A4A42; background: #F8EDEC; }
+.mini-btn.del:active { background: #F1DCDA; }
+.mini-btn.warn { color: #B4453A; background: #FBEEF0; }
+.mini-btn.go { color: #FFFFFF; background: #242A3C; }
+.mini-btn[disabled], .mini-btn.off { color: #B3B8C2; background: #F2F3F6; }
+
+/* ===== 微信聊天文件选择统一形态（与 Excel 解析器一致，多页复用） ===== */
+.upload-area { text-align: center; padding: 48rpx 32rpx; margin-bottom: 22rpx; }
+.upload-icon { font-size: 64rpx; margin-bottom: 16rpx; }
+.upload-title { font-size: 28rpx; font-weight: 700; margin-bottom: 8rpx; }
+.upload-hint { color: #79818F; font-size: 22rpx; margin-bottom: 28rpx; }
+.upload-btn { display: inline-block; padding: 0 44rpx; }
+.guide-card { padding: 24rpx 28rpx; margin-bottom: 22rpx; }
+.guide-title { font-size: 26rpx; font-weight: 700; margin-bottom: 18rpx; color: #1C2130; }
+.guide-step { display: flex; align-items: flex-start; gap: 16rpx; margin-bottom: 14rpx; }
+.guide-num { width: 40rpx; height: 40rpx; border-radius: 50%; background: #E8EEF5; color: #2E5478; display: flex; align-items: center; justify-content: center; font-size: 22rpx; font-weight: 800; flex-shrink: 0; }
+.guide-text { font-size: 24rpx; color: #57606F; line-height: 1.6; padding-top: 4rpx; }
+.guide-note { font-size: 21rpx; color: #98A0AE; margin-top: 8rpx; padding-top: 4rpx; border-top: 1rpx solid #EEF0F4; line-height: 1.5; }
+
+.result-box { background: #F3F5F8; border-radius: 14rpx; padding: 18rpx 20rpx; margin-top: 16rpx; overflow: hidden; animation: resultBoxIn .35s ease-out; }
+/* 结果卡每次新生成时浮现（元素随 wx:if 重建触发），全局统一“出结果”动效 */
+@keyframes resultBoxIn { from { opacity: 0; transform: translateY(16rpx); } to { opacity: 1; transform: translateY(0); } }
+/* 结果区内的操作按钮靠最右，与标题行“复制”按钮位置习惯一致 */
+.result-box .heading-tools { justify-content: flex-end; }
+.result-line { display: flex; gap: 12rpx; margin-bottom: 8rpx; align-items: baseline; flex-wrap: wrap; }
+.result-key { color: #98A0AE; font-size: 21rpx; flex-shrink: 0; }
+.result-val { font-family: monospace; font-size: 24rpx; color: #1C2130; word-break: break-all; }
+.output-placeholder { color: #98A0AE; font-size: 22rpx; }
+.err { color: #B4453A; font-size: 21rpx; margin-top: 12rpx; }
+.desc { color: #57606F; font-size: 22rpx; margin-top: 12rpx; }
+.tip-line { color: #98A0AE; text-align: center; font-size: 20rpx; padding: 10rpx 0 30rpx; }
+
+/* ===== 二级速查骨架（学习速查各页共用）：一级分块 + 口诀卡 + 分支标签置灰 ===== */
+.subject-grid { display: flex; flex-wrap: wrap; gap: 12rpx; margin-bottom: 18rpx; }
+.subject-cell { flex: 0 0 calc((100% - 24rpx) / 3); box-sizing: border-box; padding: 18rpx 0 14rpx; text-align: center; background: #FFFFFF; border: 1rpx solid #E7EAEF; border-radius: 14rpx; }
+.subject-grid.two .subject-cell { flex: 0 0 calc((100% - 12rpx) / 2); }
+.subject-cell.active { background: #242A3C; border-color: #242A3C; }
+.subject-name { font-size: 26rpx; font-weight: 700; color: #23273A; }
+.subject-n { font-size: 19rpx; color: #8A92A5; margin-top: 4rpx; }
+.subject-cell.active .subject-name { color: #FFFFFF; }
+.subject-cell.active .subject-n { color: #A9B4CC; }
+.mn-card { padding: 20rpx 24rpx 8rpx; margin-bottom: 18rpx; border: 1rpx solid #E4E7EE; background: #EFF1F6; }
+.mn-title { color: #2E5478; font-size: 24rpx; font-weight: 750; margin-bottom: 4rpx; }
+.mn-item { padding: 12rpx 0; }
+.mn-item + .mn-item { border-top: 1rpx dashed #D8DDE8; }
+.mn-t { font-size: 23rpx; font-weight: 700; color: #23273A; }
+.mn-d { font-size: 21rpx; color: #555D79; line-height: 1.6; margin-top: 4rpx; white-space: pre-wrap; }
+/* 搜索时分支标签置灰：结果已跨全部分区，标签不再起作用 */
+.category-chip.dim { opacity: 0.45; }
+
+/* ===== 结论化骨架（多页复用：日期测算台 / 文书模板）=====
+   明细行只能让人自己算，大字结论直接给出“能不能用 / 还差几项 / 还剩几天”。
+   语义色只取三档：正常钢蓝、超期或欠缺砖红、未开始灰色；warn 为琥珀，表示“部分就绪”。 */
+.hero-line { display: flex; align-items: baseline; gap: 12rpx; padding: 6rpx 0 18rpx; }
+.hero-big { font-size: 60rpx; font-weight: 800; line-height: 1.1; letter-spacing: -1rpx; }
+.hero-label { font-size: 22rpx; color: #79818F; }
+.hero-line.run .hero-big { color: #2E5478; }
+.hero-line.late .hero-big { color: #B4453A; }
+.hero-line.warn .hero-big { color: #8C6B1F; }
+.hero-line.idle .hero-big { color: #98A0AE; }
+/* 要件 / 待填清单：前缀符号给结论，正文给动作 */
+.check-item { display: flex; gap: 12rpx; align-items: flex-start; padding: 12rpx 0; border-top: 1rpx solid #EEF0F6; }
+.check-item:first-child { border-top: 0; padding-top: 2rpx; }
+.check-mark { flex-shrink: 0; width: 30rpx; font-size: 22rpx; line-height: 1.6; color: #2E5478; }
+.check-mark.miss { color: #B4453A; }
+.check-text { flex: 1; font-size: 22rpx; color: #57606F; line-height: 1.6; }
+
+/* 结果下方的补充说明：虚线分隔 + 弱字，避免和正文抢注意力 */
+.note-box { margin-top: 16rpx; padding-top: 14rpx; border-top: 1rpx dashed #E7EAEF; }
+.note-text { font-size: 20rpx; color: #79818F; line-height: 1.7; }
+
+/* ============================================================
+   全局动画工具类（各页面按需引用，统一交互质感）
+   ============================================================ */
+
+/* ---- 输入框聚焦态：边框由灰变钢蓝 + 底色变纯白，明确告知「正在编辑」 ---- */
+.ipt { transition: border-color .2s ease, background-color .2s ease; }
+.ipt:focus { border-color: #2E5478; background: #FFFFFF; }
+
+/* ---- 分段选择器过渡：选中项颜色切换不再瞬变 ---- */
+.seg-item { transition: background .22s ease, color .22s ease; }
+
+/* ---- 结果数字 / 结果框更新淡入（元素随 wx:if 或 wx:key 重建时自动播放） ---- */
+.anim-result { animation: resultFadeIn .3s ease-out both; }
+@keyframes resultFadeIn {
+  from { opacity: 0; transform: translateY(8rpx); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- 错误提示抖动：吸引注意力，.err 元素随错误信息重建时自动播放 ---- */
+.err { animation: errShake .35s ease; }
+@keyframes errShake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6rpx); }
+  40% { transform: translateX(6rpx); }
+  60% { transform: translateX(-4rpx); }
+  80% { transform: translateX(4rpx); }
+}
+
+/* ---- 复制按钮反馈：点击后短暂缩放 + 文字变色（配合页面 copied 状态使用） ---- */
+.copy-btn { transition: transform .15s ease, background .2s ease, color .2s ease; }
+.copy-btn:active { transform: scale(0.92); }
+.copy-btn.copied { background: #2E5478; color: #FFFFFF; animation: copyPop .3s cubic-bezier(.34,1.56,.64,1); }
+@keyframes copyPop {
+  from { transform: scale(0.88); }
+  to   { transform: scale(1); }
+}
+
+/* ---- 卡片 / 列表项错峰入场：配合行内 animation-delay 使用 ---- */
+.anim-card-in {
+  opacity: 0;
+  animation: cardSlideIn .32s ease-out forwards;
+}
+@keyframes cardSlideIn {
+  from { opacity: 0; transform: translateY(18rpx) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---- 统计 / 进度条填充动画：元素出现时从 0 宽度生长到实际值 ---- */
+.anim-bar-fill {
+  transform-origin: left center;
+  animation: barExpand .5s cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes barExpand {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+
+/* ---- 颜色预览过渡：color 页面切换颜色时背景平滑渐变 ---- */
+.anim-color-bg { transition: background-color .3s ease; }
+

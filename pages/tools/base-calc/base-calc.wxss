@@ -1,0 +1,9 @@
+/* 进制计算器特有样式（公共基础见 app.wxss） */
+.end-row { margin-top: 4rpx; justify-content: flex-end; }
+.op-label { display: block; margin: 8rpx 0 12rpx; }
+.res-row { display: flex; align-items: center; gap: 14rpx; padding: 14rpx 0; border-bottom: 1rpx solid #F1F2F8; }
+.res-row:last-child { border-bottom: none; }
+.res-main { flex: 1; min-width: 0; }
+.res-label { font-size: 20rpx; color: #9AA1B1; }
+.res-val { font-size: 26rpx; color: #1C2130; word-break: break-all; margin-top: 4rpx; }
+.res-row .copy-btn { flex-shrink: 0; align-self: center; }

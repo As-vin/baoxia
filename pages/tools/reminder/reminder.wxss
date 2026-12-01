@@ -1,0 +1,37 @@
+/* 到期倒计时：列表项与倒计时展示样式（公共 .card / .chip / .ipt / .btn-row 见 app.wxss） */
+.list-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16rpx; font-size: 27rpx; font-weight: 750; margin: 8rpx 4rpx 14rpx; }
+
+.item { display: flex; align-items: stretch; gap: 16rpx; padding: 0; margin-bottom: 16rpx; border: 1rpx solid #E7EAEF; overflow: hidden; }
+.item.urgent { border-color: #F0DFE5; background: #FFF7FA; }
+/* 撕历页：红头日历块贴卡片左侧，顶部两枚装订孔，临期项整块变深红 */
+.cal { position: relative; flex-shrink: 0; width: 128rpx; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; background: #FFFDF8; padding: 20rpx 0 12rpx; border-right: 2rpx dashed #EAD9BE; }
+.cal::before, .cal::after { content: ''; position: absolute; top: 6rpx; width: 10rpx; height: 10rpx; border-radius: 50%; background: #E4D9C2; }
+.cal::before { left: 30rpx; }
+.cal::after { right: 30rpx; }
+.cal-head { display: flex; flex-direction: column; align-items: center; width: calc(100% - 24rpx); background: linear-gradient(135deg, #D25A54, #9C3B34); border-radius: 8rpx; padding: 4rpx 0; color: #FFFFFF; }
+.cal-year { font-size: 16rpx; opacity: 0.85; }
+.cal-mon { font-size: 20rpx; font-weight: 700; }
+.cal-day { font-size: 52rpx; font-weight: 800; color: #9C3B34; font-family: monospace; line-height: 1.25; }
+.cal-week { font-size: 18rpx; color: #9A8F7B; }
+.item.urgent .cal-day { color: #B4453A; }
+.item-main { flex: 1; min-width: 0; padding: 22rpx 0 22rpx 6rpx; }
+.item-top { display: flex; align-items: center; gap: 12rpx; }
+.item-name { font-size: 27rpx; font-weight: 700; color: #23273A; }
+.item-tag { font-size: 18rpx; color: #2E5478; background: #EFF1F6; border-radius: 8rpx; padding: 3rpx 10rpx; }
+.item-date { color: #8A92A5; font-size: 21rpx; margin-top: 8rpx; font-family: monospace; }
+
+.item-right { flex-shrink: 0; text-align: right; padding: 22rpx 24rpx 22rpx 0; }
+.countdown { font-size: 24rpx; font-weight: 700; color: #2E5478; }
+.countdown.expired { color: #B4453A; }
+.countdown.na { color: #B6BAC7; font-weight: 400; }
+.item-ops { margin-top: 10rpx; display: flex; gap: 18rpx; justify-content: flex-end; }
+.op-btn { font-size: 20rpx; color: #6F7890; }
+.op-btn.del { color: #B4453A; }
+/* 写入手机日历：可动作项用钢蓝区分于普通「编辑」，进行中整项置灰不可点 */
+.op-btn.act { color: #2E5478; font-weight: 650; }
+.op-btn.busy { opacity: .45; }
+
+.empty { text-align: center; padding: 48rpx 20rpx; margin-top: 8rpx; }
+.empty-title { font-size: 27rpx; font-weight: 700; margin-bottom: 10rpx; }
+/* picker 值框在表单内保持紧凑 */
+.card picker .picker-val { margin-bottom: 20rpx; }

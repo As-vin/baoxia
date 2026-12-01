@@ -1,0 +1,9 @@
+/* URL 参数工具特有样式（公共基础见 app.wxss） */
+.base-line, .hash-line { font-size: 23rpx; color: #1C2130; word-break: break-all; padding: 10rpx 0; }
+.hash-line { color: #9AA1B1; }
+.param-row { display: flex; align-items: stretch; gap: 12rpx; margin-bottom: 16rpx; }
+/* 参数输入行加大（字号/高度），保证中文 value 能完整显示不被裁。 */
+.p-key { box-sizing: border-box; flex: 0 0 34%; background: #F8F9FC; border: 1rpx solid #EAEDF4; border-radius: 12rpx; padding: 18rpx 20rpx; font-size: 26rpx; min-height: 80rpx; min-width: 0; }
+.p-val { box-sizing: border-box; flex: 1; background: #F8F9FC; border: 1rpx solid #EAEDF4; border-radius: 12rpx; padding: 18rpx 20rpx; font-size: 26rpx; min-height: 80rpx; min-width: 0; }
+.p-del { display: flex; align-items: center; font-size: 22rpx; color: #B4453A; flex-shrink: 0; padding: 0 10rpx; }
+.break { word-break: break-all; white-space: pre-wrap; }

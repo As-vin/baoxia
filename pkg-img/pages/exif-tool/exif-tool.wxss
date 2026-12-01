@@ -1,0 +1,11 @@
+.pv { width: 100%; height: 420rpx; background: #F4F5F7; border-radius: 16rpx; }
+.pv-meta { margin-top: 16rpx; font-size: 26rpx; color: #6B7280; }
+
+.exif-list { margin-top: 8rpx; }
+.exif-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 18rpx 4rpx; border-bottom: 1rpx solid #E7EAEF;
+}
+.exif-row:last-child { border-bottom: none; }
+.exif-label { font-size: 28rpx; color: #1C2130; flex-shrink: 0; margin-right: 24rpx; }
+.exif-val { font-size: 28rpx; color: #2E5478; text-align: right; word-break: break-all; }

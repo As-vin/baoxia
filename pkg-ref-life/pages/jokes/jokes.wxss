@@ -1,0 +1,62 @@
+/* 笑话大全：仅定义本页特有样式，头部/卡片/按钮复用 app.wxss */
+.page { padding-bottom: 24rpx; }
+
+/* 分类页签多，横向滚动一行放下；条数以次级色小字跟在名称后 */
+.chip-scroll { width: 100%; white-space: nowrap; margin-bottom: 20rpx; }
+.chip-scroll .chip-row { display: inline-flex; }
+.chip-n { font-size: 18rpx; color: #98A0AE; margin-left: 8rpx; }
+.chip.on .chip-n { color: rgba(255, 255, 255, 0.66); }
+
+/* 笑话卡片：正文大号排版，底部操作行左右分组 */
+.joke-card { padding: 28rpx 24rpx; }
+/* pre-wrap 不可省：WXML 里的 {{text}} 换行默认会被空白规则折叠成空格，对白就糊成一段 */
+.joke-text { font-size: 32rpx; line-height: 1.8; color: #1C2130; margin: 16rpx 0 12rpx; white-space: pre-wrap; word-break: break-word; transform-style: preserve-3d; backface-visibility: hidden; }
+.swipe-hint { font-size: 19rpx; color: #98A0AE; text-align: center; margin-bottom: 18rpx; }
+/* 翻牌：上一条/下一条时整张纸绕 Y 轴转过，两类轮换保证连续点击可重复播放 */
+.ja { animation: flipA .38s cubic-bezier(.4, .1, .2, 1); }
+.jb { animation: flipB .38s cubic-bezier(.4, .1, .2, 1); }
+@keyframes flipA { 0% { transform: perspective(900rpx) rotateY(90deg); opacity: 0; } 55% { opacity: .4; } 100% { transform: perspective(900rpx) rotateY(0); opacity: 1; } }
+@keyframes flipB { 0% { transform: perspective(900rpx) rotateY(-90deg); opacity: 0; } 55% { opacity: .4; } 100% { transform: perspective(900rpx) rotateY(0); opacity: 1; } }
+.card-foot { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; flex-wrap: wrap; }
+.foot-btns { display: flex; gap: 12rpx; }
+.nav-btn { font-size: 24rpx; color: #2E5478; background: #EEF1F5; border-radius: 999rpx; padding: 12rpx 24rpx; }
+.faved-btn.on { background: #FDF0F1; color: #C24A63; border-color: #F2D7DC; }
+/* 转发用原生 share 按钮，外观对齐左侧胶囊（全局已重置 button 外边距与描边） */
+.share-btn { line-height: 1.6; font-family: inherit; }
+
+/* 我的笑话：添加/导入按钮行（主按钮按内容自适应，不再撑满整行、不叠加内边距） */
+.btn-row { display: flex; gap: 14rpx; align-items: center; flex-wrap: nowrap; margin: 8rpx 0 12rpx; }
+.half-btn { flex: 0 1 auto; min-width: 0; text-align: center; padding: 0 30rpx; }
+.import-btn { flex-shrink: 0; padding: 10rpx 22rpx; }
+.empty { text-align: center; font-size: 24rpx; padding: 40rpx 0; }
+.mine-item { border-top: 1rpx solid #E7EAEF; padding: 20rpx 0; display: flex; gap: 16rpx; align-items: flex-start; }
+.mine-text { flex: 1; font-size: 26rpx; line-height: 1.7; color: #1C2130; word-break: break-all; white-space: pre-wrap; }
+.mine-del { flex-shrink: 0; font-size: 22rpx; color: #B4453A; background: #FBEEF0; border-radius: 999rpx; padding: 8rpx 20rpx; }
+
+/* 添加弹层：半透明遮罩 + 顶部悬浮卡片 */
+.mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(20, 24, 40, 0.45); z-index: 20; }
+.add-pop { position: fixed; left: 24rpx; right: 24rpx; top: 120rpx; z-index: 21; }
+.save-btn { text-align: center; margin-top: 20rpx; }
+
+/* 常驻操作条：切视图/写一条/我的笑话，不依赖 chip 选中态 */
+.view-bar { display: flex; gap: 14rpx; margin: 0 0 20rpx; }
+.vb-btn { flex: 1; text-align: center; font-size: 23rpx; color: #2E5478; background: #EEF1F5; border-radius: 999rpx; padding: 14rpx 0; }
+
+/* 列表视图：搜索框 + 分批条目（分类标签 + 文本）+ 加载/到底提示 */
+.search-box { display: flex; align-items: center; gap: 12rpx; padding: 6rpx 4rpx; }
+.search-box input { flex: 1; font-size: 26rpx; }
+.search-symbol { font-size: 30rpx; color: #79818F; }
+.clear-search { font-size: 32rpx; color: #98A0AE; padding: 0 8rpx; }
+.list-count { font-size: 21rpx; color: #2E5478; padding: 4rpx 4rpx 10rpx; }
+/* 列表不再套内层滚动：分批追加交给页面本身的 onReachBottom */
+.list-panel { padding: 8rpx 24rpx 16rpx; }
+.j-item { border-top: 1rpx solid #E7EAEF; padding: 18rpx 0; }
+.j-item:first-of-type { border-top: 0; }
+.j-item-tag { display: inline-block; font-size: 18rpx; color: #57606F; background: #F1F3F7; border-radius: 999rpx; padding: 4rpx 14rpx; margin-bottom: 8rpx; }
+.j-item-tag.mine { color: #2E5478; background: #E8EDF3; }
+.j-item-text { font-size: 25rpx; line-height: 1.7; color: #1C2130; word-break: break-all; white-space: pre-wrap; }
+.list-more { font-size: 21rpx; color: #98A0AE; text-align: center; padding: 10rpx 0 2rpx; }
+.list-end { font-size: 21rpx; color: #98A0AE; text-align: center; padding: 18rpx 0 6rpx; }
+
+/* 我的笑话条目：编辑按钮与删除并排 */
+.mine-edit { flex-shrink: 0; font-size: 22rpx; color: #2E5478; background: #EEF1F5; border-radius: 999rpx; padding: 8rpx 20rpx; }

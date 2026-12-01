@@ -1,0 +1,107 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">换算计算器</view>
+      <view class="tool-subtitle">分数、度分秒、时间码、BPM、罗马数字、化学式摩尔质量，多合一互转。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 顶部 Tab：横滑不折行，下方常驻当前场景的单位/范围说明 -->
+  <scroll-view class="tab-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+    <view class="tab-row">
+      <view class="tab-chip {{tab === 'frac' ? 'on' : ''}}" data-tab="frac" bindtap="setTab">分数运算</view>
+      <view class="tab-chip {{tab === 'dms' ? 'on' : ''}}" data-tab="dms" bindtap="setTab">度分秒</view>
+      <view class="tab-chip {{tab === 'timecode' ? 'on' : ''}}" data-tab="timecode" bindtap="setTab">时间码</view>
+      <view class="tab-chip {{tab === 'bpm' ? 'on' : ''}}" data-tab="bpm" bindtap="setTab">BPM 时值</view>
+      <view class="tab-chip {{tab === 'roman' ? 'on' : ''}}" data-tab="roman" bindtap="setTab">罗马数字</view>
+      <view class="tab-chip {{tab === 'mole' ? 'on' : ''}}" data-tab="mole" bindtap="setTab">摩尔质量</view>
+    </view>
+  </scroll-view>
+  <view class="tab-hint">{{tabHint}}</view>
+
+  <!-- 分数运算 -->
+  <view wx:if="{{tab === 'frac'}}" class="panel card">
+    <view class="seg">
+      <view class="seg-item {{op === '+' ? 'on' : ''}}" data-op="+" bindtap="setOp">加</view>
+      <view class="seg-item {{op === '-' ? 'on' : ''}}" data-op="-" bindtap="setOp">减</view>
+      <view class="seg-item {{op === '×' ? 'on' : ''}}" data-op="×" bindtap="setOp">乘</view>
+      <view class="seg-item {{op === '÷' ? 'on' : ''}}" data-op="÷" bindtap="setOp">除</view>
+    </view>
+    <view class="field"><view class="field-label">分数一 分子</view><input class="field-ipt" type="number" value="{{a1}}" data-key="a1" bindinput="onField" placeholder="0" /><view class="field-unit">／{{b1}}</view></view>
+    <view class="field"><view class="field-label">分数一 分母</view><input class="field-ipt" type="number" value="{{b1}}" data-key="b1" bindinput="onField" placeholder="0" /><view class="field-unit"></view></view>
+    <view class="field"><view class="field-label">分数二 分子</view><input class="field-ipt" type="number" value="{{a2}}" data-key="a2" bindinput="onField" placeholder="0" /><view class="field-unit">／{{b2}}</view></view>
+    <view class="field"><view class="field-label">分数二 分母</view><input class="field-ipt" type="number" value="{{b2}}" data-key="b2" bindinput="onField" placeholder="0" /><view class="field-unit"></view></view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 度分秒 -->
+  <view wx:if="{{tab === 'dms'}}" class="panel card">
+    <view class="seg">
+      <view class="seg-item {{dmsMode === 'toDec' ? 'on' : ''}}" data-field="dms" data-mode="toDec" bindtap="setMode">度分秒→十进制</view>
+      <view class="seg-item {{dmsMode === 'toDms' ? 'on' : ''}}" data-field="dms" data-mode="toDms" bindtap="setMode">十进制→度分秒</view>
+    </view>
+    <block wx:if="{{dmsMode === 'toDec'}}">
+      <view class="field"><view class="field-label">度</view><input class="field-ipt" type="digit" value="{{deg}}" data-key="deg" bindinput="onField" placeholder="0" /><view class="field-unit">°</view></view>
+      <view class="field"><view class="field-label">分</view><input class="field-ipt" type="digit" value="{{minute}}" data-key="minute" bindinput="onField" placeholder="0" /><view class="field-unit">′</view></view>
+      <view class="field"><view class="field-label">秒</view><input class="field-ipt" type="digit" value="{{sec}}" data-key="sec" bindinput="onField" placeholder="0" /><view class="field-unit">″</view></view>
+    </block>
+    <view wx:else class="field"><view class="field-label">十进制度</view><input class="field-ipt" type="digit" value="{{decimal}}" data-key="decimal" bindinput="onField" placeholder="116.346" /><view class="field-unit">°</view></view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 时间码 -->
+  <view wx:if="{{tab === 'timecode'}}" class="panel card">
+    <view class="seg">
+      <view class="seg-item {{tcMode === 'toSec' ? 'on' : ''}}" data-field="tc" data-mode="toSec" bindtap="setMode">时码→秒</view>
+      <view class="seg-item {{tcMode === 'toTc' ? 'on' : ''}}" data-field="tc" data-mode="toTc" bindtap="setMode">秒→时码</view>
+    </view>
+    <view class="field"><view class="field-label">帧率 fps</view><input class="field-ipt" type="digit" value="{{fps}}" data-key="fps" bindinput="onField" placeholder="25" /><view class="field-unit">fps</view></view>
+    <view wx:if="{{tcMode === 'toSec'}}" class="field"><view class="field-label">时间码</view><input class="field-ipt mono" value="{{tc}}" data-key="tc" bindinput="onField" placeholder="01:30:00:12" /><view class="field-unit">时:分:秒:帧</view></view>
+    <view wx:else class="field"><view class="field-label">总秒数</view><input class="field-ipt" type="digit" value="{{seconds}}" data-key="seconds" bindinput="onField" placeholder="5400" /><view class="field-unit">秒</view></view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- BPM -->
+  <view wx:if="{{tab === 'bpm'}}" class="panel card">
+    <view class="field"><view class="field-label">BPM</view><input class="field-ipt" type="digit" value="{{bpm}}" data-key="bpm" bindinput="onField" placeholder="120" /><view class="field-unit">拍/分</view></view>
+    <view class="desc">输入每分钟节拍数，自动换算各音符的毫秒时长，便于卡点编曲。</view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 罗马数字 -->
+  <view wx:if="{{tab === 'roman'}}" class="panel card">
+    <view class="seg">
+      <view class="seg-item {{romanMode === 'toRoman' ? 'on' : ''}}" data-field="roman" data-mode="toRoman" bindtap="setMode">数字→罗马</view>
+      <view class="seg-item {{romanMode === 'toNum' ? 'on' : ''}}" data-field="roman" data-mode="toNum" bindtap="setMode">罗马→数字</view>
+    </view>
+    <view wx:if="{{romanMode === 'toRoman'}}" class="field"><view class="field-label">阿拉伯数字</view><input class="field-ipt" type="number" value="{{rNum}}" data-key="rNum" bindinput="onField" placeholder="2026" /><view class="field-unit">1-3999</view></view>
+    <view wx:else class="field"><view class="field-label">罗马数字</view><input class="field-ipt mono" value="{{rText}}" data-key="rText" bindinput="onField" placeholder="MMXXVI" /><view class="field-unit"></view></view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <!-- 摩尔质量 -->
+  <view wx:if="{{tab === 'mole'}}" class="panel card">
+    <view class="field"><view class="field-label">化学式</view><input class="field-ipt mono" value="{{formula}}" data-key="formula" bindinput="onField" placeholder="H2SO4" /><view class="field-unit"></view></view>
+    <view class="desc">支持括号，如 H2O、Ca(OH)2、Na2CO3，自动累加各元素相对原子质量。</view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <view wx:if="{{result}}" class="panel card anim-result">
+    <view class="card-heading">
+      <view class="card-title">{{result.title}}</view>
+      <view class="heading-tools">
+        <view class="copy-btn ghost-btn" bindtap="resetFields">清空</view>
+        <view class="copy-btn" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制结果'}}</view>
+      </view>
+    </view>
+    <view class="result-box">
+      <view class="result-line" wx:for="{{result.lines}}" wx:key="k">
+        <text class="result-key">{{item.k}}</text>
+        <text class="result-val">{{item.v}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip-line">度分秒工具同样适用于经纬度换算；时间码帧需小于设定帧率。</view>
+</view>

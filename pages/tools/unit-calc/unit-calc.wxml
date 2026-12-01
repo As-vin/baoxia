@@ -1,0 +1,37 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">单位换算</view>
+      <view class="tool-subtitle">存储容量、带宽速率、时间三类单位一键互转，结果可逐条复制。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">换算类别</view></view>
+    <view class="seg">
+      <view wx:for="{{groups}}" wx:key="id" class="seg-item {{groupId === item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="selectGroup">{{item.name}}</view>
+    </view>
+
+    <view class="card-sub">源单位</view>
+    <view class="chip-row">
+      <view wx:for="{{curUnits}}" wx:key="id" class="chip {{unitId === item.id ? 'on' : ''}}" data-id="{{item.id}}" bindtap="selectUnit">{{item.name}}</view>
+    </view>
+
+    <view class="card-sub">数值</view>
+    <input class="ipt mono" type="digit" value="{{input}}" bindinput="onInput" placeholder="输入要换算的数值..." />
+    <view class="btn-row end-row">
+      <view class="copy-btn" bindtap="clearAll">清空</view>
+    </view>
+  </view>
+
+  <view wx:if="{{rows.length}}" class="panel card">
+    <view class="card-heading"><view class="card-title">换算结果</view></view>
+    <view class="res-row" wx:for="{{rows}}" wx:key="name">
+      <view class="res-main"><text class="res-label">{{item.name}}</text><view class="res-val mono">{{item.value}}</view></view>
+      <view class="copy-btn" data-text="{{item.copy}}" bindtap="copyField">{{copiedField === item.copy ? '已复制 ✓' : '复制'}}</view>
+    </view>
+  </view>
+
+  <view class="tip-line">换算均在本机完成；带宽按 1 Byte = 8 bit、1K = 1000 计。</view>
+</view>

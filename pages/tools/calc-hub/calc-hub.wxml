@@ -1,0 +1,23 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">计算器</view>
+      <view class="tool-subtitle">单位换算、日期、专用与财务计算入口合集，按需要选择对应计算器。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <block wx:for="{{groups}}" wx:for-item="group" wx:key="title">
+    <view class="group-title">{{group.title}}</view>
+    <view wx:for="{{group.items}}" wx:for-item="item" wx:key="path" class="hub-item panel" data-path="{{item.path}}" bindtap="openItem">
+      <tool-icon icon-key="{{item.iconKey}}" size="{{72}}" />
+      <view class="hub-text">
+        <view class="hub-name">{{item.name}}</view>
+        <view class="hub-desc">{{item.desc}}</view>
+      </view>
+      <view class="hub-arrow">›</view>
+    </view>
+  </block>
+
+  <view class="tip-line">端口对照表仍在首页开发/速查区独立提供。</view>
+</view>

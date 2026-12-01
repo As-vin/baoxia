@@ -1,0 +1,13 @@
+/* 换算计算器：复用 app.wxss 公共类（chip / seg / field / result-box） */
+
+/* 顶部 Tab 横滑行：不折行、隐藏滚动条，选中态与全项目 chip 同一视觉语言 */
+.tab-scroll { white-space: nowrap; margin-bottom: 12rpx; }
+.tab-row { display: inline-flex; gap: 12rpx; padding: 2rpx 0 8rpx; }
+.tab-chip { display: inline-flex; align-items: center; padding: 14rpx 24rpx; background: #FFFFFF; color: #697287; border: 1rpx solid #E7EAEF; border-radius: 999rpx; font-size: 23rpx; flex-shrink: 0; }
+.tab-chip.on { color: #FFFFFF; background: #242A3C; border-color: #242A3C; }
+
+/* 当前 Tab 的单位/范围说明 */
+.tab-hint { color: #8A90A0; font-size: 21rpx; line-height: 1.55; margin: 2rpx 2rpx 18rpx; }
+
+/* 清空按钮：弱化于主复制按钮的次要态 */
+.ghost-btn { color: #7B8497; background: #F1F2F8; }

@@ -1,0 +1,65 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">生意计算器</view>
+      <view class="tool-subtitle">毛利率、目标反推售价、折扣，以及良率不良率测算。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="chip-row">
+    <view class="chip {{tab === 'profit' ? 'on' : ''}}" data-tab="profit" bindtap="setTab">毛利 · 售价 · 折扣</view>
+    <view class="chip {{tab === 'yield' ? 'on' : ''}}" data-tab="yield" bindtap="setTab">良率 · 不良率</view>
+  </view>
+
+  <!-- 毛利测算 -->
+  <block wx:if="{{tab === 'profit'}}">
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">计算方式</view></view>
+      <view class="seg">
+        <view class="seg-item {{pmode === 'margin' ? 'on' : ''}}" data-pmode="margin" bindtap="setPmode">算毛利</view>
+        <view class="seg-item {{pmode === 'target' ? 'on' : ''}}" data-pmode="target" bindtap="setPmode">反推售价</view>
+        <view class="seg-item {{pmode === 'discount' ? 'on' : ''}}" data-pmode="discount" bindtap="setPmode">折扣</view>
+      </view>
+
+      <block wx:if="{{pmode === 'margin'}}">
+        <view class="field"><view class="field-label">成本</view><input class="field-ipt" type="digit" value="{{cost}}" data-key="cost" bindinput="onField" placeholder="0" /><view class="field-unit">元</view></view>
+        <view class="field"><view class="field-label">售价</view><input class="field-ipt" type="digit" value="{{price}}" data-key="price" bindinput="onField" placeholder="0" /><view class="field-unit">元</view></view>
+      </block>
+      <block wx:if="{{pmode === 'target'}}">
+        <view class="field"><view class="field-label">成本</view><input class="field-ipt" type="digit" value="{{cost}}" data-key="cost" bindinput="onField" placeholder="0" /><view class="field-unit">元</view></view>
+        <view class="field"><view class="field-label">目标毛利率</view><input class="field-ipt" type="digit" value="{{target}}" data-key="target" bindinput="onField" placeholder="0" /><view class="field-unit">%</view></view>
+      </block>
+      <block wx:if="{{pmode === 'discount'}}">
+        <view class="field"><view class="field-label">原价</view><input class="field-ipt" type="digit" value="{{orig}}" data-key="orig" bindinput="onField" placeholder="0" /><view class="field-unit">元</view></view>
+        <view class="field"><view class="field-label">折扣</view><input class="field-ipt" type="digit" value="{{disc}}" data-key="disc" bindinput="onField" placeholder="8.8" /><view class="field-unit">折</view></view>
+      </block>
+      <view wx:if="{{error}}" class="err">{{error}}</view>
+    </view>
+  </block>
+
+  <!-- 良率测算 -->
+  <block wx:if="{{tab === 'yield'}}">
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">批次数据</view></view>
+      <view class="field"><view class="field-label">投入总数</view><input class="field-ipt" type="digit" value="{{total}}" data-key="total" bindinput="onField" placeholder="0" /><view class="field-unit">个</view></view>
+      <view class="field"><view class="field-label">良品数</view><input class="field-ipt" type="digit" value="{{good}}" data-key="good" bindinput="onField" placeholder="0" /><view class="field-unit">个</view></view>
+      <view wx:if="{{error}}" class="err">{{error}}</view>
+    </view>
+  </block>
+
+  <view wx:if="{{result}}" class="panel card anim-result">
+    <view class="card-heading">
+      <view class="card-title">{{result.title}}</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制结果'}}</view></view>
+    </view>
+    <view class="result-box">
+      <view class="result-line" wx:for="{{result.lines}}" wx:key="k">
+        <text class="result-key">{{item.k}}</text>
+        <text class="result-val">{{item.v}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip-line">销售毛利率 =（售价−成本）÷ 售价；折扣按“几折”填写，如 8.8 折填 8.8。</view>
+</view>

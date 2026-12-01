@@ -1,0 +1,65 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">到期倒计时</view>
+      <view class="tool-subtitle">录入证件、药品、合同、账单等到期日，本地保存，按剩余天数排序、临期标红。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 新增 / 编辑表单 -->
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">{{editingId ? '编辑提醒' : '新增提醒'}}</view></view>
+    <input class="ipt" placeholder="名称，如 身份证 / 布洛芬 / 房租" value="{{name}}" bindinput="onName" />
+    <view class="card-sub">分类标签</view>
+    <view class="chip-row">
+      <view wx:for="{{['证件','药品','合同','账单','其他']}}" wx:key="*this" class="chip {{tag === item ? 'on' : ''}}" data-tag="{{item}}" bindtap="onTag">{{item}}</view>
+    </view>
+    <view class="card-sub">到期日期</view>
+    <picker mode="date" value="{{date}}" bindchange="onDate">
+      <view class="picker-val mono">{{date || '点击选择到期日期'}}</view>
+    </picker>
+    <view class="btn-row eq">
+      <button class="primary-btn" bindtap="save">{{editingId ? '保存修改' : '添加'}}</button>
+      <button wx:if="{{editingId}}" class="secondary-btn" bindtap="cancelEdit">取消</button>
+    </view>
+  </view>
+
+  <!-- 列表 -->
+  <view wx:if="{{items.length}}" class="list-title">
+    <text>提醒清单（{{items.length}}）</text>
+    <text class="op-btn act {{calBusy ? 'busy' : ''}}" bindtap="addAllToCalendar">全部写入手机日历</text>
+  </view>
+  <view wx:for="{{items}}" wx:key="id" class="panel item {{item.diff !== null && item.diff <= 30 ? 'urgent' : ''}}">
+    <!-- 撕历视觉：红头+大号日期+星期，像日历一页页擕到到期日 -->
+    <view class="cal">
+      <view class="cal-head"><text class="cal-year">{{item.cyear}}</text><text class="cal-mon">{{item.cmon}}</text></view>
+      <view class="cal-day">{{item.cday}}</view>
+      <view class="cal-week">{{item.cweek}}</view>
+    </view>
+    <view class="item-main">
+      <view class="item-top">
+        <text class="item-name">{{item.name}}</text>
+        <text class="item-tag">{{item.tag}}</text>
+      </view>
+      <view class="item-date">到期：{{item.date}}</view>
+    </view>
+    <view class="item-right">
+      <view class="countdown {{item.diff === null ? 'na' : (item.diff < 0 ? 'expired' : '')}}">
+        {{item.diff === null ? '日期无效' : (item.diff < 0 ? '已过期 ' + (-item.diff) + ' 天' : (item.diff === 0 ? '今天到期' : '剩 ' + item.diff + ' 天'))}}
+      </view>
+      <view class="item-ops">
+        <text class="op-btn act" data-id="{{item.id}}" bindtap="addToCalendar">入历</text>
+        <text class="op-btn" data-id="{{item.id}}" bindtap="edit">编辑</text>
+        <text class="op-btn del" data-id="{{item.id}}" bindtap="remove">删除</text>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{!items.length}}" class="empty panel">
+    <view class="empty-title">还没有提醒</view>
+    <view class="muted">在上方填写名称与到期日期，添加证件、药品等到期提醒。</view>
+  </view>
+
+  <view class="tip-line">提醒清单仅保存在本机，不会上传；写入手机日历后可关掉小程序也能收到系统提醒。</view>
+</view>

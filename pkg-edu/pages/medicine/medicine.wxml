@@ -1,0 +1,82 @@
+<!-- 家庭常备药速查：搜索 + 分类过滤 + 卡片展开详情 + 一键拷贝 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">家庭常备药</view>
+      <view class="tool-subtitle">家庭药箱常见非处方药与护理要点，共 {{totalCount}} 条、{{categories.length}} 个分类；点击卡片可展开用法用量、禁忌注意与就医信号，支持搜索、分类筛选与一键拷贝。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}</view>
+  </view>
+
+  <view class="notice panel">
+    <view class="notice-title">⚠ 重要提示</view>
+    <view class="notice-text">本工具仅为通用科普，不能替代医师、药师的诊断与处方。用药前务必阅读药品说明书；儿童、孕妇、哺乳期、慢病患者及正在服用其他药物者请遵医嘱；剂量为说明书常见范围，症状持续或加重请及时就医。</view>
+    <view class="notice-kit">家庭药箱建议配置：退热镇痛 · 口服补液盐 · 止泻（蒙脱石散）· 抗过敏 · 碘伏与无菌敷料 · 创可贴纱布 · 体温计（慢病家庭另备血压计、血糖仪与急救药）。</view>
+  </view>
+
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input placeholder="搜索药名、症状、用法或分类" value="{{keyword}}" bindinput="onSearchInput" confirm-type="search" />
+      <text wx:if="{{keyword}}" class="clear-search" catchtap="clearSearch">×</text>
+    </view>
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view wx:for="{{categories}}" wx:key="*this" class="category-chip {{activeCategory === item ? 'active' : ''}}" data-category="{{item}}" bindtap="selectCategory">{{item}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="list-heading">
+    <view class="list-title">药品条目</view>
+    <view class="list-count">已渲染 {{cards.length}} / {{matchedCount}} 条</view>
+  </view>
+
+  <!-- 分批渲染提示：还有未加载的卡片时提示继续下滑 -->
+  <view wx:if="{{cards.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 条）</view>
+
+  <view wx:for="{{cards}}" wx:key="id" class="code-card panel">
+    <view class="code-card-body" data-id="{{item.id}}" bindtap="toggleCard">
+      <view class="code-badge {{item.tone}}">{{item.badge}}</view>
+      <view class="code-main">
+        <view class="code-heading">
+          <text class="code-name">{{item.title}}</text>
+          <text class="code-cat">{{item.cat}}</text>
+        </view>
+        <view class="code-sub">{{item.sub}}</view>
+        <!-- 展开详情：用法用量 / 禁忌与注意 / 立即就医信号，三段分标签展示 -->
+        <view class="code-detail {{expandedId === item.id ? 'open' : ''}}">
+          <view class="detail-inner">
+            <view class="dt-row">
+              <text class="dt-label use">用法用量</text>
+              <text class="dt-text">{{item.use}}</text>
+            </view>
+            <view class="dt-row">
+              <text class="dt-label warn">禁忌注意</text>
+              <text class="dt-text">{{item.warn}}</text>
+            </view>
+            <view class="dt-row">
+              <text class="dt-label see">立即就医</text>
+              <text class="dt-text">{{item.see}}</text>
+            </view>
+          </view>
+        </view>
+        <view class="code-toggle">{{expandedId === item.id ? '收起详情 ∧' : '展开详情 ∨'}}</view>
+      </view>
+    </view>
+    <view class="code-card-footer">
+      <button class="copy-inline-btn" size="mini" data-command="{{item.copy}}" catchtap="copyItem">拷贝</button>
+    </view>
+  </view>
+
+  <view wx:if="{{cards.length === 0}}" class="empty-state panel">
+    <view class="empty-title">没有找到匹配药品</view>
+    <view class="muted">换一个关键词（如「发烧」「腹泻」「过敏」），或切换上方分类标签试试。</view>
+  </view>
+
+  <view class="tip-line">用药请以说明书和医嘱为准，本内容仅供家庭药箱整理与应急参考。</view>
+
+  <view wx:if="{{showBackToTop}}" class="back-to-top-btn" catchtap="scrollToTop">↑ 顶部</view>
+</view>
+</scroll-view>

@@ -1,0 +1,93 @@
+RUN 2026-12-01T13:22:27.430Z | scripts=31 | total FAIL=0 | red files=none
+===== tests\b64-check.js | checks=0 | fails=0 | exit=0
+ALL B64 TESTS PASS
+
+===== tests\dm-check.js | checks=10 | fails=0 | exit=0
+ALL DIFF/MD TESTS PASS
+
+===== tests\hash-check.js | checks=0 | fails=0 | exit=0
+H        6a09e667 bb67ae85 3c6ef372 a54ff53a 510e527f 9b05688c 1f83d9ab 5be0cd19
+
+===== tests\qr-check.js | checks=8 | fails=0 | exit=0
+8/8 QR DECODE TESTS PASS
+
+===== tools-test\check-ascii.js | checks=78 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-batch.js | checks=725 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-bookmark-path.js | checks=42 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-bookmark-reg.js | checks=0 | fails=0 | exit=0
+errors: 0
+
+===== tools-test\check-date-plan.js | checks=49 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-doc-tpl.js | checks=38 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-group-tool.js | checks=60 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-handlers.js | checks=0 | fails=0 | exit=0
+pages checked: 100 handler errors: 0
+
+===== tools-test\check-jokes.js | checks=55 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-moat.js | checks=10 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-morse-braille.js | checks=77 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-palette.js | checks=66 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-photo.js | checks=76 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-planner.js | checks=216 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-random-draw.js | checks=59 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-redeem.js | checks=51 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-scan.js | checks=98 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-schedule-gen.js | checks=47 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-study.js | checks=119 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\check-syntax.js | checks=0 | fails=0 | exit=0
+SYNTAX/WXML OK
+
+===== tools-test\check-verify.js | checks=0 | fails=0 | exit=0
+ALL CHECKS PASSED
+
+===== tools-test\test-bookmark-tree.js | checks=0 | fails=0 | exit=0
+ALL BOOKMARK-TREE CHECKS PASSED (pass 19)
+
+===== tools-test\test-bookmark.js | checks=0 | fails=0 | exit=0
+15 PASS, 0 FAIL
+
+===== tools-test\test-csv.js | checks=0 | fails=0 | exit=0
+10 PASS, 0 FAIL
+
+===== tools-test\test-epub.js | checks=0 | fails=0 | exit=0
+title=PASS | author实体=PASS | 章数2=PASS | 标签来自ncx=PASS | ch2相对路径归一化=PASS | 码点实体=PASS | 图片占位=PASS | style跳过=PASS | svg跳过=PASS
+
+===== tools-test\test-pdf.js | checks=0 | fails=0 | exit=0
+结果: 17 PASS, 0 FAIL
+
+===== tools-test\test-zip.js | checks=0 | fails=0 | exit=0
+utf8name ok: true

@@ -1,0 +1,29 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">批量核验</view>
+      <view class="tool-subtitle">整列号码一次粘进来逐条判定：校验位、区划、日期、结构都由固定算法算出，不联网、不上传。选一类进入。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel legend">
+    <view class="lg-row"><view class="lg-tag ok">合规</view><view class="lg-txt">位数、字符、校验位全部对得上，可直接用</view></view>
+    <view class="lg-row"><view class="lg-tag warn">待核</view><view class="lg-txt">算法判不到那一层：新号段、企业是否在册、卡是否真实存在，需人眼确认</view></view>
+    <view class="lg-row"><view class="lg-tag bad">不合规</view><view class="lg-txt">抄错一位就能查出，并给出应有的校验位；导出可只取这些行</view></view>
+  </view>
+
+  <block wx:for="{{groups}}" wx:for-item="group" wx:key="title">
+    <view class="group-title">{{group.title}}</view>
+    <view wx:for="{{group.items}}" wx:for-item="item" wx:key="path" class="hub-item panel" data-path="{{item.path}}" bindtap="openItem">
+      <tool-icon icon-key="{{item.iconKey}}" size="{{72}}" />
+      <view class="hub-text">
+        <view class="hub-name">{{item.name}}</view>
+        <view class="hub-desc">{{item.desc}}</view>
+      </view>
+      <view class="hub-arrow">›</view>
+    </view>
+  </block>
+
+  <view class="tip-line">共 {{count}} 类，均支持粘贴输入与聊天文件导入合并，结果可导出 CSV。</view>
+</view>

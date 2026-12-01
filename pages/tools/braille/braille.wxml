@@ -1,0 +1,155 @@
+<!-- 盲文点字：文字转点字（逐格点位）/ 点字转文字（反解校验）/ 手搭认点（教学） -->
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">盲文点字</view>
+      <view class="tool-subtitle">把英文或汉语拼音翻成「摸得到的点」：做标识/教学物料时逐格核对点位，拿到盲文串反解校验，或带孩子手搭 1-6 点认字符。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="seg">
+    <view class="seg-item {{tab === 'enc' ? 'on' : ''}}" data-tab="enc" bindtap="setTab">文字转点字</view>
+    <view class="seg-item {{tab === 'dec' ? 'on' : ''}}" data-tab="dec" bindtap="setTab">点字转文字</view>
+    <view class="seg-item {{tab === 'cell' ? 'on' : ''}}" data-tab="cell" bindtap="setTab">手搭认点</view>
+  </view>
+
+  <!-- 用法一：文字 → 盲文（结果前置：逐格点位在输入框上方，边打字边看点阵） -->
+  <block wx:if="{{tab === 'enc'}}">
+    <view class="panel card">
+      <view class="card-heading">
+        <view class="card-title">逐格点位</view>
+        <view class="heading-tools">
+          <view wx:if="{{bDots}}" class="copy-btn" data-text="{{bDots}}" bindtap="copyField">{{copiedField === bDots ? '已复制 ✓' : '复制盲文串'}}</view>
+          <view wx:if="{{bDots}}" class="copy-btn" bindtap="swapUse">反解校验</view>
+        </view>
+      </view>
+      <!-- 点位区锁定固定高度并内滚（跳动感修复）：逐格每输一个字符就多一块，
+           不锁住高度就会把下面的输入框一路往下推，键盘弹着时整页跟着自动滚；空态与结果共用同一块高度。 -->
+      <scroll-view class="bc-zone" scroll-y enhanced show-scrollbar="{{false}}">
+        <block wx:if="{{bDots}}">
+          <view class="bc-wrap">
+            <view class="bc-item {{item.bad ? 'bad' : ''}} {{item.sign ? 'sign' : ''}}" wx:for="{{bCells}}" wx:key="index">
+              <view class="bc-dots">
+                <view wx:for="{{item.grid}}" wx:for-item="d" wx:key="n" class="bdot {{d.on ? 'on' : ''}}"></view>
+              </view>
+              <view class="bc-ch">{{item.label}}</view>
+              <view class="bc-note">{{item.dotsText}}</view>
+            </view>
+          </view>
+          <view class="uni-line">
+            <text class="uni-k">盲文串</text>
+            <text class="uni-v braille-dots">{{bDots}}</text>
+          </view>
+          <view wx:if="{{bBad}}" class="err">有 {{bBad}} 个字符不在一级盲文内，中文可先按拼音字母输入。</view>
+          <view wx:if="{{bTrunc}}" class="err">点阵最多画 240 格，整串盲文请用「复制盲文串」获取。</view>
+          <view class="desc">从左到右就是摸读顺序。⠠（6 点）是大写符、⠼（3-4-5-6）是数字符，它们只作用于后面的字符，本身不代表字母；空格显示为 ␣。</view>
+        </block>
+        <view wx:else class="res-empty">在下方输入文字，这里就逐格画出点位，并给出可直接粘进设计稿 / 排版的盲文串。</view>
+      </scroll-view>
+    </view>
+
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">输入文字</view><view class="heading-tools"><view class="copy-btn" bindtap="clearAll">清空</view></view></view>
+      <textarea class="ipt area" value="{{bText}}" bindinput="onBText" placeholder="输入英文/数字/标点，中文可按汉语拼音输入，如：Hello 123 或 NI HAO" auto-height maxlength="-1" />
+      <view class="chip-row">
+        <view class="chip" wx:for="{{presets}}" wx:key="*this" data-t="{{item}}" bindtap="fillPreset">{{item}}</view>
+      </view>
+      <view class="desc">常用场景短语：EXIT / IN / OUT / WC / STAIRS 是导视标识，OPEN / CLOSED / PUSH / PULL 是门店与门体告示，HELP / SOS 是求助，数字用于楼层。</view>
+    </view>
+  </block>
+
+  <!-- 用法二：盲文 → 文字（校验别人给的点字对不对） -->
+  <block wx:if="{{tab === 'dec'}}">
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">粘贴盲文</view><view class="heading-tools"><view class="copy-btn" bindtap="swapUse">用转换结果</view><view class="copy-btn" bindtap="clearDecode">清空</view></view></view>
+      <textarea class="ipt area" value="{{bDecodeIn}}" bindinput="onBDecode" placeholder="把盲文粘进来，如：⠠⠓⠑⠇⠇⠕ ⠠⠝⠠⠊ ⠠⠓⠠⠁⠠⠕" auto-height maxlength="-1" />
+      <view wx:if="{{bDecodeOut}}" class="result-box">
+        <view class="heading-tools"><view class="copy-btn" data-text="{{bDecodeOut}}" bindtap="copyField">{{copiedField === bDecodeOut ? '已复制 ✓' : '复制文字'}}</view></view>
+        <view class="result-line"><text class="result-val">{{bDecodeOut}}</text></view>
+      </view>
+      <view wx:if="{{bDecodeNote}}" class="err">{{bDecodeNote}}</view>
+      <view class="desc">用途：核对标识厂家打出来的点字、检查设计稿里的盲文是否拼对。识别大写符 ⠠ 与数字符 ⠼ 的作用域；中文盲文按拼音音节另成体系，此处不支持。</view>
+    </view>
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">常见误用</view></view>
+      <view class="rule">
+        <view class="rule-t">数字漏了数字符</view>
+        <view class="rule-d">「3F」要写成 ⠼⠉⠠⠋：⠼ 数字符 + ⠉（3 的点位）+ ⠠ 大写符 + ⠋（F）。少了 ⠼ 就会被读成字母 c。</view>
+      </view>
+      <view class="rule">
+        <view class="rule-t">整词大写而不是逐字母</view>
+        <view class="rule-d">一级盲文逐字母拼写，EXIT 要逐字母加前缀 ⠠⠑⠠⠭⠠⠊⠠⠞；只加一个大写符会被读成「只有首字母大写」。</view>
+      </view>
+      <view class="rule">
+        <view class="rule-t">用中文标点占位</view>
+        <view class="rule-d">句号是 ⠲（2-5-6）、问号 ⠦（2-3-6），与英文 . ? 一致；顿号、书名号在一级盲文里没有对应点位。</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 用法三：手搭点位（认点、教学） -->
+  <block wx:if="{{tab === 'cell'}}">
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">手搭点位</view><view class="card-hint">右侧点亮任意几个点</view></view>
+      <!-- 提示与结果在左、1-6 点键盘在右：拇指搭点，视线先落在左侧读数 -->
+      <view class="kb">
+        <view class="kb-out">
+          <view class="kb-uni">{{keyUni || '⠄'}}</view>
+          <view class="kb-char">{{keyChar || '—'}}</view>
+          <view class="kb-hint">{{keyHint}}</view>
+        </view>
+        <view class="kb-cell">
+          <view class="kb-dot {{item.on ? 'on' : ''}}" wx:for="{{keyGrid}}" wx:key="n" data-n="{{item.n}}" bindtap="toggleDot">{{item.n}}</view>
+        </view>
+      </view>
+      <view class="btn-row">
+        <view class="act-btn" bindtap="openTouch">触摸体验</view>
+        <view class="act-btn" bindtap="appendChar">加到文字框</view>
+        <view class="act-btn" bindtap="clearDots">清空点位</view>
+      </view>
+      <view class="desc">点位编号：左列从上到下 1、2、3，右列 4、5、6；摸读顺序为先左列自上而下，再右列自上而下。「触摸体验」会把点位放大，摸到凸点时手机轻震一下。</view>
+    </view>
+
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">点位速查</view><view class="card-hint">点一格即搬到上方键盘</view></view>
+      <view class="chip-row">
+        <view class="chip {{tblGroup === item.name ? 'on' : ''}}" wx:for="{{table}}" wx:key="name" data-g="{{item.name}}" bindtap="setGroup">{{item.name}}</view>
+      </view>
+      <view class="tbl-hint">{{tblHint}}</view>
+      <block wx:for="{{table}}" wx:key="name">
+        <view wx:if="{{item.name === tblGroup}}" class="tb-wrap">
+          <view class="tb-item {{keyChar === ch.ch ? 'on' : ''}}" wx:for="{{item.items}}" wx:for-item="ch" wx:for-index="ci" wx:key="ch" data-i="{{ci}}" bindtap="pickTable">
+            <view class="bc-dots sm">
+              <view wx:for="{{ch.grid}}" wx:for-item="d" wx:key="n" class="bdot {{d.on ? 'on' : ''}}"></view>
+            </view>
+            <view class="tb-meta">
+              <text class="tb-ch">{{ch.ch}}</text>
+              <text class="tb-uni braille-dots">{{ch.uni}}</text>
+            </view>
+          </view>
+        </view>
+      </block>
+      <view class="desc">按规律记比背表快：a–j 只用左上四点，加第 3 点变 k–t，再加第 6 点变 u–z（w 是唯一例外）。</view>
+    </view>
+  </block>
+
+  <view class="tip-line">点位由位掩码实时算出 Unicode 盲文（U+2800 起），粘到支持盲文的排版软件即可继续处理。</view>
+
+  <!-- 触摸体验：全屏弹窗放大展示点位，手指在亮起的点上拖动即轻震模拟凸点；
+       点遮罩不关闭，只能从底部居中的 × 退出（防止摸到一半误退）。 -->
+  <view wx:if="{{touchOpen}}" class="tt-mask" catchtouchmove="noop">
+    <view class="tt-dialog" catchtap="noop">
+      <view class="tt-title">触摸体验 · {{touchChar}}</view>
+      <view class="tt-tip">用手指在亮起的点上慢慢摸过，摸到凸点会轻震一下</view>
+      <view class="tt-uni braille-dots">{{touchUni}}</view>
+      <view class="tt-pad" bindtouchstart="onPadTouch" bindtouchmove="onPadTouch" bindtouchend="onPadEnd">
+        <view wx:for="{{touchPad}}" wx:key="n" class="tt-dot {{item.on ? 'lit' : ''}} {{feltN === item.n ? 'felt' : ''}}"
+          style="left: {{item.x}}%; top: {{item.y}}%;" data-n="{{item.n}}"><text>{{item.n}}</text></view>
+      </view>
+      <view class="tt-note">{{touchNote}}</view>
+      <view class="tt-switch" catchtap="nextTouch">换一个 ›</view>
+      <view class="tt-close" catchtap="closeTouch">×</view>
+    </view>
+  </view>
+</view>

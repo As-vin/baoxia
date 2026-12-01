@@ -1,0 +1,32 @@
+/* 账号密码管理：本页特有样式，头部/卡片/按钮复用 app.wxss */
+.page { padding-bottom: 24rpx; }
+
+/* 解锁卡 */
+.lock-card .ipt { margin: 12rpx 0; }
+.unlock-btn { text-align: center; margin-top: 12rpx; }
+.reset-line { text-align: center; margin-top: 18rpx; color: #B4453A; }
+
+/* 搜索行：输入框 + 新增/导入按钮 */
+.search-row { display: flex; align-items: center; gap: 14rpx; }
+.search-ipt { flex: 1; min-width: 0; }
+.nav-btn { flex-shrink: 0; font-size: 24rpx; color: #2E5478; background: #EFF1F6; border-radius: 999rpx; padding: 14rpx 24rpx; }
+
+.empty { text-align: center; font-size: 24rpx; padding: 48rpx 0; }
+
+/* 账号条目：字段行 标签-值-操作 */
+.item-card { padding: 24rpx; }
+.line { display: flex; align-items: center; gap: 14rpx; margin-top: 14rpx; }
+.lb { flex-shrink: 0; width: 72rpx; font-size: 22rpx; }
+.vl { flex: 1; min-width: 0; font-size: 24rpx; color: #2B2F3A; word-break: break-all; }
+.ellip { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ellip2 { -webkit-line-clamp: 2; -webkit-box-orient: vertical; display: -webkit-box; overflow: hidden; }
+.del-btn { background: #FFF0F3; color: #B4453A; border-color: #F0DFE5; }
+
+/* 新增/编辑弹层 */
+.mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(20, 24, 40, 0.45); z-index: 20; }
+.form-pop { position: fixed; left: 24rpx; right: 24rpx; top: 90rpx; z-index: 21; max-height: 78vh; overflow-y: auto; }
+.form-ipt { margin-top: 16rpx; }
+.pwd-wrap { display: flex; align-items: center; gap: 14rpx; }
+.pwd-ipt { flex: 1; min-width: 0; }
+.eye { flex-shrink: 0; }
+.save-btn { text-align: center; margin-top: 22rpx; }

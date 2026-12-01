@@ -1,0 +1,148 @@
+<!-- Docker 命令速查：手册式命令卡片，标题在上、完整命令居中、一键复制在右下角 -->
+<!-- 标题和使用提示不固定；搜索框与分类标签上划到顶部时 sticky 固定 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+
+  <!-- ====== 页面头部：标题 + 副标题 + 收藏按钮（可滚动离开视口） ====== -->
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">Docker 命令速查</view>
+      <view class="tool-subtitle">
+        超详细的 Docker 命令速查，真实终端样式，命令直观清晰、简洁明了，共涵盖 {{totalCount}} 条命令，支持一键复制。
+      </view>
+    </view>
+    <view
+      class="favorite-btn {{isFavorite ? 'favorited' : ''}}"
+      bindtap="toggleFavorite"
+    >
+      {{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}
+    </view>
+  </view>
+
+  <!-- ====== 使用提示（可滚动离开视口） ====== -->
+  <view class="notice panel">
+    <view class="notice-title">使用提示</view>
+    <view class="notice-text">
+      卡片按真实终端样式展示：绿色为输入的命令，灰色为补充说明。命令中的镜像名、容器名、端口等需替换为实际值；system prune、volume prune、rmi 等删除类操作会释放不可恢复的数据，请先确认再执行。
+    </view>
+  </view>
+
+  <!-- ====== 固定搜索区：上划到顶部时 sticky 固定（搜索框 + 分类标签） ====== -->
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input
+        placeholder="搜索命令名称、参数或用途"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        confirm-type="search"
+      />
+      <text
+        wx:if="{{keyword}}"
+        class="clear-search"
+        catchtap="clearSearch"
+      >×</text>
+    </view>
+
+    <!-- 分类标签栏（横向滚动，enhanced 防冒泡） -->
+    <scroll-view
+      class="category-scroll"
+      scroll-x
+      enhanced
+      show-scrollbar="{{false}}"
+    >
+      <view class="category-row">
+        <view
+          wx:for="{{categories}}"
+          wx:key="*this"
+          class="category-chip {{activeCategory === item ? 'active' : ''}}"
+          data-category="{{item}}"
+          bindtap="selectCategory"
+        >
+          {{item}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ====== 命令列表 ====== -->
+  <view class="list-heading">
+    <view class="list-title">命令速查</view>
+    <view class="list-count">
+      已渲染 {{cards.length}} / {{matchedCount}} 条
+    </view>
+
+  </view>
+  <!-- 还有未加载的卡片时提示继续下滑 -->
+  <view wx:if="{{cards.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 条）</view>
+
+  <view
+    wx:for="{{cards}}"
+    wx:key="id"
+    class="cmd-card panel"
+  >
+    <!-- 卡片头部：标题（干什么用的）+ 分类 + 补充说明 -->
+    <view class="cmd-card-top">
+      <view class="cmd-card-heading">
+        <view class="cmd-title">{{item.title}}</view>
+        <view class="cmd-category">{{item.category}}</view>
+      </view>
+      <view wx:if="{{item.desc}}" class="cmd-desc">{{item.desc}}</view>
+    </view>
+
+    <!-- 终端窗口：模拟真实终端的标题栏 + 命令内容 -->
+    <view class="terminal">
+      <view class="terminal-bar">
+        <view class="terminal-dots">
+          <text class="dot dot-red"></text>
+          <text class="dot dot-yellow"></text>
+          <text class="dot dot-green"></text>
+        </view>
+        <text class="terminal-name">root@docker — bash</text>
+      </view>
+      <scroll-view scroll-x enhanced class="terminal-scroll">
+        <view class="terminal-body">
+          <text
+            wx:for="{{item.lines}}"
+            wx:for-item="row"
+            wx:key="index"
+            class="terminal-line line-{{row.type}}"
+          >{{row.text}}</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 右下角：一键复制（无边框幽灵样式，平时弱化融入卡片） -->
+    <view class="cmd-card-footer">
+      <button
+        class="copy-inline-btn"
+        size="mini"
+        data-command="{{item.copyText}}"
+        bindtap="copyCommand"
+      >一键拷贝</button>
+    </view>
+  </view>
+
+  <!-- ====== 空状态 ====== -->
+  <view
+    wx:if="{{cards.length === 0}}"
+    class="empty-state panel"
+  >
+    <view class="empty-title">没有找到匹配命令</view>
+    <view class="muted">换一个关键词，或切换上方分类标签试试。</view>
+  </view>
+
+  <!-- ====== 底部提示 ====== -->
+  <view class="tip-line">
+    命令来自本地速查手册，请在测试环境验证后再用于生产服务器。
+  </view>
+
+  <!-- ====== 回到顶部按钮：滚动超过 200px 后显示 ====== -->
+  <view
+    wx:if="{{showBackToTop}}"
+    class="back-to-top-btn"
+    catchtap="scrollToTop"
+  >↑ 顶部</view>
+
+</view>
+</scroll-view>

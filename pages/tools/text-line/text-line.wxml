@@ -1,0 +1,58 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">行处理</view>
+      <view class="tool-subtitle">按行去重、删空行、去空格、排序、打乱、批量前后缀。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">输入文本</view></view>
+    <textarea class="ipt mono area" value="{{input}}" bindinput="onInput" placeholder="输入文本，每行一条" maxlength="-1" auto-height="{{false}}" />
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">处理选项</view></view>
+    <view class="chip-row">
+      <view class="chip {{opts.trim ? 'on' : ''}}" data-key="trim" bindtap="toggleOpt">去首尾空格</view>
+      <view class="chip {{opts.dropEmpty ? 'on' : ''}}" data-key="dropEmpty" bindtap="toggleOpt">删空行</view>
+      <view class="chip {{opts.dedupe ? 'on' : ''}}" data-key="dedupe" bindtap="toggleOpt">去重</view>
+      <view class="chip {{opts.dedupeIg ? 'on' : ''}}" data-key="dedupeIg" bindtap="toggleOpt">忽略大小写去重</view>
+      <view class="chip {{opts.dedupeBl ? 'on' : ''}}" data-key="dedupeBl" bindtap="toggleOpt">忽略空白去重</view>
+      <view class="chip {{opts.shuffle ? 'on' : ''}}" data-key="shuffle" bindtap="toggleOpt">随机打乱</view>
+    </view>
+    <view class="card-sub">排序方式</view>
+    <view class="seg">
+      <view class="seg-item {{opts.sort === 'none' ? 'on' : ''}}" data-sort="none" bindtap="setSort">原序</view>
+      <view class="seg-item {{opts.sort === 'asc' ? 'on' : ''}}" data-sort="asc" bindtap="setSort">升序</view>
+      <view class="seg-item {{opts.sort === 'desc' ? 'on' : ''}}" data-sort="desc" bindtap="setSort">降序</view>
+    </view>
+    <view class="card-sub">批量前缀 / 后缀（每行包裹）</view>
+    <view class="pf-row">
+      <input class="ipt mono pf-input" value="{{opts.prefix}}" bindinput="onPrefix" placeholder="前缀，如 - " />
+      <input class="ipt mono pf-input" value="{{opts.suffix}}" bindinput="onSuffix" placeholder="后缀，如 ," />
+    </view>
+    <button class="primary-btn btn-wide" bindtap="run">处理</button>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">结果</view>
+      <view class="heading-tools">
+        <text class="card-hint">{{inCount}} → {{outCount}} 行</text>
+        <view class="copy-btn {{output ? '' : 'disabled'}}" bindtap="copyOutput">{{copied ? '已复制 ✓' : '复制'}}</view>
+      </view>
+    </view>
+    <view class="result-box mono break">{{output || '处理结果将显示在这里'}}</view>
+    <view wx:if="{{applied}}" class="applied-line">已应用：{{applied}}</view>
+    <view class="btn-row end-row">
+      <view class="copy-btn" bindtap="loadExample">载入示例</view>
+      <view class="copy-btn" bindtap="clearAll">清空</view>
+      <view class="copy-btn {{output ? '' : 'disabled'}}" bindtap="useAsInput">结果转输入</view>
+      <view class="copy-btn {{canUndo ? '' : 'disabled'}}" bindtap="undo">撤销上次处理</view>
+    </view>
+  </view>
+
+  <view class="tip-line">处理均在本机完成，文本不会上传。</view>
+</view>

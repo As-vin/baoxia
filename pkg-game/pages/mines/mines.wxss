@@ -1,0 +1,75 @@
+/* 扫雷特有样式（公共 .card/.seg/.btn-row 见 app.wxss） */
+
+.stat-row { display: flex; margin-top: 4rpx; }
+.stat { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4rpx; }
+.stat + .stat { border-left: 1rpx solid #EEF0F4; }
+.stat-num { font-size: 28rpx; font-weight: 800; color: #2E5478; }
+.stat-label { font-size: 19rpx; color: #98A0AE; }
+
+/* 操作提示行：点按挖/长按旗的口径说明 + 棋盘规格 */
+.mode-row { display: flex; align-items: center; gap: 14rpx; margin: 18rpx 0 4rpx; }
+.mode-hint { font-size: 21rpx; color: #79818F; }
+.mode-size { margin-left: auto; font-size: 22rpx; color: #B0B7C4; }
+
+/* 雷区：列数/间隙/字号随棋盘尺寸自适应 */
+.field-grid {
+  display: grid; background: #C3CAD6; padding: 8rpx; border-radius: 16rpx; margin: 20rpx 0;
+}
+.field-grid.size-9 { grid-template-columns: repeat(9, 1fr); gap: 6rpx; }
+.field-grid.size-12 { grid-template-columns: repeat(12, 1fr); gap: 4rpx; }
+.field-grid.size-16 { grid-template-columns: repeat(16, 1fr); gap: 3rpx; }
+.mc {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(145deg, #E9EDF3, #D2D8E2); border-radius: 6rpx;
+  font-size: 30rpx; font-weight: 800; color: #2E5478;
+  box-shadow: inset 0 0 0 1rpx rgba(255, 255, 255, 0.5);
+}
+.size-12 .mc { font-size: 26rpx; }
+.size-16 .mc { font-size: 22rpx; border-radius: 4rpx; }
+.mc::before { content: ''; display: block; padding-bottom: 100%; }
+.mc text { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; }
+.mc.up { background: #F4F5F7; box-shadow: none; }
+.mc:active { opacity: 0.8; }
+
+/* 波浪揭开：每格错峰淡入弹出（fx 标记只随揭开一次性写入） */
+.mc.mc-in { animation: mcIn .22s ease-out; }
+@keyframes mcIn { from { transform: scale(0.5); opacity: 0.3; } to { transform: scale(1); opacity: 1; } }
+
+/* 踩雷：爆点格红底扩散波纹，余雷错峰暗翻开 */
+.mc.boom { background: #F6D9D4; animation: boomPop .45s ease-out; }
+.mc.boom::after {
+  content: ''; position: absolute; top: 50%; left: 50%; width: 100%; height: 100%;
+  transform: translate(-50%, -50%); border-radius: 50%;
+  border: 4rpx solid rgba(180, 69, 58, 0.6); animation: boomRing .7s ease-out both;
+}
+@keyframes boomPop { 0% { transform: scale(1.5); } 60% { transform: scale(0.9); } 100% { transform: scale(1); } }
+@keyframes boomRing { from { width: 100%; height: 100%; opacity: 1; } to { width: 340%; height: 340%; opacity: 0; } }
+.mc.boom-dim { background: #ECEEF2; color: #B0413E; }
+
+/* 和棋旗数不符：格子水平抖动 */
+.mc.mc-shake { animation: mcShake .36s ease; }
+@keyframes mcShake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6rpx); } 55% { transform: translateX(6rpx); } 80% { transform: translateX(-4rpx); } }
+
+/* 插旗入场：从上方落下回弹（胜利逐雷插旗与手动插旗共用） */
+.mc.flag-in text { animation: flagIn .3s cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes flagIn { from { transform: translateY(-16rpx) scale(0.6); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+/* 数字配色 */
+.mc.n1 { color: #2E5478; }
+.mc.n2 { color: #2E7D5B; }
+.mc.n3 { color: #B4453A; }
+.mc.n4 { color: #7E22CE; }
+.mc.n5 { color: #92400E; }
+.mc.n6 { color: #0E7490; }
+.mc.n7 { color: #374151; }
+.mc.n8 { color: #6B7382; }
+
+.btn-row.end { margin-top: 4rpx; }
+
+.mask { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(28, 33, 48, 0.5); display: flex; align-items: center; justify-content: center; z-index: 30; }
+.mask-card { width: 74%; background: #FFFFFF; border-radius: 28rpx; padding: 48rpx 40rpx; text-align: center; animation: winPop .3s cubic-bezier(.34,1.56,.64,1); }
+.mask-card.win { background: #EAF3EC; }
+.mask-emoji { font-size: 88rpx; }
+.mask-title { font-size: 36rpx; font-weight: 800; margin: 14rpx 0 8rpx; }
+.mask-sub { font-size: 24rpx; color: #79818F; margin-bottom: 32rpx; }
+@keyframes winPop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }

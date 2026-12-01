@@ -1,0 +1,11 @@
+.tool-icon {
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 26rpx; font-size: 30rpx; font-weight: 700;
+  flex-shrink: 0;
+}
+/* 官方真图标：品牌色实底 + 单色 logo，留白比文字图标略紧，保证小尺寸下轮廓清楚 */
+.tool-icon.brand { border-radius: 24rpx; }
+.brand-mark {
+  width: 62%; height: 62%;
+  background-repeat: no-repeat; background-position: center; background-size: contain;
+}

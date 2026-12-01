@@ -1,0 +1,112 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">正则测试器</view>
+      <view class="tool-subtitle">输入即自动实时匹配（无需点执行），高亮命中片段并展示分组。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">正则表达式</view>
+      <view class="heading-tools">
+        <view class="copy-btn {{pattern ? '' : 'disabled'}}" data-mode="raw" bindtap="copyPattern">{{copiedPattern ? '已复制 ✓' : '复制表达式'}}</view>
+        <view class="copy-btn {{pattern ? '' : 'disabled'}}" data-mode="lit" bindtap="copyPattern">{{copiedPattern ? '已复制 ✓' : '复制 /…/标志'}}</view>
+        <view class="copy-btn {{pattern ? '' : 'disabled'}}" bindtap="favCurrent">☆ 收藏</view>
+      </view>
+    </view>
+    <input class="ipt mono" value="{{pattern}}" bindinput="onPatternInput" placeholder="输入正则表达式" />
+    <!-- 标志区：字母徽章 + 短名 + 行内释义，3 列网格两行，替代原先拥挤的六等分条与整段长文说明 -->
+    <view class="flag-grid">
+      <view class="flag-cell {{flags.g ? 'on' : ''}}" data-flag="g" bindtap="toggleFlag">
+        <text class="flag-letter">g</text>
+        <view class="flag-meta"><text class="flag-name">全局</text><text class="flag-desc">匹配全部而非只第一处</text></view>
+      </view>
+      <view class="flag-cell {{flags.i ? 'on' : ''}}" data-flag="i" bindtap="toggleFlag">
+        <text class="flag-letter">i</text>
+        <view class="flag-meta"><text class="flag-name">忽略大小写</text><text class="flag-desc">A 与 a 视为相同</text></view>
+      </view>
+      <view class="flag-cell {{flags.m ? 'on' : ''}}" data-flag="m" bindtap="toggleFlag">
+        <text class="flag-letter">m</text>
+        <view class="flag-meta"><text class="flag-name">多行</text><text class="flag-desc">^ $ 匹配每行首尾</text></view>
+      </view>
+      <view class="flag-cell {{flags.s ? 'on' : ''}}" data-flag="s" bindtap="toggleFlag">
+        <text class="flag-letter">s</text>
+        <view class="flag-meta"><text class="flag-name">点含换行</text><text class="flag-desc">. 也能匹配换行符</text></view>
+      </view>
+      <view class="flag-cell {{flags.u ? 'on' : ''}}" data-flag="u" bindtap="toggleFlag">
+        <text class="flag-letter">u</text>
+        <view class="flag-meta"><text class="flag-name">Unicode</text><text class="flag-desc">按码点处理中文/emoji</text></view>
+      </view>
+      <view class="flag-cell {{flags.y ? 'on' : ''}}" data-flag="y" bindtap="toggleFlag">
+        <text class="flag-letter">y</text>
+        <view class="flag-meta"><text class="flag-name">粘性</text><text class="flag-desc">必须从 lastIndex 处开始</text></view>
+      </view>
+    </view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">测试文本</view>
+      <view class="heading-tools">
+        <view class="copy-btn" bindtap="loadExample">载入示例</view>
+        <view class="copy-btn" bindtap="clearAll">清空</view>
+      </view>
+    </view>
+    <textarea class="ipt mono area" value="{{text}}" bindinput="onTextInput" placeholder="输入测试文本" maxlength="-1" auto-height="{{false}}" />
+    <!-- 匹配位置轴：直观展示命中在全文中的分布密度与疏密位置 -->
+    <view wx:if="{{positions.length}}" class="pos-axis">
+      <view class="pos-label">命中位置分布（{{matchCount}} 处）</view>
+      <view class="pos-track">
+        <view wx:for="{{positions}}" wx:key="index" class="pos-hit" style="left:{{item.l}}%;width:{{item.w}}%;animation-delay:{{item.d}}ms"></view>
+      </view>
+    </view>
+  </view>
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">匹配高亮（{{matchCount}}）</view>
+      <view class="heading-tools"><view class="copy-btn {{matchCount ? '' : 'disabled'}}" bindtap="copyResult">{{copiedResult ? '已复制 ✓' : '复制结果'}}</view></view>
+    </view>
+    <scroll-view scroll-y enhanced class="hl-scroll">
+      <view class="hl-box">
+        <text wx:for="{{segments}}" wx:key="index" class="{{item.hit ? 'hl-hit' : 'hl-plain'}}">{{item.text}}</text>
+        <text wx:if="{{!segments.length}}" class="output-placeholder">无匹配</text>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 分组明细 -->
+  <view wx:if="{{matches.length}}" class="panel card anim-result">
+    <view class="card-heading"><view class="card-title">分组明细</view><view class="card-hint">点击可单独复制</view></view>
+    <scroll-view scroll-y enhanced class="hl-scroll">
+      <view wx:for="{{matches}}" wx:key="index" class="match-item">
+        <view class="match-full" data-val="{{item.full}}" bindtap="copyOne"><text class="match-idx">#{{index + 1}}</text><text class="mono">{{copiedItem === item.full ? '已复制 ✓' : item.full}}</text><text class="match-pos">@{{item.index}}</text></view>
+        <view wx:if="{{item.groups.length}}" class="group-row">
+          <view wx:for="{{item.groups}}" wx:for-item="g" wx:for-index="gi" wx:key="gi" class="group-chip mono" data-val="{{g}}" bindtap="copyOne">${{gi + 1}} = {{copiedItem === g ? '已复制 ✓' : (g === '' || g === null ? '(空)' : g)}}</view>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- 常用模板 -->
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">常用模板</view></view>
+    <view class="chip-row">
+      <view wx:for="{{templates}}" wx:key="name" class="chip" data-index="{{index}}" bindtap="applyTemplate">{{item.name}}</view>
+    </view>
+  </view>
+
+  <!-- 我的收藏正则 -->
+  <view wx:if="{{favPatterns.length}}" class="panel card">
+    <view class="card-heading"><view class="card-title">收藏的正则</view><view class="card-hint">点条目载入，右侧可直接复制</view></view>
+    <view wx:for="{{favPatterns}}" wx:key="index" class="fav-item">
+      <view class="fav-text mono" data-index="{{index}}" bindtap="useFav">{{item}}</view>
+      <view class="fav-del" data-val="{{item}}" bindtap="copyOne">{{copiedItem === item ? '已复制 ✓' : '复制'}}</view>
+      <view class="fav-del" data-index="{{index}}" bindtap="delFav">删除</view>
+    </view>
+  </view>
+
+  <view class="tip-line">匹配全部在本机完成，内容不会上传。</view>
+</view>

@@ -1,0 +1,108 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">决策器</view>
+      <view class="tool-subtitle">拿不定主意时交给一次可信随机：硬币会翻圈、骰子会滚动、转盘真的在转、答案之书会翻开，四种玩法纯本机动画。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 玩法切换 -->
+  <view class="panel card">
+    <view class="seg">
+      <view class="seg-item {{mode === 'coin' ? 'on' : ''}}" data-mode="coin" bindtap="setMode">抛硬币</view>
+      <view class="seg-item {{mode === 'dice' ? 'on' : ''}}" data-mode="dice" bindtap="setMode">掷骰子</view>
+      <view class="seg-item {{mode === 'wheel' ? 'on' : ''}}" data-mode="wheel" bindtap="setMode">转盘选一个</view>
+      <view class="seg-item {{mode === 'answer' ? 'on' : ''}}" data-mode="answer" bindtap="setMode">答案之书</view>
+    </view>
+
+    <!-- 开奖舞台：每个模式一段真实动画 -->
+    <view class="stage">
+      <!-- 硬币：金属币 3D 翻转，正面「正」背面「反」 -->
+      <view wx:if="{{mode === 'coin'}}" class="coin" style="transform: rotateX({{coinAngle}}deg);">
+        <view class="coin-face coin-front"><text class="coin-glyph">正</text></view>
+        <view class="coin-face coin-back"><text class="coin-glyph">反</text></view>
+      </view>
+
+      <!-- 骰子：CSS 3D 立方体，六面点阵，沿 X/Y 轴多圈旋转后落在目标点数面，逐颗错峰 -->
+      <view wx:elif="{{mode === 'dice'}}" class="dice-stage">
+        <view wx:for="{{dice}}" wx:key="index" class="die3d">
+          <view class="cube" style="transform: rotateX({{item.rx}}deg) rotateY({{item.ry}}deg); transition-delay: {{index * 0.09}}s;">
+            <view wx:for="{{dieFaces}}" wx:for-item="fc" wx:key="cls" class="face {{fc.cls}}">
+              <view class="die-grid">
+                <view wx:for="{{fc.dots}}" wx:for-item="dot" wx:for-index="di" wx:key="di" class="die-dot {{dot ? 'on' : ''}}"></view>
+              </view>
+            </view>
+          </view>
+        </view>
+        <view wx:if="{{!dice.length}}" class="stage-idle">掷出 3D 骰子</view>
+      </view>
+
+      <!-- 转盘：Canvas 扇区 + 顶部指针，整体 CSS rotate 长转 -->
+      <view wx:elif="{{mode === 'wheel'}}" class="wheel-wrap">
+        <canvas type="2d" id="wheelCv" class="wheel-cv"
+          style="transform: rotate({{wheelAngle}}deg); transition: transform {{wheelDur}}ms cubic-bezier(0.12, 0.65, 0.22, 1);"></canvas>
+        <view class="wheel-ptr"></view>
+        <view wx:if="{{optionCount < 2}}" class="wheel-hint">在下方填至少 2 个选项后开转</view>
+      </view>
+
+      <!-- 答案之书：封面翻开 → 书页闪字 → 落定启示 -->
+      <view wx:else class="book {{bookStage}}">
+        <view class="book-page">
+          <text wx:if="{{bookText}}" class="book-text {{bookStage === 'shown' ? 'reveal' : 'flick'}}">{{bookText}}</text>
+          <text wx:else class="book-idle">心中默念你的问题</text>
+        </view>
+        <view class="book-cover">
+          <view class="cover-title">答案之书</view>
+          <view class="cover-mark">✦</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 结果一行：静止后显示，供复制 -->
+    <view wx:if="{{!rolling && resultText && mode !== 'answer'}}" class="res-line">
+      <text class="res-label">结果</text><text class="res-val">{{resultText}}</text>
+    </view>
+
+    <!-- 各玩法专属控制 -->
+    <view wx:if="{{mode === 'dice'}}" class="sub-field">
+      <text class="sub-label">骰子颗数</text>
+      <input class="sub-ipt" type="number" value="{{diceCount}}" bindinput="onDiceCount" maxlength="1" />
+      <text class="sub-hint">1 ~ 6 颗</text>
+    </view>
+
+    <view wx:if="{{mode === 'wheel'}}" class="opt-field">
+      <view class="tpl-row">
+        <view wx:for="{{templates}}" wx:key="name" class="chip" data-i="{{index}}" bindtap="useTemplate">{{item.name}}</view>
+      </view>
+      <view class="opt-head">
+        <text class="sub-label">选项</text>
+        <text class="sub-hint">已识别 {{optionCount}} 项</text>
+      </view>
+      <textarea class="ipt area" value="{{optionsText}}" bindinput="onOptions" placeholder="每行一个选项，或用逗号分隔，如：&#10;吃火锅&#10;吃日料&#10;叫外卖" maxlength="-1" auto-height="{{false}}" />
+      <view class="btn-row end-row">
+        <view class="copy-btn" bindtap="clearOptions">清空选项</view>
+        <view class="copy-btn" bindtap="saveOptions">保存选项</view>
+      </view>
+    </view>
+
+    <button class="primary-btn btn-wide act-btn" bindtap="action" disabled="{{rolling}}">
+      {{rolling ? '开奖中…' : (mode === 'coin' ? '抛硬币' : (mode === 'dice' ? '掷骰子' : (mode === 'wheel' ? '开始转' : '给个答案')))}}
+    </button>
+  </view>
+
+  <!-- 结果操作 -->
+  <view wx:if="{{!rolling && resultText}}" class="panel card">
+    <view class="card-heading">
+      <view class="card-title">本次结果</view>
+      <view class="heading-tools">
+        <view class="copy-btn {{copied ? 'copied' : ''}}" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制'}}</view>
+      </view>
+    </view>
+    <view class="result-line"><text class="result-val big">{{resultText}}</text></view>
+    <view wx:if="{{mode === 'dice'}}" class="note-box"><text class="note-text">各骰点数相加 = {{resultText}}</text></view>
+    <view class="btn-row end-row"><view class="copy-btn" bindtap="clearResult">清空</view></view>
+  </view>
+
+  <view class="tip-line">所有结果由本机 Math.random 现场生成，动画纯 CSS/Canvas 渲染，不联网、不可预测、不保存历史。</view>
+</view>

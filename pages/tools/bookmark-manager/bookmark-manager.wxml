@@ -1,0 +1,141 @@
+<!-- 书签管理器：导入浏览器书签 HTML → 本机缓存 → 层级/文件夹/搜索浏览 + 一键复制链接 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">书签管理器</view>
+      <view class="tool-subtitle">导入 Chrome / Edge / Firefox 导出的书签 HTML 文件，本机按目录层级与文件夹浏览、搜索，并一键复制链接到浏览器打开。进入需主密码解锁，书签与密码摘要都只存本机。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}</view>
+  </view>
+
+  <!-- 密码闸门：未解锁不渲染任何书签，与「账号密码管理」一致 -->
+  <block wx:if="{{locked}}">
+    <view class="panel card lock-card">
+      <view class="card-heading"><view class="card-title">{{firstTime ? '首次使用：设置主密码' : '输入主密码解锁'}}</view></view>
+      <input class="ipt" type="text" password value="{{pwdInput}}" bindinput="onPwdInput" bindconfirm="submitPwd" placeholder="{{firstTime ? '至少 4 位，仅本机校验、不保存原文' : '主密码'}}" />
+      <view wx:if="{{pwdError}}" class="err">{{pwdError}}</view>
+      <view class="primary-btn unlock-btn" bindtap="submitPwd">{{firstTime ? '设置并进入' : '解锁'}}</view>
+      <view wx:if="{{!firstTime}}" class="desc reset-line" bindtap="resetVault">忘记主密码？清空并重置（将删除全部已导入书签）</view>
+      <view class="desc">安全说明：书签仅保存在手机本地缓存，不联网、不上报；主密码只保存 SHA-256 摘要作为进入门槛，防顺手翻看，不等于强加密。退出本页即重新上锁。</view>
+    </view>
+  </block>
+
+  <!-- 未导入：与 Excel 解析器一致的上传形态 + 导出/选择引导 -->
+  <block wx:elif="{{!loaded}}">
+    <view class="upload-area panel" bindtap="importFile">
+      <view class="upload-icon">🔖</view>
+      <view class="upload-title">点击选择书签 HTML 文件</view>
+      <view class="upload-hint">支持 Chrome / Edge / Firefox 导出的书签 HTML，解析与存储全部在本机完成</view>
+      <view class="primary-btn upload-btn">选择文件</view>
+    </view>
+    <view class="guide-card panel">
+      <view class="guide-title">💡 第一步：导出浏览器书签</view>
+      <view class="guide-step"><view class="guide-num">1</view><view class="guide-text">Chrome / Edge：书签管理器（Ctrl+Shift+O）→ 右上角三个点 → 「导出书签」得到 HTML 文件</view></view>
+      <view class="guide-step"><view class="guide-num">2</view><view class="guide-text">Firefox：Ctrl+Shift+B → 导入和备份 → 导出书签为 HTML</view></view>
+      <view class="guide-step"><view class="guide-num">3</view><view class="guide-text">把文件发送到「文件传输助手」或任意联系人，回到本页点上方「选择文件」</view></view>
+      <view class="guide-note">文件内容不会上传，仅保存在手机本地缓存。</view>
+    </view>
+    <view wx:if="{{errorMsg}}" class="err import-err">{{errorMsg}}</view>
+  </block>
+
+  <!-- 已导入：B 型长列表浏览 -->
+  <block wx:else>
+    <view class="action-bar">
+      <view class="act-btn" bindtap="importFile">＋ 再导入</view>
+      <view class="act-btn {{activePath ? 'picked' : ''}}" bindtap="openTree">☰ 目录层级</view>
+      <view class="act-btn danger" bindtap="clearAll">清空全部</view>
+      <view class="act-btn" bindtap="lock">🔒 上锁</view>
+      <view class="act-count muted">共 {{totalCount}} 条</view>
+    </view>
+
+    <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+      <view class="search-box panel">
+        <text class="search-symbol">⌕</text>
+        <input placeholder="搜索标题 / 文件夹 / 标签" value="{{keyword}}" bindinput="onSearchInput" confirm-type="search" />
+        <text wx:if="{{keyword}}" class="clear-search" catchtap="clearSearch">×</text>
+      </view>
+      <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+        <view class="category-row">
+          <view wx:for="{{categories}}" wx:key="*this" class="category-chip {{activeCategory === item ? 'active' : ''}}" data-category="{{item}}" bindtap="selectCategory">
+            {{item}}
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+
+    <view class="list-heading">
+      <view class="list-title">书签列表</view>
+      <view class="list-count">{{shownCount}} / {{matchedCount}} 条</view>
+    </view>
+
+    <!-- 当前层级面包屑：点「全部」或尾部 × 退出层级；层级与上方标签互斥，不会叠加 -->
+    <view wx:if="{{crumb.length}}" class="path-bar">
+      <text class="path-label">目录</text>
+      <text class="path-item" bindtap="resetPath">全部</text>
+      <block wx:for="{{crumb}}" wx:key="path">
+        <text class="path-sep">›</text>
+        <text class="path-item {{item.last ? 'last' : ''}}" data-path="{{item.path}}" bindtap="pickCrumb">{{item.name}}</text>
+      </block>
+      <text class="path-exit" bindtap="resetPath">× 退出</text>
+    </view>
+
+    <view wx:for="{{cards}}" wx:key="id" class="bm-card panel">
+      <view class="bm-card-body">
+        <view class="bm-badge {{item.tone}}">{{item.initial}}</view>
+        <view class="bm-main">
+          <view class="bm-heading">
+            <text class="bm-title">{{item.title}}</text>
+            <text class="bm-cat">{{item.folder}}</text>
+          </view>
+          <view wx:if="{{item.dateText}}" class="bm-date muted">收藏于 {{item.dateText}}</view>
+        </view>
+      </view>
+      <view class="bm-card-footer">
+        <view class="bm-act primary" data-url="{{item.url}}" bindtap="copyUrl">{{copiedUrl === item.url ? '已复制 ✓' : '复制链接'}}</view>
+        <view class="bm-act danger" data-url="{{item.url}}" bindtap="removeItem">删除</view>
+      </view>
+    </view>
+
+    <view wx:if="{{shownCount < matchedCount && !keyword}}" class="muted more-tip">书签较多，当前筛选仅展示前 {{shownCount}} 条，请用搜索或从目录层级进入子文件夹缩小范围。</view>
+    <view wx:if="{{emptyAll}}" class="empty-state panel">
+      <view class="empty-title">没有找到匹配书签</view>
+      <view class="muted">换一个关键词，或切换上方文件夹标签、重置目录层级试试。</view>
+    </view>
+
+    <view class="tip-line">本工具只在本机浏览书签，不展示也不在线打开链接；需要访问时点「复制链接」，再到浏览器地址栏粘贴打开。</view>
+  </block>
+
+  <view wx:if="{{loaded && !locked && showBackToTop}}" class="back-to-top-btn" catchtap="scrollToTop">↑ 顶部</view>
+
+  <!-- 书签目录层级面板：从底部弹出，占大半屏，行高足够点；与顶部吸顶搜索/标签栏不再重叠 -->
+  <block wx:if="{{loaded && !locked}}">
+    <view wx:if="{{treeOpen}}" class="tree-mask" bindtap="closeTree" catchtouchmove="noop"></view>
+    <view wx:if="{{treeOpen}}" class="tree-drawer">
+      <view class="tree-head">
+        <view class="th-title">目录层级</view>
+        <view class="th-close" catchtap="closeTree">×</view>
+      </view>
+      <view class="th-sub">共 {{totalCount}} 条书签 · 点名称进入该层级（含子层），点左侧箭头只展开/折叠</view>
+      <scroll-view class="tree-list" scroll-y enhanced show-scrollbar="{{false}}">
+        <view class="tree-item root {{activePath === '' ? 'on' : ''}}" data-path="" bindtap="pickTreePath">
+          <view class="ti-fold"></view>
+          <text class="ti-name">全部书签</text>
+          <text class="ti-count">{{totalCount}}</text>
+        </view>
+        <view wx:for="{{treeRows}}" wx:key="path" class="tree-item {{activePath === item.path ? 'on' : ''}}" style="padding-left:{{20 + item.depth * 32}}rpx;" data-path="{{item.path}}" bindtap="pickTreePath">
+          <view class="ti-fold {{item.hasKids ? 'has' : ''}}" data-path="{{item.path}}" catchtap="toggleTreeNode">{{item.hasKids ? (item.open ? '▾' : '▸') : ''}}</view>
+          <text class="ti-name">{{item.name}}</text>
+          <text class="ti-count">{{item.count}}</text>
+        </view>
+      </scroll-view>
+      <view class="tree-foot">
+        <view class="secondary-btn" bindtap="resetPath">查看全部书签</view>
+        <view class="primary-btn" bindtap="closeTree">完成</view>
+      </view>
+    </view>
+  </block>
+
+</view>
+</scroll-view>

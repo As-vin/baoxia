@@ -1,0 +1,59 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">进制计算器</view>
+      <view class="tool-subtitle">两操作数各选进制，支持 + − × ÷ 四则运算，结果按指定进制输出（BigInt 大数）。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">操作数 A</view></view>
+    <view class="chip-row">
+      <view wx:for="{{bases}}" wx:key="id" class="chip {{aBase === item.id ? 'on' : ''}}" data-key="aBase" data-value="{{item.id}}" bindtap="setField">{{item.name}}</view>
+    </view>
+    <input class="ipt mono" value="{{a}}" bindinput="onA" placeholder="输入操作数 A" />
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">运算符</view></view>
+    <view class="seg">
+      <view wx:for="{{ops}}" wx:key="id" class="seg-item {{op === item.id ? 'on' : ''}}" data-key="op" data-value="{{item.id}}" bindtap="setField">{{item.name}}</view>
+    </view>
+
+    <view class="card-title op-label">操作数 B</view>
+    <view class="chip-row">
+      <view wx:for="{{bases}}" wx:key="id" class="chip {{bBase === item.id ? 'on' : ''}}" data-key="bBase" data-value="{{item.id}}" bindtap="setField">{{item.name}}</view>
+    </view>
+    <input class="ipt mono" value="{{b}}" bindinput="onB" placeholder="输入操作数 B" />
+
+    <view class="card-title op-label">输出进制</view>
+    <view class="chip-row">
+      <view wx:for="{{bases}}" wx:key="id" class="chip {{outBase === item.id ? 'on' : ''}}" data-key="outBase" data-value="{{item.id}}" bindtap="setField">{{item.name}}</view>
+    </view>
+
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+    <view class="btn-row end-row">
+      <view class="copy-btn" bindtap="loadExample">载入示例</view>
+      <view class="copy-btn" bindtap="clearAll">清空</view>
+    </view>
+  </view>
+
+  <view wx:if="{{result}}" class="panel card anim-result">
+    <view class="card-heading"><view class="card-title">计算结果</view></view>
+    <view class="res-row">
+      <view class="res-main"><text class="res-label">按输出进制</text><view class="res-val mono">{{result.out}}</view></view>
+      <view class="copy-btn" data-text="{{result.out}}" bindtap="copyField">{{copiedField === result.out ? '已复制 ✓' : '复制'}}</view>
+    </view>
+    <view class="res-row">
+      <view class="res-main"><text class="res-label">十进制</text><view class="res-val mono">{{result.dec}}</view></view>
+      <view class="copy-btn" data-text="{{result.dec}}" bindtap="copyField">{{copiedField === result.dec ? '已复制 ✓' : '复制'}}</view>
+    </view>
+    <view wx:if="{{result.remainder !== ''}}" class="res-row">
+      <view class="res-main"><text class="res-label">余数（十进制）</text><view class="res-val mono">{{result.remainder}}</view></view>
+      <view class="copy-btn" data-text="{{result.remainder}}" bindtap="copyField">{{copiedField === result.remainder ? '已复制 ✓' : '复制'}}</view>
+    </view>
+  </view>
+
+  <view class="tip-line">除法取整数商并给出余数；计算均在本机完成。</view>
+</view>

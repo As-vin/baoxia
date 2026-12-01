@@ -1,0 +1,162 @@
+<!-- 语言练习工具（A 型多 Tab）：五十音限时练 / 韩语数字 / 假名转罗马音 / 英语变形 / 大小写 -->
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">语言练习</view>
+      <view class="tool-subtitle">五十音限时四选一（答错回炉、答对才划掉），兼顾韩语数字、假名转罗马音、英语变形与标题格式。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="chip-row">
+    <view class="chip {{tab === 'kana' ? 'on' : ''}}" data-tab="kana" bindtap="setTab">五十音练习</view>
+    <view class="chip {{tab === 'ko' ? 'on' : ''}}" data-tab="ko" bindtap="setTab">韩语数字</view>
+    <view class="chip {{tab === 'ro' ? 'on' : ''}}" data-tab="ro" bindtap="setTab">假名→罗马音</view>
+    <view class="chip {{tab === 'en' ? 'on' : ''}}" data-tab="en" bindtap="setTab">英语变形</view>
+    <view class="chip {{tab === 'case' ? 'on' : ''}}" data-tab="case" bindtap="setTab">大小写·标题</view>
+  </view>
+
+  <!-- 五十音限时练 -->
+  <view wx:if="{{tab === 'kana'}}" class="panel card">
+    <!-- 开局前可调，本轮进行中置灰锁定 -->
+    <view class="set-grid {{quizOn ? 'locked' : ''}}">
+      <view class="set-row">
+        <text class="set-label">文字</text>
+        <view class="seg-row">
+          <view class="seg-item {{script === 'hi' ? 'on' : ''}}" data-script="hi" bindtap="setScript">平假名</view>
+          <view class="seg-item {{script === 'ka' ? 'on' : ''}}" data-script="ka" bindtap="setScript">片假名</view>
+        </view>
+      </view>
+      <view class="set-row">
+        <text class="set-label">出题</text>
+        <view class="seg-row">
+          <view class="seg-item {{dir === 'ro' ? 'on' : ''}}" data-dir="ro" bindtap="setDir">看假名选读音</view>
+          <view class="seg-item {{dir === 'kana' ? 'on' : ''}}" data-dir="kana" bindtap="setDir">看读音选假名</view>
+          <view class="seg-item {{dir === 'mix' ? 'on' : ''}}" data-dir="mix" bindtap="setDir">两者混合</view>
+        </view>
+      </view>
+      <view class="set-row">
+        <text class="set-label">范围</text>
+        <view class="seg-row">
+          <view wx:for="{{scopeNames}}" wx:key="*this" class="seg-item {{scope === item ? 'on' : ''}}" data-scope="{{item}}" bindtap="setScope">{{item}}</view>
+        </view>
+      </view>
+      <view class="set-row">
+        <text class="set-label">每轮</text>
+        <view class="seg-row">
+          <view class="seg-item {{roundSize === 5 ? 'on' : ''}}" data-n="5" bindtap="setRound">5 个</view>
+          <view class="seg-item {{roundSize === 10 ? 'on' : ''}}" data-n="10" bindtap="setRound">10 个</view>
+          <view class="seg-item {{roundSize === 20 ? 'on' : ''}}" data-n="20" bindtap="setRound">20 个</view>
+        </view>
+      </view>
+      <view class="set-row">
+        <text class="set-label">队列</text>
+        <view class="seg-row">
+          <view class="seg-item {{onlyUnmastered ? 'on' : ''}}" bindtap="toggleOnly">只练未掌握</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 未开局：玩法说明 + 开始 -->
+    <view wx:if="{{!quizOn && !done}}" class="quiz-intro">
+      <view class="quiz-rule">每题 15 秒四个选项；答错就排到队尾再问一遍，答对才从队列划掉，连错三个先跳过。一轮走完才知道到底哪些不会。</view>
+      <view class="quiz-stat">已掌握 {{masteredCount}} / {{poolTotal}} 个假名</view>
+      <button class="primary-btn" bindtap="startRound">开始本轮</button>
+      <view class="reset-link center" bindtap="resetProgress">重置掌握进度</view>
+    </view>
+
+    <!-- 本轮进行中 -->
+    <block wx:if="{{quizOn}}">
+      <view class="quiz-bar">
+        <text>还剩 {{remain}} 个</text>
+        <text>首答对 {{rightFirst}} / {{total}}</text>
+        <text wx:if="{{streak >= 3}}">连击 {{streak}}</text>
+        <text class="quiz-left">{{left}}s</text>
+      </view>
+      <view class="timer-track"><view class="timer-fill" style="width:{{timePct}}%"></view></view>
+      <view class="quiz-card">
+        <view class="quiz-ask">{{qAsk}}</view>
+        <view class="quiz-char {{qDir === 'kana' ? 'is-ro' : 'is-kana'}}">{{qText}}</view>
+      </view>
+      <view class="opt-grid">
+        <view wx:for="{{opts}}" wx:key="text" class="opt {{answered && item.right ? 'right' : ''}} {{answered && chosen === index && !item.right ? 'bad' : ''}}"
+              data-i="{{index}}" bindtap="pick">{{item.text}}</view>
+      </view>
+      <view wx:if="{{answered}}" class="quiz-note {{lastRight ? 'ok' : 'no'}}">
+        <text wx:if="{{lastRight}}">答对了</text>
+        <text wx:else>答错了：{{cur.hi}}／{{cur.ka}} 读 {{cur.ro}}</text>
+      </view>
+      <view class="btn-row eq">
+        <button class="secondary-btn" bindtap="quitRound">结束本轮</button>
+      </view>
+    </block>
+
+    <!-- 结算 -->
+    <view wx:if="{{done}}" class="quiz-done">
+      <view class="score-big">{{rightFirst}}<text class="score-of"> / {{total}}</text></view>
+      <view class="score-line">首答正确 {{acc}}% · 用时 {{elapsed}} 秒 · 最长连击 {{bestStreak}}</view>
+      <view wx:if="{{wrongList.length}}" class="wrong-box">
+        <view class="card-sub">本轮回炉过的假名</view>
+        <view class="wrong-grid">
+          <view wx:for="{{wrongList}}" wx:key="hi" class="wrong-chip">{{item.hi}} {{item.ka}}<text class="wrong-ro">{{item.ro}}</text></view>
+        </view>
+      </view>
+      <view wx:else class="score-good">全部一次答对，没有回炉的字。</view>
+      <view class="btn-row eq">
+        <button class="secondary-btn" bindtap="startRound">再来一轮</button>
+        <button wx:if="{{wrongList.length}}" class="primary-btn" bindtap="practiceWrong">只练错这几个</button>
+      </view>
+    </view>
+
+    <view wx:if="{{!quizOn}}" class="quiz-progress">掌握进度只存在本机　<text class="reset-link" bindtap="resetProgress">重置</text></view>
+  </view>
+
+  <!-- 韩语数字 -->
+  <view wx:if="{{tab === 'ko'}}" class="panel card">
+    <view class="field"><view class="field-label">输入数字</view><input class="field-ipt" type="number" value="{{koInput}}" data-key="koInput" bindinput="onField" placeholder="如 2026" /><view class="field-unit"></view></view>
+    <view wx:if="{{koNote}}" class="err">{{koNote}}</view>
+    <view wx:if="{{koInput && (koSino || koNative)}}" class="result-box">
+      <view class="heading-tools"><view class="copy-btn" data-text="{{koCopy}}" bindtap="copyField">{{copiedField === koCopy ? '已复制 ✓' : '复制'}}</view></view>
+      <view class="result-line"><text class="result-key">汉字数词</text><text class="result-val">{{koSino}}</text></view>
+      <view wx:if="{{koNative}}" class="result-line"><text class="result-key">固有数词</text><text class="result-val">{{koNative}}</text></view>
+    </view>
+    <view class="desc">汉字数词用于金额、日期、编号等；固有数词多用于 1~99 的计数、年龄、时间。</view>
+  </view>
+
+  <!-- 假名 → 罗马音 -->
+  <view wx:if="{{tab === 'ro'}}" class="panel card">
+    <textarea class="ipt area mono" value="{{jaInput}}" data-key="jaInput" bindinput="onField" placeholder="输入假名，如：こんにちは／カタカナ" auto-height maxlength="-1" />
+    <view wx:if="{{roOut}}" class="result-box">
+      <view class="heading-tools"><view class="copy-btn" data-text="{{roOut}}" bindtap="copyField">{{copiedField === roOut ? '已复制 ✓' : '复制'}}</view></view>
+      <view class="result-line"><text class="result-val mono">{{roOut}}</text></view>
+    </view>
+    <view class="desc">支持平/片假名与拗音（如 しゃ→sha）；促音 っ、长音符 ー 需自行处理，暂不转换。</view>
+  </view>
+
+  <!-- 英语规则变形 -->
+  <view wx:if="{{tab === 'en'}}" class="panel card">
+    <view class="field"><view class="field-label">名词(复数)</view><input class="field-ipt mono" value="{{noun}}" data-key="noun" bindinput="onField" placeholder="如 box / city / leaf" /><view class="field-unit"></view></view>
+    <view wx:if="{{nounOut}}" class="result-box"><view class="result-line"><text class="result-key">复数</text><text class="result-val">{{nounOut}}</text></view></view>
+    <view class="card-sub">动词变形</view>
+    <view class="field"><view class="field-label">动词</view><input class="field-ipt mono" value="{{verb}}" data-key="verb" bindinput="onField" placeholder="如 study / stop / go" /><view class="field-unit"></view></view>
+    <view wx:if="{{verbOut}}" class="result-box">
+      <view class="result-line"><text class="result-key">变形</text><text class="result-val">{{verbOut}}</text></view>
+      <view wx:if="{{verbNote}}" class="result-line"><text class="result-key">说明</text><text class="result-val" style="font-family:inherit">{{verbNote}}</text></view>
+    </view>
+    <view class="desc">复数、过去式/分词、现在分词按规则生成；常用不规则词内置，其余不规则请查词典。</view>
+  </view>
+
+  <!-- 大小写 / 标题格式 -->
+  <view wx:if="{{tab === 'case'}}" class="panel card">
+    <textarea class="ipt area" value="{{enText}}" data-key="enText" bindinput="onField" placeholder="输入英文，如 the quick brown fox" auto-height maxlength="-1" />
+    <view wx:if="{{enText}}" class="result-box">
+      <view class="result-line"><text class="result-key">全小写</text><text class="result-val">{{cLower}}</text></view>
+      <view class="result-line"><text class="result-key">全大写</text><text class="result-val">{{cUpper}}</text></view>
+      <view class="result-line"><text class="result-key">标题格式</text><text class="result-val">{{cTitle}}</text></view>
+      <view class="heading-tools"><view class="copy-btn" data-text="{{cTitle}}" bindtap="copyField">{{copiedField === cTitle ? '已复制 ✓' : '复制标题格式'}}</view></view>
+    </view>
+    <view class="desc">标题格式：实词首字母大写，介词冠词等虚词小写（句首句尾除外）。</view>
+  </view>
+
+  <view class="tip-line">内容为规则与查表实现，语言发音以标准词典与音频为准。</view>
+</view>

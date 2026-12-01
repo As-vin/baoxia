@@ -1,0 +1,140 @@
+<!-- 常用端口对照表：端口号徽章 + 服务 + 协议 + 说明，右下角一键复制端口 -->
+<!-- 标题和使用提示不固定；搜索框与分类标签上划到顶部时 sticky 固定 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+  <view class="page-inner">
+
+  <!-- ====== 页面头部：标题 + 副标题 + 收藏按钮（可滚动离开视口） ====== -->
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">常用端口对照表</view>
+      <view class="tool-subtitle">
+        常见服务与默认端口对照速查，按业务大类分类，共涵盖 {{totalCount}} 条记录，支持端口号或服务名搜索、一键拷贝端口。
+      </view>
+    </view>
+    <view
+      class="favorite-btn {{isFavorite ? 'favorited' : ''}}"
+      bindtap="toggleFavorite"
+    >
+      {{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}
+    </view>
+  </view>
+
+  <!-- ====== 使用提示（可滚动离开视口） ====== -->
+  <view class="notice panel">
+    <view class="notice-title">使用提示</view>
+    <view class="notice-text">
+      徽章颜色区分协议：蓝为 TCP、橙为 UDP、紫为 TCP/UDP 通用。可输入端口号（如 3306）或服务名（如 MySQL、SSH）快速定位；部分服务端口可自定义，以实际部署为准。
+    </view>
+  </view>
+
+  <!-- ====== 固定搜索区：上划到顶部时 sticky 固定（搜索框 + 分类标签） ====== -->
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input
+        placeholder="搜索端口号或服务名"
+        value="{{keyword}}"
+        bindinput="onSearchInput"
+        confirm-type="search"
+      />
+      <text
+        wx:if="{{keyword}}"
+        class="clear-search"
+        catchtap="clearSearch"
+      >×</text>
+    </view>
+
+    <!-- 分类标签栏（横向滚动，enhanced 防冒泡） -->
+    <scroll-view
+      class="category-scroll"
+      scroll-x
+      enhanced
+      show-scrollbar="{{false}}"
+    >
+      <view class="category-row">
+        <view
+          wx:for="{{categories}}"
+          wx:key="*this"
+          class="category-chip {{activeCategory === item ? 'active' : ''}}"
+          data-category="{{item}}"
+          bindtap="selectCategory"
+        >
+          {{item}}
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <!-- ====== 端口列表 ====== -->
+  <view class="list-heading">
+    <view class="list-title">端口对照</view>
+    <view class="list-count">
+      已渲染 {{cards.length}} / {{matchedCount}} 条
+    </view>
+
+  </view>
+  <!-- 还有未加载的卡片时提示继续下滑 -->
+  <view wx:if="{{cards.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 条）</view>
+
+  <view
+    wx:for="{{cards}}"
+    wx:key="id"
+    class="code-card panel"
+  >
+    <!-- 主行：端口号 + 动画 + 服务信息 -->
+    <view class="card-main-row">
+      <!-- 左侧：端口号徽章 -->
+      <view class="port-badge {{item.tone}}">{{item.port}}</view>
+      
+      <!-- 中间：网络动画区域 -->
+      <view class="anim-inline {{item.animType}}">
+        <view class="anim-node client">
+          <text class="node-icon">🖥</text>
+        </view>
+        <view class="anim-path">
+          <view class="path-line"></view>
+          <view class="packet forward"></view>
+          <view class="packet forward delay1" wx:if="{{item.hasResponse}}"></view>
+          <view class="packet backward" wx:if="{{item.hasResponse}}"></view>
+          <view class="packet fail" wx:if="{{item.hasFail}}"></view>
+        </view>
+        <view class="anim-node server">
+          <text class="node-icon">{{item.serverIcon}}</text>
+        </view>
+      </view>
+      
+      <!-- 右侧：服务信息 -->
+      <view class="service-info">
+        <view class="svc-name">{{item.service}}</view>
+        <view class="svc-meta">
+          <text class="tag proto">{{item.proto}}</text>
+          <text class="tag cat">{{item.category}}</text>
+        </view>
+        <view wx:if="{{item.desc}}" class="svc-desc">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- ====== 空状态 ====== -->
+  <view
+    wx:if="{{cards.length === 0}}"
+    class="empty-state panel"
+  >
+    <view class="empty-title">没有找到匹配端口</view>
+    <view class="muted">换一个关键词，或切换上方分类标签试试。</view>
+  </view>
+
+  <!-- ====== 底部提示 ====== -->
+  <view class="tip-line">
+    端口依据 IANA 常用服务整理，实际服务可能运行在自定义端口上。
+  </view>
+
+  <!-- ====== 回到顶部按钮：滚动超过 200px 后显示 ====== -->
+  <view
+    wx:if="{{showBackToTop}}"
+    class="back-to-top-btn"
+    catchtap="scrollToTop"
+  >↑ 顶部</view>
+
+  </view>
+</scroll-view>

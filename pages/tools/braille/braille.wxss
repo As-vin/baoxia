@@ -1,0 +1,94 @@
+/* 盲文点字（A 型多 Tab）：复用 app.wxss 公共类，此处补点阵格、手搭键盘与速查表样式 */
+.tool-title-wrap { flex: 1; min-width: 0; }
+
+/* 盲文点字放大展示，允许换行便于逐段核对 */
+.braille-dots { font-size: 44rpx; line-height: 1.8; word-break: break-all; }
+
+/* ===== 小行动胶囊（清空 / 加到文字框 等） ===== */
+.act-btn {
+  flex: 0 1 auto; min-width: 0; text-align: center; white-space: nowrap;
+  font-size: 24rpx; line-height: 60rpx; height: 60rpx; padding: 0 26rpx;
+  border-radius: 14rpx; background: #F1F3F7; color: #3A4256;
+  border: 1rpx solid #E7EAEF;
+}
+.act-btn:active { background: #E5E9F0; }
+.empty-line { font-size: 22rpx; color: #9AA1B1; line-height: 1.6; }
+
+/* ===== 点位单元：两列三行，顺序 1、4、2、5、3、6 ===== */
+.bdot { width: 22rpx; height: 22rpx; border-radius: 50%; background: #DDE1E8; }
+.bdot.on { background: #1C2130; }
+.bc-dots { display: flex; flex-wrap: wrap; width: 54rpx; gap: 10rpx 10rpx; }
+.bc-dots.sm { width: 50rpx; gap: 8rpx 8rpx; }
+.bc-dots.sm .bdot { width: 21rpx; height: 21rpx; }
+
+/* ===== 逐格点位结果 ===== */
+/* 点位区固定高（跳动感修复）：逐格块随输入个数增长，不锁住就会把下面的输入框一路推下去；
+   超出部分在区内自己滚，空态与结果共用同一块高度，输入时页面不再一跳一跳。 */
+.bc-zone { height: 420rpx; box-sizing: border-box; }
+.res-empty { padding: 40rpx 26rpx; font-size: 22rpx; color: #9AA1B1; line-height: 1.7;
+  background: #F7F8FA; border: 1rpx dashed #E2E6EE; border-radius: 14rpx; }
+.bc-wrap { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.bc-item {
+  width: 126rpx; box-sizing: border-box; padding: 14rpx 0 10rpx;
+  display: flex; flex-direction: column; align-items: center; gap: 8rpx;
+  border-radius: 16rpx; background: #F7F8FA; border: 1rpx solid #EDEFF4;
+}
+.bc-item.sign { background: #EEF2F7; border-color: #DCE4EE; }
+.bc-item.bad { background: #FDF0EE; border-color: #F6CBD3; }
+.bc-ch { font-size: 26rpx; font-weight: 700; color: #1C2130; line-height: 1.2; }
+.bc-note { font-size: 18rpx; color: #9AA1B1; line-height: 1.2; }
+
+.uni-line { display: flex; align-items: baseline; gap: 12rpx; flex-wrap: nowrap; margin-top: 18rpx; }
+.uni-k { flex-shrink: 0; font-size: 20rpx; color: #9AA1B1; }
+.uni-v { flex: 1; min-width: 0; color: #2E5478; }
+
+/* ===== 手搭点位键盘 ===== */
+.kb { display: flex; align-items: center; gap: 28rpx; flex-wrap: nowrap; }
+.kb-cell { display: flex; flex-wrap: wrap; width: 196rpx; gap: 20rpx; }
+.kb-dot {
+  width: 88rpx; height: 88rpx; border-radius: 50%; box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26rpx; color: #A6ADBB; background: #F1F2F8; border: 1rpx solid #E4E8F0;
+}
+.kb-dot.on { background: #242A3C; color: #FFFFFF; border-color: #242A3C; }
+.kb-out { flex: 1; min-width: 0; }
+.kb-uni { font-size: 76rpx; line-height: 1.2; color: #2E5478; }
+.kb-char { font-size: 40rpx; font-weight: 800; color: #1C2130; line-height: 1.3; }
+.kb-hint { font-size: 21rpx; color: #6F7890; line-height: 1.5; margin-top: 6rpx; }
+
+/* ===== 点位速查 ===== */
+.tbl-hint { font-size: 21rpx; color: #6F7890; line-height: 1.6; background: #F7F8FA; border-radius: 12rpx; padding: 14rpx 16rpx; margin-bottom: 16rpx; }
+.tb-wrap { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.tb-item {
+  width: 158rpx; box-sizing: border-box; display: flex; align-items: center; gap: 12rpx;
+  padding: 12rpx 14rpx; border-radius: 16rpx; background: #F7F8FA; border: 1rpx solid #EDEFF4;
+}
+.tb-item.on { background: #EDF1F7; border-color: #2E5478; }
+.tb-item:active { opacity: .7; }
+.tb-meta { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2rpx; }
+.tb-ch { font-size: 26rpx; font-weight: 700; color: #1C2130; }
+.tb-uni { font-size: 26rpx; color: #57606F; }
+
+/* ===== 常见误用 ===== */
+.rule { padding: 14rpx 0; border-top: 1rpx solid #F0F2F7; }
+.rule-t { font-size: 24rpx; font-weight: 700; color: #1C2130; }
+.rule-d { font-size: 21rpx; color: #6F7890; line-height: 1.6; margin-top: 6rpx; }
+
+/* ===== 触摸体验弹窗：终端壳底色 + 放大点位，亮起的点作“凸点”处理 ===== */
+.tt-mask { position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: 200; background: rgba(20,24,34,0.9); display: flex; align-items: center; justify-content: center; }
+.tt-dialog { width: 640rpx; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; padding: 40rpx 32rpx 34rpx; background: #1B202E; border: 1rpx solid #2E3648; border-radius: 28rpx; }
+.tt-title { font-size: 30rpx; font-weight: 800; color: #FFFFFF; }
+.tt-tip { font-size: 21rpx; color: #98A0AE; line-height: 1.5; text-align: center; margin-top: 10rpx; }
+.tt-uni { font-size: 56rpx; color: #7EE787; margin-top: 12rpx; }
+/* 点阵容器：尺寸固定，JS 按百分比坐标做命中判定（同一组常量，样式与坐标不会错位） */
+.tt-pad { position: relative; width: 420rpx; height: 630rpx; margin-top: 22rpx; border-radius: 20rpx; background: #262C3D; border: 1rpx solid #39415A; }
+.tt-dot { position: absolute; width: 150rpx; height: 150rpx; margin: -75rpx 0 0 -75rpx; box-sizing: border-box; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 26rpx; color: #566074; background: #2A3143; border: 1rpx dashed #3C455B; }
+/* 凸点：亮底 + 下投影，看上去“摸得到” */
+.tt-dot.lit { color: #1B202E; font-weight: 700; background: #E9EEF5; border: 1rpx solid #FFFFFF; box-shadow: 0 10rpx 22rpx rgba(0,0,0,0.4); }
+/* 当前手指所在凸点：放大一圈 + 绿色光晕，同时触发一次轻震 */
+.tt-dot.felt { background: #FFFFFF; transform: scale(1.12); box-shadow: 0 0 0 8rpx rgba(126,231,135,0.35), 0 12rpx 26rpx rgba(0,0,0,0.45); }
+.tt-note { font-size: 21rpx; color: #98A0AE; line-height: 1.5; text-align: center; margin-top: 20rpx; }
+.tt-switch { margin-top: 22rpx; padding: 12rpx 34rpx; border-radius: 999rpx; font-size: 24rpx; font-weight: 700; color: #1B202E; background: #E9EEF5; }
+.tt-switch:active { background: #CBD6E4; }
+.tt-close { margin-top: 30rpx; width: 96rpx; height: 96rpx; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44rpx; color: #1B202E; background: #E9EEF5; }
+.tt-close:active { background: #CBD6E4; }

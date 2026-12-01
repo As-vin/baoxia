@@ -1,0 +1,43 @@
+/* 颜色转换工具特有样式（公共基础见 app.wxss） */
+/* ---------- 配色美学入口卡 ---------- */
+/* 之前入口只是标题旁一小行字，几乎不会被注意到；改成整幅卡：左文案 + 色带当视觉钩子、右侧行动词 */
+.pa-card { display: flex; align-items: center; gap: 20rpx; padding: 24rpx 26rpx; margin-bottom: 18rpx; border: 1rpx solid #DCE3EA; background: #FBFAF8; }
+.pa-card:active { background: #F2F0EC; }
+.pa-body { flex: 1; min-width: 0; }
+.pa-head { display: flex; align-items: center; gap: 12rpx; }
+.pa-title { font-size: 30rpx; font-weight: 800; color: #242A3C; }
+.pa-badge { padding: 4rpx 12rpx; border-radius: 999rpx; background: #EFF1F6; color: #2E5478; font-size: 19rpx; }
+.pa-sub { color: #7B8497; font-size: 20rpx; line-height: 1.6; margin-top: 6rpx; }
+/* 色带走连续拼接，看起来就像一组真配色，而不是几个孤立色块 */
+.pa-strip { display: flex; margin-top: 14rpx; }
+.pa-chip { flex: 1; height: 34rpx; }
+.pa-chip:first-child { border-radius: 8rpx 0 0 8rpx; }
+.pa-chip:last-child { border-radius: 0 8rpx 8rpx 0; }
+.pa-go { flex-shrink: 0; color: #2E5478; font-size: 22rpx; font-weight: 700; }
+/* 输入行：输入框占满剩余宽度，右侧 × 只在有值时出现，固定尺寸防止抖动 */
+.input-row { display: flex; align-items: center; gap: 12rpx; }
+.input-row .ipt { flex: 1; min-width: 0; }
+.clear-x { flex-shrink: 0; width: 56rpx; height: 56rpx; line-height: 54rpx; text-align: center; border-radius: 50%; background: #EFF1F5; color: #57606F; font-size: 30rpx; }
+.swatch-row { display: flex; flex-wrap: wrap; gap: 14rpx; }
+.preset { width: 56rpx; height: 56rpx; border-radius: 12rpx; border: 2rpx solid #EAEDF4; transition: transform .15s ease, box-shadow .15s ease; }
+.preset:active { transform: scale(0.85); box-shadow: 0 2rpx 8rpx rgba(0,0,0,.15); }
+.big-preview { position: relative; height: 140rpx; border-radius: 16rpx; border: 1rpx solid #EAEDF4; margin-bottom: 8rpx; background-image: linear-gradient(45deg, #EEE 25%, transparent 25%, transparent 75%, #EEE 75%), linear-gradient(45deg, #EEE 25%, transparent 25%, transparent 75%, #EEE 75%); background-size: 24rpx 24rpx; background-position: 0 0, 12rpx 12rpx; transition: background-color .3s ease; overflow: hidden; }
+.res-row { display: flex; align-items: center; gap: 14rpx; padding: 14rpx 0; border-bottom: 1rpx solid #F1F2F8; }
+.res-row:last-child { border-bottom: none; }
+.res-main { flex: 1; min-width: 0; }
+.res-label { font-size: 20rpx; color: #9AA1B1; }
+.res-val { font-size: 26rpx; color: #1C2130; word-break: break-all; margin-top: 4rpx; }
+.res-row .copy-btn { flex-shrink: 0; align-self: center; }
+
+/* ---------- 取色与预览 ---------- */
+/* 预览色块：叠在棋盘格上以展示透明度，右下角标注当前 HEX */
+.preview-hex { position: absolute; right: 16rpx; bottom: 12rpx; padding: 4rpx 14rpx; border-radius: 999rpx; background: rgba(255,255,255,.82); color: #1C2130; font-size: 24rpx; }
+/* 色相条：整条为彩虹渐变，手指在其上拖动即选色相；marker 指示当前位置 */
+.spectrum { position: relative; height: 64rpx; border-radius: 12rpx; margin: 14rpx 0 4rpx; background-image: linear-gradient(90deg, #B4453A, #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #B4453A); box-shadow: inset 0 0 0 1rpx rgba(0,0,0,.06); }
+.spec-marker { position: absolute; top: -8rpx; width: 10rpx; height: 80rpx; margin-left: -5rpx; border-radius: 6rpx; background: #FFFFFF; border: 2rpx solid rgba(0,0,0,.28); box-shadow: 0 2rpx 8rpx rgba(0,0,0,.28); }
+.slider-row { display: flex; align-items: center; gap: 16rpx; margin-top: 6rpx; }
+.slider-label { font-size: 22rpx; color: #6F7890; flex-shrink: 0; width: 60rpx; }
+.slider { flex: 1; margin: 0; }
+.slider-val { font-size: 22rpx; color: #1C2130; flex-shrink: 0; width: 80rpx; text-align: right; }
+/* 取色卡内的数值结果区：与上方滑杆拉开间距 */
+.res-list { margin-top: 18rpx; }

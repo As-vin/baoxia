@@ -1,0 +1,28 @@
+/* 兑换码提取：结果行是「序号 + 主区 + 右侧操作」三栏，说明用小字，长码换行不撑破卡片 */
+.tool-title-wrap { flex: 1; min-width: 0; }   /* 副标题很长，得让收藏按钮不被挤出去 */
+.stat-row { display: flex; gap: 10rpx; margin-bottom: 12rpx; }
+.st { flex: 1; text-align: center; font-size: 20rpx; padding: 10rpx 0; border-radius: 12rpx; }
+.st.ok { background: #E8EEF5; color: #2E5478; }
+.st.warn { background: #FBF1DC; color: #8C6B1F; }
+.st.bad { background: #FDECEC; color: #B4453A; }
+.st.idle { background: #F1F3F7; color: #6B7382; }
+
+.crow { display: flex; align-items: flex-start; gap: 12rpx; padding: 14rpx 0; border-top: 1rpx solid #EEF0F6; }
+.cno { flex-shrink: 0; width: 46rpx; text-align: right; font-size: 20rpx; color: #A8AFC0; padding-top: 4rpx; }
+.cmain { flex: 1; min-width: 0; }
+.ccode { font-size: 26rpx; color: #1C2130; line-height: 1.5; word-break: break-all; }
+.cmeta { font-size: 19rpx; color: #98A0AE; margin-top: 4rpx; line-height: 1.5; }
+.cn { flex-shrink: 0; font-size: 21rpx; font-weight: 700; color: #8C6B1F; padding-top: 4rpx; }
+.rowtools { display: flex; flex-direction: column; gap: 8rpx; flex-shrink: 0; }
+.copy-btn.solid { background: #242A3C; color: #FFFFFF; }
+
+.more-btn { text-align: center; font-size: 22rpx; color: #2E5478; padding: 16rpx 0; }
+.empty { text-align: center; font-size: 22rpx; color: #9AA1B1; padding: 24rpx 0; }
+
+/* “怎么拆”拆法选择：两个带小标题的卡片，选中态描边 + 浅底，比原来挤在一段长文字里清楚 */
+.pick-row { display: flex; gap: 12rpx; margin-bottom: 16rpx; }
+.pick { flex: 1; min-width: 0; padding: 16rpx 18rpx; border-radius: 14rpx; background: #EFF1F5; border: 2rpx solid #EFF1F5; }
+.pick.on { background: #F4F7FF; border-color: #242A3C; }
+.pick-name { font-size: 24rpx; font-weight: 700; color: #1C2130; }
+.pick.on .pick-name { color: #242A3C; }
+.pick-cap { font-size: 19rpx; color: #8A90A0; line-height: 1.5; margin-top: 6rpx; }

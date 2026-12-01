@@ -1,0 +1,39 @@
+/* 常用文书生成：字段块、纸感正文、抬头列表三处局部样式（.card/.chip/.seg/.subject-* 见 app.wxss） */
+
+/* 字段块：标签独占一行，长地址、长账号才不会挤成两行 */
+.f-item { margin-bottom: 6rpx; }
+.f-label { font-size: 22rpx; color: #57606F; margin-bottom: 8rpx; }
+.f-label .req { margin-left: 10rpx; font-size: 19rpx; color: #B4453A; background: #FBEDED; border-radius: 6rpx; padding: 2rpx 8rpx; }
+.f-label .opt-tip { margin-left: 10rpx; font-size: 19rpx; color: #98A0AE; }
+.chip-row.opt { margin: -2rpx 0 14rpx; }
+
+/* 次级快捷标签：比 Tab 用 chip 更薄一档，选中仍落墨色 */
+.chip.mini { font-size: 19rpx; padding: 6rpx 16rpx; background: #F5F6F9; color: #6B7382; border: 1rpx solid #E7EAEF; }
+.chip.mini.on { background: #242A3C; color: #FFFFFF; border-color: #242A3C; }
+.chip.warn-chip { background: #FBEDED; color: #B4453A; }
+
+/* 正文纸感：细描边浅底 + 22 行距，标题居中、落款靠右、称呼顶格、段落缩进 */
+.doc-body { background: #FBFCFE; border: 1rpx solid #E7EAEF; border-radius: 16rpx; padding: 24rpx 26rpx; }
+.doc-line { font-size: 25rpx; line-height: 1.9; color: #23273A; white-space: pre-wrap; word-break: break-all; }
+.doc-line.p { text-indent: 2em; }
+.doc-line.title { text-align: center; font-weight: 800; font-size: 30rpx; letter-spacing: 4rpx; }
+.doc-line.sign { text-align: right; color: #4A5468; }
+.doc-line.gap { height: 22rpx; }
+
+/* 金额、违约金等口径脚注：与正文分层，不与结果抢注意力 */
+
+.doc-use { line-height: 1.4; padding: 0 8rpx; }
+
+/* 抬头列表：一行一套，右侧两个动作分开，避免误删 */
+.tpl-row { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; padding: 16rpx 0; border-top: 1rpx solid #EEF0F6; }
+.tpl-row:first-of-type { border-top: 0; padding-top: 4rpx; }
+.tpl-main { flex: 1; min-width: 0; }
+.tpl-name { font-size: 25rpx; font-weight: 700; color: #23273A; }
+.tpl-sub { font-size: 20rpx; color: #8A92A5; margin-top: 4rpx; word-break: break-all; }
+.tpl-ops { display: flex; flex-direction: column; gap: 12rpx; flex-shrink: 0; }
+.op-copy { font-size: 20rpx; color: #2E5478; background: #E8EDF3; border-radius: 999rpx; padding: 6rpx 18rpx; text-align: center; }
+.op-del { font-size: 20rpx; color: #B4453A; text-align: center; }
+
+/* 动作按钮的两种状态：清除用砖红弱底，形态切换选中落墨色 */
+.copy-btn.del { color: #B4453A; background: #FBEDED; }
+.copy-btn.on { color: #FFFFFF; background: #242A3C; }

@@ -1,0 +1,50 @@
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">个税计算器</view>
+      <view class="tool-subtitle">工资薪金综合所得，按年度汇算测算到手收入与税负，结果可复制。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading"><view class="card-title">收入与扣除（按月）</view></view>
+    <view class="field">
+      <view class="field-label">税前月薪</view>
+      <input class="field-ipt" type="digit" value="{{salary}}" data-key="salary" bindinput="onField" placeholder="0" />
+      <view class="field-unit">元</view>
+    </view>
+    <view class="field">
+      <view class="field-label">三险一金</view>
+      <input class="field-ipt" type="digit" value="{{insurance}}" data-key="insurance" bindinput="onField" placeholder="0" />
+      <view class="field-unit">个人元</view>
+    </view>
+    <view class="field">
+      <view class="field-label">专项附加</view>
+      <input class="field-ipt" type="digit" value="{{special}}" data-key="special" bindinput="onField" placeholder="0" />
+      <view class="field-unit">元</view>
+    </view>
+    <view class="field">
+      <view class="field-label">其他扣除</view>
+      <input class="field-ipt" type="digit" value="{{other}}" data-key="other" bindinput="onField" placeholder="0" />
+      <view class="field-unit">元</view>
+    </view>
+    <view class="desc">专项附加含子女教育、赡养老人、房贷利息、住房租金等，直接填合计月额即可。</view>
+    <view wx:if="{{error}}" class="err">{{error}}</view>
+  </view>
+
+  <view wx:if="{{result}}" class="panel card anim-result">
+    <view class="card-heading">
+      <view class="card-title">{{result.title}}</view>
+      <view class="heading-tools"><view class="copy-btn" bindtap="copyResult">{{copied ? '已复制 ✓' : '复制结果'}}</view></view>
+    </view>
+    <view class="result-box">
+      <view class="result-line" wx:for="{{result.lines}}" wx:key="k">
+        <text class="result-key">{{item.k}}</text>
+        <text class="result-val">{{item.v}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="tip-line">按年度税率表近似测算，未含全年一次性奖金单独计税，实际以个税 APP 汇算为准。</view>
+</view>

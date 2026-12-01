@@ -1,0 +1,250 @@
+<!-- 摩尔斯电码（A 型多 Tab）：电键拍发 / 码表对照 / 编解码 / 密码本 / 训练 -->
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">摩尔斯电码</view>
+      <view class="tool-subtitle">独立电键拍发（轻触发点、按住发划，停顿窗口内可慢慢接着按）、码表对照、文本与电码双向编解码、密码本一键发报与听音训练，音效为本机生成的 700Hz 标准信号音。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <view class="seg">
+    <view class="seg-item {{tab === 'key' ? 'on' : ''}}" data-tab="key" bindtap="setTab">电键</view>
+    <view class="seg-item {{tab === 'table' ? 'on' : ''}}" data-tab="table" bindtap="setTab">码表</view>
+    <view class="seg-item {{tab === 'codec' ? 'on' : ''}}" data-tab="codec" bindtap="setTab">编解码</view>
+    <view class="seg-item {{tab === 'book' ? 'on' : ''}}" data-tab="book" bindtap="setTab">密码本</view>
+    <view class="seg-item {{tab === 'train' ? 'on' : ''}}" data-tab="train" bindtap="setTab">训练</view>
+  </view>
+
+  <!-- 模式一：电键拍发 -->
+  <block wx:if="{{tab === 'key'}}">
+    <view class="panel card key-card">
+      <view class="kc-top">
+        <view class="lamp {{lamp === 'dot' ? 'dot-on' : ''}} {{lamp === 'dash' ? 'dash-on' : ''}}"></view>
+        <view class="kc-mid">
+          <view wx:if="{{keyPills.length}}" class="pills">
+            <view wx:for="{{keyPills}}" wx:for-item="p" wx:key="index" class="pill {{p === '—' ? 'pill-dash' : 'pill-dot'}}"></view>
+          </view>
+          <view wx:else class="kc-wait">电键待命 · 轻触发点，按住发划</view>
+          <view wx:if="{{keyCode}}" class="kc-run">
+            <text class="kc-run-k">再等 {{gapSec}} 秒不按即成字</text>
+            <view class="drain-track"><view class="drain {{drainCls}}" style="animation-duration: {{gapMs}}ms;"></view></view>
+          </view>
+        </view>
+        <view class="kc-ch {{keyPreview ? 'has' : ''}}">{{keyPreview || '?'}}</view>
+      </view>
+      <view class="ks-row">
+        <text class="ks-k">电码</text>
+        <text class="ks-v mono">{{codeLine || '—'}}</text>
+      </view>
+      <view class="ks-row">
+        <text class="ks-k">明文</text>
+        <text class="ks-v {{keyText ? '' : 'ks-dim'}}">{{keyText || '拍出的字符会逐个落在这里'}}</text>
+      </view>
+      <view wx:if="{{keyTip}}" class="err">{{keyTip}}</view>
+    </view>
+
+    <template is="morsePad" data="{{ pressOn: pressOn, soundOn: soundOn, speedId: speedId, speeds: speeds, speedName: speedName, dashMs: dashMs, gapSec: gapSec, unit: unit, gapMs: gapMs, drainCls: drainCls, lamp: lamp, padMode: tab }}" />
+
+    <view class="panel card">
+      <view class="card-heading">
+        <view class="card-title">节奏说明</view>
+        <view class="heading-tools">
+          <view wx:if="{{keyText}}" class="copy-btn" data-text="{{keyText}}" bindtap="copyField">{{copiedField === keyText ? '已复制 ✓' : '复制明文'}}</view>
+          <view wx:if="{{codeLine}}" class="copy-btn" data-text="{{codeLine}}" bindtap="copyField">{{copiedField === codeLine ? '已复制 ✓' : '复制电码'}}</view>
+        </view>
+      </view>
+      <view class="desc">点 = 1 个单位、划 = 3 个单位；本档单位时长 {{unit}}ms。字符内的符号之间留 1 个单位，字符之间留 3 个单位（即上面的停顿窗口），单词之间点中间那枚「空格」留 7 个单位。</view>
+      <view wx:if="{{soundOn && !audioOff}}" class="note-line">按下就起音、松手才收音（划响多久就是你按住多久），不用等松手才听到。</view>
+      <view wx:if="{{audioOff}}" class="note-line">本机未启用音效，已自动降级为灯光 + 振动反馈。</view>
+    </view>
+  </block>
+
+  <!-- 模式二：码表对照 -->
+  <block wx:if="{{tab === 'table'}}">
+    <view class="panel card">
+      <view class="card-heading">
+        <view class="card-title">摩尔斯码表</view>
+        <view class="card-hint">点一行即逐符号亮块并放音</view>
+      </view>
+      <view class="chip-row">
+        <view class="chip {{tblGroup === item.name ? 'on' : ''}}" wx:for="{{table}}" wx:key="name" data-g="{{item.name}}" bindtap="setGroup">{{item.name}} {{item.items.length}}</view>
+      </view>
+      <block wx:for="{{table}}" wx:key="name">
+        <view wx:if="{{item.name === tblGroup}}" class="tb-grid">
+          <view wx:for="{{item.items}}" wx:for-item="ch" wx:key="ch" class="tb-row {{tblCur === ch.ch ? 'on' : ''}}" data-ch="{{ch.ch}}" bindtap="playChar">
+            <text class="tb-ch">{{ch.ch}}</text>
+            <view class="tb-pills">
+              <view wx:for="{{ch.pills}}" wx:for-item="p" wx:for-index="pi" wx:key="pi" class="pill {{p === '—' ? 'pill-dash' : 'pill-dot'}} {{tblCur === ch.ch && pi < tblIdx ? 'lit' : ''}}"></view>
+            </view>
+            <text class="tb-code mono">{{ch.code}}</text>
+          </view>
+        </view>
+      </block>
+      <view class="desc">字母最多 4 个符号、数字固定 5 个、标点 5–6 个。拍发时同一字符的符号要连着按（间隔不超过 {{gapSec}} 秒），字符之间靠停顿自动分开。</view>
+    </view>
+
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">结构速记</view><view class="card-hint">按形状记，不背表</view></view>
+      <view class="rule" wx:for="{{rules}}" wx:key="t">
+        <view class="rule-t">{{item.t}}</view>
+        <view class="rule-d">{{item.d}}</view>
+      </view>
+    </view>
+  </block>
+
+  <!-- 模式三：文本与电码双向编解码 -->
+  <block wx:if="{{tab === 'codec'}}">
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">文本 → 摩尔斯</view></view>
+      <textarea class="ipt area" value="{{mText}}" bindinput="onMText" placeholder="输入文字，如：SOS 或 HELLO WORLD 123" auto-height maxlength="-1" />
+      <view wx:if="{{mCode}}" class="result-box">
+        <view class="heading-tools"><view class="copy-btn" data-text="{{mCode}}" bindtap="copyField">{{copiedField === mCode ? '已复制 ✓' : '复制电码'}}</view></view>
+        <view class="result-line"><text class="result-val mono morse-code">{{mCode}}</text></view>
+      </view>
+      <view class="desc">支持字母、数字与常用标点；字母间空格、单词间「 / 」分隔，大小写不敏感，中文暂不支持。</view>
+    </view>
+
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">摩尔斯 → 文本</view><view class="card-hint" bindtap="mSwap">用上方结果</view></view>
+      <textarea class="ipt area mono" value="{{mDecodeIn}}" bindinput="onMDecode" placeholder="输入电码，如：... --- ... 或用 / 分词" auto-height maxlength="-1" />
+      <view wx:if="{{mDecodeOut}}" class="result-box">
+        <view class="heading-tools"><view class="copy-btn" data-text="{{mDecodeOut}}" bindtap="copyField">{{copiedField === mDecodeOut ? '已复制 ✓' : '复制明文'}}</view></view>
+        <view class="result-line"><text class="result-val">{{mDecodeOut}}</text></view>
+      </view>
+      <view wx:if="{{mDecodeNote}}" class="err">{{mDecodeNote}}</view>
+    </view>
+
+    <view class="panel card">
+      <view class="card-heading"><view class="card-title">常用信号</view><view class="card-hint" bindtap="clearCodec">清空</view></view>
+      <view class="chip-row">
+        <view class="chip" data-text="SOS" bindtap="fillCodec">SOS 求救</view>
+        <view class="chip" data-text="OVER" bindtap="fillCodec">OVER 完毕</view>
+        <view class="chip" data-text="QRQ" bindtap="fillCodec">QRQ 加快</view>
+        <view class="chip" data-text="CQ CQ CQ" bindtap="fillCodec">CQ 呼叫</view>
+      </view>
+      <view class="desc">点一下即把常用信号填入「文本 → 摩尔斯」，可切到码表 Tab 对照着拍一遍。</view>
+    </view>
+  </block>
+
+  <!-- 模式四：密码本 -->
+  <block wx:if="{{tab === 'book'}}">
+    <view class="panel card">
+      <view class="card-heading">
+        <view class="card-title">密码本</view>
+        <view class="heading-tools"><view class="copy-btn" bindtap="addEntry">新增条目</view></view>
+      </view>
+      <view class="tgl-row">
+        <view class="tgl {{romanAsNumber ? 'on' : ''}}" bindtap="toggleRoman">罗马数字按数值发报</view>
+        <text class="tgl-note">开启后 VIII 发「8」的数字电码，单个 I / V / X 仍按字母。</text>
+      </view>
+      <view wx:if="{{playState !== 'idle'}}" class="play-bar">
+        <view class="pb-info">
+          <text class="pb-name">{{playName}}</text>
+          <text class="pb-char">{{playChar || '—'}}</text>
+          <view class="tb-pills">
+            <view wx:for="{{playPills}}" wx:for-item="p" wx:for-index="pi" wx:key="pi" class="pill {{p === '—' ? 'pill-dash' : 'pill-dot'}} {{pi < playLit ? 'lit' : ''}}"></view>
+          </view>
+          <text class="pb-idx">{{playIndex}} / {{playTotal}}</text>
+        </view>
+        <view class="btn-row">
+          <view wx:if="{{playState === 'playing'}}" class="act-btn" bindtap="pausePlay">暂停</view>
+          <view wx:if="{{playState === 'paused'}}" class="act-btn on" bindtap="resumePlay">继续</view>
+          <view class="act-btn danger" bindtap="stopPlay">停止</view>
+        </view>
+      </view>
+      <view wx:if="{{!codebook.length}}" class="empty-line">还没有条目，点「新增条目」把门牌密码、常用呼号存进来，之后可一键发报。</view>
+      <view wx:for="{{codebook}}" wx:key="index" class="bm-item">
+        <view class="bm-main" data-index="{{index}}" bindtap="editEntry">
+          <view class="bm-name">{{item.name}}</view>
+          <view class="bm-text mono">{{item.text}}</view>
+        </view>
+        <view class="bm-acts">
+          <view class="act-btn sm {{playState === 'playing' && playName === item.name ? 'on' : ''}}" data-index="{{index}}" bindtap="startPlay">{{playState === 'playing' && playName === item.name ? '暂停中' : '一键发报'}}</view>
+          <view class="act-btn sm" data-text="{{item.text}}" bindtap="copyEntry">{{copiedField === item.text ? '已复制 ✓' : '复制'}}</view>
+          <view class="act-btn sm danger" data-index="{{index}}" bindtap="delEntry">删除</view>
+        </view>
+      </view>
+      <view class="desc">点条目可改名称与明文。发报按标准时序：点 1 / 划 3 / 符号间隔 1 / 字母间隔 3 / 单词间隔 7 单位，节奏随「电键」Tab 的速度档联动。</view>
+    </view>
+  </block>
+
+  <!-- 模式五：训练 -->
+  <block wx:if="{{tab === 'train'}}">
+    <view class="panel card">
+      <view class="seg">
+        <view class="seg-item {{trainMode === 'listen' ? 'on' : ''}}" data-mode="listen" bindtap="setTrainMode">听音识字</view>
+        <view class="seg-item {{trainMode === 'send' ? 'on' : ''}}" data-mode="send" bindtap="setTrainMode">看字拍发</view>
+      </view>
+      <view class="tr-how">{{trainMode === 'listen' ? '系统按标准节奏发一个字符的电码，听点划个数与长短，从候选里认出它。' : '给出一个字符，你用下方电键把它拍出来：连着按完，停一会儿自动判对错。'}}</view>
+      <view class="chip-row">
+        <view class="chip {{trainScope === item.id ? 'on' : ''}}" wx:for="{{scopeLabels}}" wx:key="id" data-id="{{item.id}}" bindtap="setTrainScope">{{item.name}}</view>
+      </view>
+      <view class="tr-stage">
+        <view class="tr-ch {{trainFeedback ? (trainRight ? 'good' : 'bad') : ''}}">{{trainMode === 'send' ? (trainTarget || '—') : '?'}}</view>
+        <view class="tr-side">
+          <view class="tr-hint-row">
+            <view class="lamp {{lamp === 'dot' ? 'dot-on' : ''}} {{lamp === 'dash' ? 'dash-on' : ''}}"></view>
+            <view class="tr-hint">{{trainHint}}</view>
+          </view>
+          <view wx:if="{{trainPills.length}}" class="tr-pills">
+            <text class="tr-run-k">你拍的</text>
+            <view class="pills">
+              <view wx:for="{{trainPills}}" wx:for-item="p" wx:key="index" class="pill {{p === '—' ? 'pill-dash' : 'pill-dot'}} lit"></view>
+            </view>
+          </view>
+          <view class="tr-stat">连对 {{stat.streak}} · 答对 {{stat.right}} / {{stat.total}}</view>
+        </view>
+      </view>
+      <view wx:if="{{trainFeedback}}" class="tr-fb {{trainRight ? 'good' : 'bad'}}">{{trainFeedback}}</view>
+      <view class="btn-row">
+        <view wx:if="{{trainMode === 'listen'}}" class="act-btn" bindtap="replayAudio">重听本题</view>
+        <view class="act-btn" bindtap="trainAgain">换一题</view>
+      </view>
+    </view>
+
+    <view wx:if="{{trainMode === 'listen'}}" class="panel card">
+      <view class="card-heading"><view class="card-title">候选字符</view><view class="card-hint">听完成信号后点选</view></view>
+      <view class="opt-row">
+        <view class="opt" wx:for="{{trainOptions}}" wx:key="*this" data-ch="{{item}}" bindtap="answerOption">{{item}}</view>
+      </view>
+      <view wx:if="{{audioOff}}" class="note-line">本机未启用音效，听音题改为「振动 + 符号数提示」，可切到「看字拍发」训练。</view>
+    </view>
+
+    <block wx:else>
+      <template is="morsePad" data="{{ pressOn: pressOn, soundOn: soundOn, speedId: speedId, speeds: speeds, speedName: speedName, dashMs: dashMs, gapSec: gapSec, unit: unit, gapMs: gapMs, drainCls: drainCls, lamp: lamp, padMode: tab }}" />
+    </block>
+  </block>
+
+  <view class="tip-line">密码本、速度档与训练范围存在本机，下次进来不用重设。</view>
+</view>
+
+<!-- 独立电键区：拍发与「看字拍发」共用一块按键，事件按当前 Tab 路由；按键与显示互不遮挡 -->
+<template name="morsePad">
+  <view class="panel card pad-card">
+    <view class="pad {{pressOn ? 'down' : ''}} {{lamp === 'dot' ? 'sig-dot' : ''}} {{lamp === 'dash' ? 'sig-dash' : ''}}"
+          catchtouchstart="onPadDown" catchtouchend="onPadUp" catchtouchcancel="onPadCancel">
+      <view class="pad-title">{{pressOn ? '按住中 · 松手发划' : '电键'}}</view>
+      <view class="pad-sub">轻触即发点 · 按住满 {{dashMs}}ms 发划</view>
+    </view>
+    <view class="pad-mini-row">
+      <view class="pad-mini" bindtap="tapDot"><view class="pm-glyph dot-g"></view><text class="pm-lb">发点</text></view>
+      <view wx:if="{{padMode === 'key'}}" class="pad-mini" bindtap="pressSpace"><view class="pm-glyph space-g"></view><text class="pm-lb">空格</text></view>
+      <view wx:else class="pad-mini pad-mini-void"><text class="pm-lb">停顿 {{gapSec}}s 自动判分</text></view>
+      <view class="pad-mini" bindtap="tapDash"><view class="pm-glyph dash-g"></view><text class="pm-lb">发划</text></view>
+    </view>
+    <view class="pad-act-row">
+      <view class="act-btn {{soundOn ? 'on' : ''}}" bindtap="toggleSound">{{soundOn ? '音效开' : '音效关'}}</view>
+      <block wx:if="{{padMode === 'key'}}">
+        <view class="act-btn" bindtap="clearKey">清空</view>
+        <view class="act-btn" bindtap="commitChar">成字</view>
+        <view class="act-btn" bindtap="pressBackspace">退格</view>
+      </block>
+    </view>
+    <view class="speed-row">
+      <text class="sp-k">速度</text>
+      <view class="sp-chip {{speedId === item.id ? 'on' : ''}}" wx:for="{{speeds}}" wx:key="id" data-id="{{item.id}}" bindtap="setSpeed">{{item.name}}</view>
+    </view>
+    <view class="desc">当前档「{{speedName}}」停顿 {{gapSec}} 秒（单位时长 {{unit}}ms）：每按一次都停在当前进度，停顿窗口内继续按就在原字符后续写，超时才成字并回到起始位置。<text wx:if="{{padMode === 'key'}}">不想等停顿可直接点「成字」。</text><text wx:if="{{padMode !== 'key'}}">停顿窗口走完就会自动判分。</text></view>
+  </view>
+</template>

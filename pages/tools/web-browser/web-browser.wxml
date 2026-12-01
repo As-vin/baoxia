@@ -1,0 +1,54 @@
+<!-- 在线网页访问：输入网址 → 全屏 web-view 打开；仅能访问小程序后台配置过的业务域名 -->
+<view class="page">
+  <view class="tool-header">
+    <view class="tool-title-wrap">
+      <view class="tool-title">在线网页访问</view>
+      <view class="tool-subtitle">把想看的网址存下来，随时在小程序内全屏浏览，自带最近访问记录。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏'}}</view>
+  </view>
+
+  <!-- 状态说明只在这一处出现：讲清为什么打不开 + 现在能做什么 -->
+  <view wx:if="{{!available}}" class="notice warn-card">
+    <view class="wc-body">
+      <view class="wc-title">该功能暂不可用</view>
+      <view class="wc-text">{{reason}}</view>
+    </view>
+    <view class="wc-alt" bindtap="goWebsite">去常用网址大全 ›</view>
+  </view>
+
+  <view class="panel card">
+    <view class="card-heading">
+      <view class="card-title">网址</view>
+      <view class="heading-tools">
+        <view class="mini-act" bindtap="pasteUrl">粘贴</view>
+        <view wx:if="{{url}}" class="mini-act" bindtap="clearUrl">清空</view>
+      </view>
+    </view>
+    <view class="url-row">
+      <input class="ipt url-ipt" value="{{url}}" bindinput="onUrlInput" bindconfirm="onConfirm" placeholder="https://example.com 或 example.com" confirm-type="go" />
+      <view class="primary-btn go-btn {{canGo ? '' : 'disabled'}}" bindtap="go">{{available ? '访问' : '复制'}}</view>
+    </view>
+    <view wx:if="{{errorMsg}}" class="err">{{errorMsg}}</view>
+  </view>
+
+  <view wx:if="{{history.length}}" class="panel card">
+    <view class="card-heading">
+      <view class="card-title">最近访问</view>
+      <view class="card-hint" bindtap="clearHistory">清空</view>
+    </view>
+    <view wx:for="{{history}}" wx:key="url" class="his-item" data-url="{{item.url}}" bindtap="useHistory">
+      <view class="his-main">
+        <view class="his-host ellip">{{item.host}}</view>
+        <view class="his-url ellip">{{item.url}}</view>
+      </view>
+      <view class="his-act" data-url="{{item.url}}" catchtap="copyUrl">{{copied ? '已复制 ✓' : '复制'}}</view>
+    </view>
+  </view>
+
+  <view wx:else class="panel card empty-panel">
+    <view class="empty-text">还没有记录，输入网址后即可收藏在这台手机上。</view>
+  </view>
+
+  <view class="tip-line">记录只存在本机缓存，最多保留 {{maxHistory}} 条。</view>
+</view>

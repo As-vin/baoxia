@@ -1,0 +1,61 @@
+<!-- 印刷·音视频规格速查：徽章 + 名称 + 参数 + 说明，右下角一键复制。长列表：吸顶搜索 + 回顶 + 防冒泡 -->
+<scroll-view class="page-scroll" scroll-y enhanced bounces="false" bindscroll="onScrollView" bindscrolltolower="onScrollToLower" lower-threshold="100" scroll-top="{{scrollTop}}">
+<view class="page-inner">
+  <view class="tool-header">
+    <view class="title-wrap">
+      <view class="tool-title">规格速查</view>
+      <view class="tool-subtitle">纸张尺寸、视频分辨率、音频规格与声音分贝参考，共 {{totalCount}} 条，支持搜索、一键拷贝。</view>
+    </view>
+    <view class="favorite-btn {{isFavorite ? 'favorited' : ''}}" bindtap="toggleFavorite">{{isFavorite ? '♥ 已收藏' : '♡ 收藏工具'}}</view>
+  </view>
+
+  <view class="notice panel">
+    <view class="notice-title">使用提示</view>
+    <view class="notice-text">徽章颜色对应分类。纸张尺寸按 ISO 216 与国内开本标准整理；分辨率、码率为常见建议值，实际以设备与平台为准。</view>
+  </view>
+
+  <view class="sticky-search-wrap {{isSticky ? 'is-sticky' : ''}}">
+    <view class="search-box panel">
+      <text class="search-symbol">⌕</text>
+      <input placeholder="搜索尺寸、代号或说明" value="{{keyword}}" bindinput="onSearchInput" confirm-type="search" />
+      <text wx:if="{{keyword}}" class="clear-search" catchtap="clearSearch">×</text>
+    </view>
+    <scroll-view class="category-scroll" scroll-x enhanced show-scrollbar="{{false}}">
+      <view class="category-row">
+        <view wx:for="{{categories}}" wx:key="*this" class="category-chip {{activeCategory === item ? 'active' : ''}}" data-category="{{item}}" bindtap="selectCategory">{{item}}</view>
+      </view>
+    </scroll-view>
+  </view>
+
+  <view class="list-heading">
+    <view class="list-title">规格对照</view>
+    <view class="list-count">已渲染 {{cards.length}} / {{matchedCount}} 条</view>
+
+  </view>
+  <!-- 还有未加载的卡片时提示继续下滑 -->
+  <view wx:if="{{cards.length < matchedCount}}" class="list-more">继续下滑加载更多（共 {{matchedCount}} 条）</view>
+
+  <view wx:for="{{cards}}" wx:key="id" class="code-card panel">
+    <view class="code-card-body">
+      <view class="code-badge {{item.tone}}">{{item.badge}}</view>
+      <view class="code-main">
+        <view class="code-heading"><text class="code-name">{{item.title}}</text><text class="code-cat">{{item.cat}}</text></view>
+        <view wx:if="{{item.sub}}" class="code-sub mono">{{item.sub}}</view>
+        <view wx:if="{{item.desc}}" class="code-desc">{{item.desc}}</view>
+      </view>
+    </view>
+    <view class="code-card-footer">
+      <button class="copy-inline-btn" size="mini" data-command="{{item.copy}}" bindtap="copyItem">{{copiedItem === item.copy ? '已复制 ✓' : '拷贝'}}</button>
+    </view>
+  </view>
+
+  <view wx:if="{{cards.length === 0}}" class="empty-state panel">
+    <view class="empty-title">没有找到匹配条目</view>
+    <view class="muted">换一个关键词，或切换上方分类标签试试。</view>
+  </view>
+
+  <view class="tip-line">尺寸/参数为行业通用标准值，仅供快速查阅参考。</view>
+
+  <view wx:if="{{showBackToTop}}" class="back-to-top-btn" catchtap="scrollToTop">↑ 顶部</view>
+</view>
+</scroll-view>
